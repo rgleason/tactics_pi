@@ -498,6 +498,7 @@ tactics_pi::~tactics_pi(void)
 
 int tactics_pi::Init(void)
 {
+    m_bLateInitDone = false;
 
     AddLocaleCatalog( _T("opencpn-tactics_pi") );
 
@@ -710,6 +711,7 @@ void tactics_pi::LateInit(void) {
     m_avgWindUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(tactics_pi::OnAvgWindUpdTimer), NULL, this);
     m_avgWindUpdTimer.Start(1000, wxTIMER_CONTINUOUS);
 
+    m_bLateInitDone = true;
     Start(1000, wxTIMER_CONTINUOUS);
 }
 
@@ -1013,6 +1015,8 @@ Called by Plugin Manager on main system process cycle
 bool tactics_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
 {
     b_tactics_dc_message_shown = false; // show message box if RenderOverlay() is called again
+    // OpenCPN can draw the chart before LateInit(); draw nothing until then (#68)
+    if (!m_bLateInitDone) return false;
     if (m_bLaylinesIsVisible || m_bDisplayCurrentOnChart || m_bShowWindbarbOnChart || m_bShowPolarOnChart){
         glPushAttrib(GL_COLOR_BUFFER_BIT | GL_LINE_BIT | GL_ENABLE_BIT | GL_POLYGON_BIT | GL_HINT_BIT);
         glEnable(GL_LINE_SMOOTH);

@@ -262,6 +262,7 @@ private:
       bool                 m_bTrueWind_available, m_bLaylinesIsVisible, m_bDisplayCurrentOnChart, m_bShowWindbarbOnChart, m_bShowPolarOnChart;
 	  bool                 m_LeewayOK;
       bool                 m_bNKE_TrueWindTableBug;
+      bool                 m_bLateInitDone;
       double               m_VWR_AWA;
 	  double               alpha_currspd, alpha_CogHdt;
 	  double               m_ExpSmoothCurrSpd, m_ExpSmoothCurrDir,m_ExpSmoothSog;
