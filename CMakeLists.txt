@@ -18,7 +18,7 @@
 ## *   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,                                       *
 ## *   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                       *
 # -----------------------------------------------------------------------------
-# Frontend2 Author: Jon Gough Testplugin(TP) v1.0.363.0 08/09/2026 DD/MM/YYYY
+# Frontend2 Author: Jon Gough Testplugin(TP) v1.0.368.0 11/12/2026 DD/MM/YYYY
 # buildCI:yes useODAPI:no validateJSON:no
 # ---------------------------------------------------------------------------
 ## -- When changing this file do NOT change the order of the sections.    -- ##
@@ -60,7 +60,7 @@ set(VERSION_MAJOR "1")
 set(VERSION_MINOR "0")
 set(VERSION_PATCH "99")
 set(VERSION_TWEAK "0")
-set(VERSION_DATE  "15/10/2026")#DD/MM/YYYY format
+set(VERSION_DATE  "13/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
 
 set(OCPN_API_VERSION_MAJOR "1")
@@ -123,6 +123,7 @@ message(STATUS "${CMLOC}Build type: ${CMAKE_BUILD_TYPE}")
 project(${PACKAGE})
 
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 
 ##========================================================
 
@@ -214,7 +215,6 @@ SET(SRC ${SRCS} ${HDRS} )
 ##=============================================================
 
 
-
 ## Change target_sources to match your project needs.
 ##==============================================================
 
@@ -275,8 +275,6 @@ if (QT_ANDROID)
   include_directories(BEFORE ${qt_android_include})
 endif (QT_ANDROID)
 
-
-
 ## Needed for all builds Do not change - needed to build app -------------##
 ##===============================================================
 
@@ -286,6 +284,7 @@ include("PluginPackage")
 
 ##================================================================
 ## ----- Do not change section above - needed to configure build process --##
+
 
 message(STATUS "${CMLOC}include directories: ")
 get_property(
