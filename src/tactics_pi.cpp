@@ -5093,10 +5093,8 @@ void TacticsWindow::SetSizerOrientation(int orient)
 {
     itemBoxSizer->SetOrientation(orient);
     /* We must reset all MinSize to ensure we start with new default */
-    wxWindowListNode* node = GetChildren().GetFirst();
-    while (node) {
-        node->GetData()->SetMinSize(wxDefaultSize);
-        node = node->GetNext();
+    for (wxWindow* child : GetChildren()) {
+        child->SetMinSize(wxDefaultSize);
     }
     SetMinSize(wxDefaultSize);
     Fit();
