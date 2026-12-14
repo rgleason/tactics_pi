@@ -3,7 +3,8 @@ set -euo pipefail
 
 echo "RUN THIS PLUGIN FROM INSIDE THE PLUGIN DIRECTORY"
 # 1. Uses RelWithDebInfo.
-# 2.  wxWidgets setup: C:\Users\fcgle\source\ocpn_wxWidgets
+# 2.  wxWidgets root: WX_ROOT, default ../ocpn_wxWidgets (next to the plugin)
+#     OpenCPN: OCPN_ROOT, default ../opencpn
 # 3. Create a tarball with metadata.xml injected into the tarball. (similar to cloudsmith-upload.sh) useful for importing and testing.
 # 4. Copy the dll + pdb into the Visual Studio build/RelWithDebInfo/plugins ready for use.
 
@@ -15,7 +16,8 @@ echo "RUN THIS PLUGIN FROM INSIDE THE PLUGIN DIRECTORY"
 # ------------------------------------------------------------
 # 0. Inject wxWidgets paths for PluginConfigure.cmake
 # ------------------------------------------------------------
-wxROOT="/c/Users/fcgle/source/ocpn_wxWidgets"
+SOURCE_DIR="$(cd .. && pwd)"
+wxROOT="${WX_ROOT:-$SOURCE_DIR/ocpn_wxWidgets}"
 wxLIB="$wxROOT/lib/vc_dll"
 
 export wxWidgets_ROOT_DIR="$wxROOT"
@@ -27,7 +29,7 @@ PLUGIN_ROOT="$(pwd)"
 BUILD_DIR="$PLUGIN_ROOT/build"
 PLUGIN_BUILD="$BUILD_DIR/RelWithDebInfo"
 
-OCPN_ROOT="/c/Users/fcgle/source/opencpn"
+OCPN_ROOT="${OCPN_ROOT:-$SOURCE_DIR/opencpn}"
 OCPN_BUILD="$OCPN_ROOT/build/RelWithDebInfo"
 OCPN_SOLUTION="$OCPN_ROOT/build/OpenCPN.sln"
 

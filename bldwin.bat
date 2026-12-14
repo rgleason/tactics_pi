@@ -3,7 +3,8 @@ setlocal enabledelayedexpansion
 
 echo RUN THIS PLUGIN FROM INSIDE THE PLUGIN DIRECTORY
 REM 1. Uses RelWithDebInfo.
-REM 2.  wxWidgets setup: C:\Users\fcgle\source\ocpn_wxWidgets
+REM 2.  wxWidgets root: WX_ROOT, default ..\ocpn_wxWidgets (next to the plugin)
+REM     OpenCPN: OCPN_ROOT, default ..\opencpn
 REM 3. Create a tarball with metadata.xml injected into the tarball. (similar to cloudsmith-upload.sh) useful for importing and testing.
 REM 4. Copy the dll + pdb into the Visual Studio build/RelWithDebInfo/plugins ready for use.
 
@@ -15,7 +16,7 @@ set PATH=C:\Program Files\Git\usr\bin;%PATH%
 REM ------------------------------------------------------------
 REM 0. Inject wxWidgets paths for PluginConfigure.cmake
 REM ------------------------------------------------------------
-set WX_ROOT=C:\Users\fcgle\source\ocpn_wxWidgets
+if not defined WX_ROOT for %%I in ("%cd%\..\ocpn_wxWidgets") do set "WX_ROOT=%%~fI"
 set WX_LIB=%WX_ROOT%\lib\vc_dll
 
 set wxWidgets_ROOT_DIR=%WX_ROOT%
@@ -29,7 +30,7 @@ set BUILD_DIR=%PLUGIN_ROOT%\build
 set BUILD_DIR64==%PLUGIN_ROOT%\build64
 set PLUGIN_BUILD=%BUILD_DIR%\RelWithDebInfo
 
-set OCPN_ROOT=C:\Users\fcgle\source\opencpn
+if not defined OCPN_ROOT for %%I in ("%cd%\..\opencpn") do set "OCPN_ROOT=%%~fI"
 set OCPN_BUILD=%OCPN_ROOT%\build\RelWithDebInfo
 set OCPN_SOLUTION=%OCPN_ROOT%\build\OpenCPN.sln
 
