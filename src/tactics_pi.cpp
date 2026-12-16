@@ -92,6 +92,9 @@ Polar* BoatPolar;
 bool g_bDisplayCurrentOnChart;
 wxString g_path_to_PolarFile;
 PlugIn_Route *m_pRoute = NULL;
+// NULL until the user sets the mark. Check it before GetSingleWaypoint(): OpenCPN
+// copies the waypoint into it, and during startup (always so in kiosk mode) the
+// lookup itself crashes because OpenCPN's waypoint manager does not exist yet.
 PlugIn_Waypoint *m_pMark = NULL;
 double g_dmark_lat = NAN;
 double g_dmark_lon = NAN;
@@ -1433,7 +1436,7 @@ void tactics_pi::DoRenderLaylineGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
         DrawPolar(vp, boat, mTWD);
     }
     //wxString GUID = _T("TacticsWP");
-    if (!GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
+    if (!m_pMark || !GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
     if (m_pMark){
         /*****************************************************************************************
         Draw wind barb on mark position

@@ -112,7 +112,7 @@ void TacticsInstrument_BearingCompass::SetData(int st, double data, wxString uni
 	}
 
 	else if (st == OCPN_DBP_STC_DTW) {
-		if (!GetSingleWaypoint(_T("TacticsWP"), m_pMark)){
+		if (!m_pMark || !GetSingleWaypoint(_T("TacticsWP"), m_pMark)){
 			m_ExtraValueDTW = data;
 			m_ExtraValueDTWUnit = unit;
 		}
@@ -164,7 +164,7 @@ void TacticsInstrument_BearingCompass::SetData(int st, double data, wxString uni
 		}*/
 		m_BearingUnit = _T("\u00B0");
 	}
-    if (!GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
+    if (!m_pMark || !GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
     if (m_pMark && !wxIsNaN(m_lat) && !wxIsNaN(m_lon)) {
       double dist;
       DistanceBearingMercator_Plugin(m_pMark->m_lat, m_pMark->m_lon, m_lat, m_lon, &m_Bearing, &dist);

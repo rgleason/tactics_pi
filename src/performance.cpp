@@ -205,7 +205,7 @@ void TacticsInstrument_PerformanceSingle::SetData(int st, double data, wxString 
             else if (st == OCPN_DBP_STC_TWD){
               mTWD = data;
             }
-            if (!GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
+            if (!m_pMark || !GetSingleWaypoint(_T("TacticsWP"), m_pMark)) m_pMark = NULL;
             if (m_pMark && m_lat > 0 && m_lon > 0) {
                 double dist;
                 DistanceBearingMercator_Plugin(m_pMark->m_lat, m_pMark->m_lon, m_lat, m_lon, &mBRG, &dist);
