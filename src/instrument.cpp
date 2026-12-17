@@ -96,7 +96,12 @@ void TacticsInstrument::OnEraseBackground(wxEraseEvent& WXUNUSED(evt))
 
 void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
 {
+#ifdef __OCPN__ANDROID__
+    // OpenCPN for Android has no wxBufferedPaintDC; Qt buffers the drawing itself
+    wxPaintDC pdc( this );
+#else
     wxBufferedPaintDC pdc( this );
+#endif
     if( !pdc.IsOk() ) {
         wxLogMessage( _T("TacticsInstrument::OnPaint() fatal: wxBufferedPaintDC.IsOk() false.") );
         return;

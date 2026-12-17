@@ -58,7 +58,7 @@ set(LONG_DESCRIPTION
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "0")
-set(VERSION_PATCH "101")
+set(VERSION_PATCH "102")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE  "16/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
@@ -184,6 +184,8 @@ SET(SRCS
     src/clock.h
     src/icons.cpp
     src/icons.h
+    src/gles_overlay.h
+    src/title_row.h
     src/wind_history.cpp
     src/wind_history.h
     src/baro_history.cpp

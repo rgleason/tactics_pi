@@ -66,6 +66,7 @@
 #include "bearingcompass.h"
 #include "avg_wind.h"
 #include "polarcompass.h"
+#include "title_row.h"
 
 class TacticsWindow;
 class TacticsWindowContainer;
@@ -163,6 +164,7 @@ public:
       bool SaveConfig(void);
       void PopulateContextMenu( wxMenu* menu );
       void ShowTactics( size_t id, bool visible );
+      void CloseTactics( TacticsWindow *window );
       int GetToolbarItemId(){ return m_toolbar_item_id; }
       int GetTacticsWindowShownCount();
       void SetPluginMessage(wxString &message_id, wxString &message_body);
@@ -469,8 +471,13 @@ public:
 /*TODO: OnKeyPress pass event to main window or disable focus*/
 
     TacticsWindowContainer* m_Container;
+#ifdef OWN_TITLE_ROW
+    TitleRow* m_titleRow;
+#endif
 
 private:
+      wxSize GetInstrumentArea() const;
+
       wxAuiManager         *m_pauimgr;
       tactics_pi*         m_plugin;
 

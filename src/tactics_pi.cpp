@@ -59,6 +59,7 @@
 #include <wx/glcanvas.h>
 #include <wx/wfstream.h> //TR temp
 #include <wx/txtstrm.h>   //TR temp
+#include "gles_overlay.h"   // Android only, after all OpenGL headers
 
 wxDEFINE_EVENT(EVT_N2K_127250, ObservedEvt);
 wxDEFINE_EVENT(EVT_N2K_127257, ObservedEvt);
@@ -1021,6 +1022,12 @@ bool tactics_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
     // OpenCPN can draw the chart before LateInit(); draw nothing until then (#68)
     if (!m_bLateInitDone) return false;
     if (m_bLaylinesIsVisible || m_bDisplayCurrentOnChart || m_bShowWindbarbOnChart || m_bShowPolarOnChart){
+#ifdef __OCPN__ANDROID__
+        gles_overlay::Start(vp->pix_width, vp->pix_height);
+        DoRenderLaylineGLOverlay(pcontext, vp);
+        DoRenderCurrentGLOverlay(pcontext, vp);
+        gles_overlay::Finish();
+#else
         glPushAttrib(GL_COLOR_BUFFER_BIT | GL_LINE_BIT | GL_ENABLE_BIT | GL_POLYGON_BIT | GL_HINT_BIT);
         glEnable(GL_LINE_SMOOTH);
         glEnable(GL_BLEND);
@@ -1031,6 +1038,7 @@ bool tactics_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
         DoRenderCurrentGLOverlay(pcontext, vp);
         glPopMatrix();
         glPopAttrib();
+#endif
     }
     return true;
 
@@ -1744,8 +1752,12 @@ void tactics_pi::DoRenderLaylineGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
                             if (curTack == _T("\u00B0L"))glColor4ub(255, 0, 0, 255);
                             else  glColor4ub(0, 200, 0, 255);
                             glLineWidth(2);
+#ifdef __OCPN__ANDROID__
+                            gles_overlay::s_stipple = true;
+#else
                             glLineStipple(4, 0xAAAA);
                             glEnable(GL_LINE_STIPPLE);
+#endif
                             glBegin(GL_LINES); // intersect from forward layline --> target VMG --> mark
                             glVertex2d(boat.x, boat.y); // from boat with target VMG-Angle sailing forward  to intersection
                             glVertex2d(cogend.x, cogend.y);
@@ -1754,7 +1766,11 @@ void tactics_pi::DoRenderLaylineGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
                             glVertex2d(mark_end.x, mark_end.y); // from intersection with target VMG-Angle to mark
                             glVertex2d(mark_center.x, mark_center.y);
                             glEnd();
+#ifdef __OCPN__ANDROID__
+                            gles_overlay::s_stipple = false;
+#else
                             glDisable(GL_LINE_STIPPLE);
+#endif
                         }
                     }
                 }
@@ -1864,8 +1880,12 @@ void tactics_pi::DoRenderLaylineGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
                         if (curTack == _T("\u00B0L"))glColor4ub(0, 200, 0, 255);
                         else  glColor4ub(255, 0, 0, 255);
                         glLineWidth(2);
+#ifdef __OCPN__ANDROID__
+                        gles_overlay::s_stipple = true;
+#else
                         glLineStipple(4, 0xAAAA);
                         glEnable(GL_LINE_STIPPLE);
+#endif
                         glBegin(GL_LINES); // intersect from target layline --> target other tack VMG --> mark
                         glVertex2d(boat.x, boat.y);   //from boat to intersection with Target VMG-Angle, but sailing on other tack
                         glVertex2d(pcogend.x, pcogend.y);
@@ -1874,7 +1894,11 @@ void tactics_pi::DoRenderLaylineGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
                         glVertex2d(pmarkend.x, pmarkend.y);//from intersection to mark with Target VMG-Angle, but sailing on other tack
                         glVertex2d(mark_center.x, mark_center.y);
                         glEnd();
+#ifdef __OCPN__ANDROID__
+                        gles_overlay::s_stipple = false;
+#else
                         glDisable(GL_LINE_STIPPLE);
+#endif
                     }
                 }
             }
@@ -3926,6 +3950,9 @@ void tactics_pi::ApplyConfig(void)
             if (cont->m_pTacticsWindow->GetSizerOrientation() != orient) {
                 cont->m_pTacticsWindow->ChangePaneOrientation(orient, false);
             }
+#ifdef OWN_TITLE_ROW
+            cont->m_pTacticsWindow->m_titleRow->SetCaption(cont->m_sCaption);
+#endif
         }
     }
     m_pauimgr->Update();
@@ -3952,6 +3979,20 @@ void tactics_pi::ShowTactics(size_t id, bool visible)
         cont->m_bPersVisible = visible;
         m_pauimgr->Update();
     }
+}
+
+// Hide one window, as the X in a title bar does. The toolbar button shows it again.
+void tactics_pi::CloseTactics(TacticsWindow *window)
+{
+    for (size_t i = 0; i < m_ArrayOfTacticsWindow.GetCount(); i++) {
+        TacticsWindowContainer *cont = m_ArrayOfTacticsWindow.Item(i);
+        if (cont->m_pTacticsWindow == window) {
+            cont->m_bIsVisible = false;
+            m_pauimgr->GetPane(window).Show(false);
+        }
+    }
+    m_pauimgr->Update();
+    SetToolbarItemState(m_toolbar_item_id, GetTacticsWindowShownCount() != 0);
 }
 
 /* TacticsPreferencesDialog
@@ -3981,8 +4022,12 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
         wxNB_TOP);
     itemBoxSizerMainPanel->Add(itemNotebook, 1,
         wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxALL | wxEXPAND, border_size);
+#ifdef OWN_TITLE_ROW
+    wxPanel *itemPanelNotebook01 = NewScrolledPage(itemNotebook);
+#else
     wxPanel *itemPanelNotebook01 = new wxPanel(itemNotebook, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, wxTAB_TRAVERSAL);
+#endif
 
 // Preferences Tactics Tab
 
@@ -4109,8 +4154,12 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
 //Preferences  Appearance Tab
 
+#ifdef OWN_TITLE_ROW
+    wxPanel *itemPanelNotebook02 = NewScrolledPage(itemNotebook);
+#else
     wxPanel *itemPanelNotebook02 = new wxPanel(itemNotebook, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, wxTAB_TRAVERSAL);
+#endif
     wxBoxSizer* itemBoxSizer05 = new wxBoxSizer(wxVERTICAL);
     itemPanelNotebook02->SetSizer(itemBoxSizer05);
     itemNotebook->AddPage(itemPanelNotebook02, _("Appearance"));
@@ -4215,7 +4264,11 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 #ifdef __OCPN__ANDROID__
     scrollRate = 1;
 #endif
+#ifdef OWN_TITLE_ROW
+    itemPanelNotebook03->SetScrollRate(scrollRate, scrollRate);
+#else
     itemPanelNotebook03->SetScrollRate(0, scrollRate);
+#endif
     //itemNotebook->Layout();
 
 
@@ -4617,6 +4670,9 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     UpdateButtonsState();
     SetMinSize(wxSize(450, -1));
     Fit();
+#ifdef OWN_TITLE_ROW
+    AddDialogTitleRow(this, wxSize(110 * GetCharWidth(), 40 * GetCharHeight()));
+#endif
 }
 void TacticsPreferencesDialog::OnPrefScroll(wxCommandEvent& event){
     m_AlphaCurrDir->Refresh();
@@ -4929,6 +4985,11 @@ wxDEFAULT_DIALOG_STYLE)
     m_pListCtrlInstruments->SetColumnWidth(0, wxLIST_AUTOSIZE);
     m_pListCtrlInstruments->SetItemState(0, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
     Fit();
+#ifdef OWN_TITLE_ROW
+    m_pListCtrlInstruments->SetMinSize(wxSize(35 * GetCharWidth(),
+        wxMin(18 * GetCharHeight(), ::wxGetDisplaySize().y / 2)));
+    AddDialogTitleRow(this);
+#endif
 }
 
 unsigned int AddInstrumentDlg::GetInstrumentAdded()
@@ -4957,7 +5018,16 @@ TacticsWindow::TacticsWindow(wxWindow *pparent, wxWindowID id, wxAuiManager *aui
 
     //wx2.9      itemBoxSizer = new wxWrapSizer( orient );
     itemBoxSizer = new wxBoxSizer(orient);
+#ifdef OWN_TITLE_ROW
+    m_titleRow = NewPaneTitleRow(this, auimgr, mycont->m_sCaption,
+        [this]() { m_plugin->CloseTactics(this); });
+    wxBoxSizer* windowSizer = new wxBoxSizer(wxVERTICAL);
+    windowSizer->Add(m_titleRow, 0, wxEXPAND, 0);
+    windowSizer->Add(itemBoxSizer, 1, wxEXPAND, 0);
+    SetSizer(windowSizer);
+#else
     SetSizer(itemBoxSizer);
+#endif
     Connect(wxEVT_SIZE, wxSizeEventHandler(TacticsWindow::OnSize), NULL, this);
     Connect(wxEVT_CONTEXT_MENU, wxContextMenuEventHandler(TacticsWindow::OnContextMenu), NULL,
         this);
@@ -4973,12 +5043,22 @@ TacticsWindow::~TacticsWindow()
     }
 }
 
+// The client area without the title row, if there is one
+wxSize TacticsWindow::GetInstrumentArea() const
+{
+    wxSize size = GetClientSize();
+#ifdef OWN_TITLE_ROW
+    size.y = wxMax(1, size.y - m_titleRow->GetRowHeight());
+#endif
+    return size;
+}
+
 void TacticsWindow::OnSize(wxSizeEvent& event)
 {
     event.Skip();
     for (unsigned int i = 0; i<m_ArrayOfInstrument.size(); i++) {
         TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
-        inst->SetMinSize(inst->GetSize(itemBoxSizer->GetOrientation(), GetClientSize()));
+        inst->SetMinSize(inst->GetSize(itemBoxSizer->GetOrientation(), GetInstrumentArea()));
     }
     Layout();
     Refresh();
@@ -5101,7 +5181,7 @@ void TacticsWindow::SetSizerOrientation(int orient)
     }
     SetMinSize(wxDefaultSize);
     Fit();
-    SetMinSize(itemBoxSizer->GetMinSize());
+    SetMinSize(GetSizer()->GetMinSize());
 }
 
 int TacticsWindow::GetSizerOrientation()
@@ -5475,7 +5555,7 @@ void TacticsWindow::SetInstrumentList(wxArrayInt list)
     }
     Fit();
     Layout();
-    SetMinSize(itemBoxSizer->GetMinSize());
+    SetMinSize(GetSizer()->GetMinSize());
 }
 
 void TacticsWindow::SendSentenceToAllInstruments(int st, double value, wxString unit)
