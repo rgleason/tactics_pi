@@ -253,7 +253,7 @@ void TacticsInstrument_PolarCompass::DrawBoat(wxGCDC* dc, int cx, int cy, int ra
   // Now draw the boat
   wxColour cl;
   GetGlobalColor(_T("DASH2"), &cl);
-  wxPen* pen = wxThePenList->FindOrCreatePen(cl, 1, wxPENSTYLE_SOLID);
+  wxPen* pen = wxThePenList->FindOrCreatePen(cl, Px(1), wxPENSTYLE_SOLID);
   dc->SetPen(*pen);
   GetGlobalColor(_T("DASH1"), &cl);
   dc->SetBrush(cl);
@@ -291,7 +291,7 @@ void TacticsInstrument_PolarCompass::DrawBoat(wxGCDC* dc, int cx, int cy, int ra
   wxPoint  hdg;
   hdg.x = cx;
   hdg.y = cy - radius;
-  pen->SetWidth(2);
+  pen->SetWidth(Px(2));
   dc->SetPen(*pen);
   dc->DrawLine(points[0], hdg);
 }
@@ -306,7 +306,7 @@ void TacticsInstrument_PolarCompass::DrawWindAngles(wxGCDC* dc)
 	if (!wxIsNaN(m_TWA)) {
 		wxColour cl;
 
-		GetGlobalColor(_T("BLUE3"), &cl);
+		GetGlobalColor(_T("BLUE3"), &cl); cl = OnDash(cl);
 		wxBrush brush;
 		brush.SetStyle(wxBRUSHSTYLE_TRANSPARENT);
 		brush.SetColour(cl);
@@ -345,7 +345,7 @@ void TacticsInstrument_PolarCompass::DrawWindAngles(wxGCDC* dc)
 		wxPen pen2;
         pen2.SetStyle(wxPENSTYLE_DOT);
 		pen2.SetColour(cl);
-		pen2.SetWidth(1);
+		pen2.SetWidth(Px(1));
 		dc->SetPen(pen2);
 
 		dc->DrawLine(brg[0], brg[1]);
@@ -506,7 +506,7 @@ void TacticsInstrument_PolarCompass::DrawBearing(wxGCDC* dc)
 	wxPen pen2;
 	pen2.SetStyle(wxPENSTYLE_SOLID);
 	pen2.SetColour(cl);
-	pen2.SetWidth(2);
+	pen2.SetWidth(Px(2));
 	dc->SetPen(pen2);
 
 	dc->DrawLine(brg[0],brg[1]);
@@ -520,11 +520,11 @@ void TacticsInstrument_PolarCompass::DrawPolar(wxGCDC*dc)
 {
   if (!wxIsNaN(m_TWS) && !wxIsNaN(m_TWD)) {
     wxColour cl;
-    GetGlobalColor(_T("UBLCK"), &cl);
+    GetGlobalColor(_T("UBLCK"), &cl); cl = OnDash(cl);
     wxPen pen1;
     pen1.SetStyle(wxPENSTYLE_SOLID);
     pen1.SetColour(cl);
-    pen1.SetWidth(1);
+    pen1.SetWidth(Px(1));
     dc->SetPen(pen1);
     double polval[POLSTEPS];
     double max = 0;
@@ -605,7 +605,7 @@ void TacticsInstrument_PolarCompass::DrawData(wxGCDC* dc, double value,
 		return;
 	case DIAL_POSITION_INSIDE:
 	{
-		GetGlobalColor(_T("BLUE2"), &c3);
+		GetGlobalColor(_T("BLUE2"), &c3); c3 = OnDash(c3);
 		TextPoint.x = m_cx - (width / 2) - 1;
 		TextPoint.y = (size.y * .75) - height;
 		GetGlobalColor(_T("DASHL"), &cl);
@@ -624,7 +624,7 @@ void TacticsInstrument_PolarCompass::DrawData(wxGCDC* dc, double value,
 		GetGlobalColor(_T("DASHF"), &c3);
 		TextPoint.x = m_cx - (width / 2) - 1;
 		TextPoint.y = m_cy- 0.95*m_radius - height;
-		GetGlobalColor(_T("UBLCK"), &cl);
+		GetGlobalColor(_T("UBLCK"), &cl); cl = OnDash(cl);
 		int penwidth = size.x / 100;
 		wxPen* pen = wxThePenList->FindOrCreatePen(cl, penwidth, wxPENSTYLE_SOLID);
 		dc->SetPen(*pen);
@@ -704,7 +704,7 @@ void TacticsInstrument_PolarCompass::DrawLaylines(wxGCDC* dc)
 		wxPen pen1;
 		pen1.SetStyle(wxPENSTYLE_SOLID);
 		pen1.SetColour(cl);
-		pen1.SetWidth(2);
+		pen1.SetWidth(Px(2));
 		dc->SetPen(pen1);
 		GetGlobalColor(_T("DASH1"), &cl);
 		wxBrush brush1;

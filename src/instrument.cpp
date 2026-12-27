@@ -34,6 +34,66 @@
 
 #include "instrument.h"
 #include "wx28compat.h"
+#include <cmath>
+
+double g_dInstrumentScale = 1.0;
+
+UseLook::UseLook(InstrumentLook *look) : m_used(look != NULL)
+{
+      if (!m_used) return;
+      m_title = g_pFontTitle;
+      m_data = g_pFontData;
+      m_label = g_pFontLabel;
+      m_small = g_pFontSmall;
+      m_scale = g_dInstrumentScale;
+      g_pFontTitle = &look->title;
+      g_pFontData = &look->data;
+      g_pFontLabel = &look->label;
+      g_pFontSmall = &look->small_;
+      g_dInstrumentScale = look->scale;
+}
+
+UseLook::~UseLook()
+{
+      if (!m_used) return;
+      g_pFontTitle = m_title;
+      g_pFontData = m_data;
+      g_pFontLabel = m_label;
+      g_pFontSmall = m_small;
+      g_dInstrumentScale = m_scale;
+}
+
+static double Brightness(const wxColour& c)
+{
+      return 0.05 + 0.2126 * pow(c.Red() / 255.0, 2.2)
+            + 0.7152 * pow(c.Green() / 255.0, 2.2)
+            + 0.0722 * pow(c.Blue() / 255.0, 2.2);
+}
+
+static double Contrast(const wxColour& a, const wxColour& b)
+{
+      const double x = Brightness(a), y = Brightness(b);
+      return wxMax(x, y) / wxMin(x, y);
+}
+
+wxColour OnDash(const wxColour& colour)
+{
+      wxColour back, text;
+      GetGlobalColor(_T("DASHB"), &back);
+      GetGlobalColor(_T("DASHF"), &text);
+      if (!back.IsOk() || !text.IsOk() || Brightness(back) > 0.25) return colour;
+      const double enough = 0.9 * Contrast(text, back);
+      wxColour shown = colour;
+      for (int i = 1; i <= 10 && Contrast(shown, back) < enough; i++) {
+            const double part = i / 10.0;
+            shown = wxColour(
+                  (unsigned char)wxRound(colour.Red() + (text.Red() - colour.Red()) * part),
+                  (unsigned char)wxRound(colour.Green() + (text.Green() - colour.Green()) * part),
+                  (unsigned char)wxRound(colour.Blue() + (text.Blue() - colour.Blue()) * part),
+                  colour.Alpha());
+      }
+      return shown;
+}
 
 //----------------------------------------------------------------
 //
@@ -46,6 +106,7 @@ TacticsInstrument::TacticsInstrument(wxWindow *pparent, wxWindowID id, wxString 
 {
       m_title = title;
       m_cap_flag = cap_flag;
+      m_look = NULL;
 
       SetBackgroundStyle( wxBG_STYLE_CUSTOM );
       SetDrawSoloInPane(false);
@@ -96,6 +157,7 @@ void TacticsInstrument::OnEraseBackground(wxEraseEvent& WXUNUSED(evt))
 
 void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
 {
+    UseLook look( m_look );
 #ifdef __OCPN__ANDROID__
     // OpenCPN for Android has no wxBufferedPaintDC; Qt buffers the drawing itself
     wxPaintDC pdc( this );
@@ -154,7 +216,7 @@ void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
             dc.SetFont( *g_pFontTitle );
             GetGlobalColor( _T("DASHF"), &cl );
             dc.SetTextForeground( cl );
-            dc.DrawText( m_title, 5, 0 );
+            dc.DrawText( m_title, Px(5), 0 );
 
             //mdc.SelectObject( wxNullBitmap );
             //pdc.DrawBitmap( bm, 0, 0, false );
@@ -233,7 +295,7 @@ void TacticsInstrument_Single::Draw(wxGCDC* dc)
       GetGlobalColor( _T("DASHF"), &cl );
       tdc.SetTextForeground( cl );
 
-      tdc.DrawText(m_data, 10, 0);
+      tdc.DrawText(m_data, Px(10), 0);
 
       tdc.SelectObject( wxNullBitmap );
 
@@ -243,7 +305,7 @@ void TacticsInstrument_Single::Draw(wxGCDC* dc)
       GetGlobalColor( _T("DASHF"), &cl );
       dc->SetTextForeground( cl );
 
-      dc->DrawText(m_data, 10, m_TitleHeight);
+      dc->DrawText(m_data, Px(10), m_TitleHeight);
 
 #endif
 
@@ -314,9 +376,9 @@ wxSize TacticsInstrument_Position::GetSize( int orient, wxSize hint )
       dc.GetTextExtent(_T("000  00.0000 W"), &w, &m_DataHeight, 0, 0, g_pFontData);
 
       if( orient == wxHORIZONTAL ) {
-          return wxSize( w+10, wxMax(hint.y, m_TitleHeight+m_DataHeight*2) );
+          return wxSize( w+Px(10), wxMax(hint.y, m_TitleHeight+m_DataHeight*2) );
       } else {
-          return wxSize( wxMax(hint.x, w+10), m_TitleHeight+m_DataHeight*2 );
+          return wxSize( wxMax(hint.x, w+Px(10)), m_TitleHeight+m_DataHeight*2 );
       }
 }
 
@@ -336,8 +398,8 @@ void TacticsInstrument_Position::Draw(wxGCDC* dc)
       GetGlobalColor( _T("DASHF"), &cl );
       tdc.SetTextForeground( cl );
 
-      tdc.DrawText(m_data1, 10, 0);
-      tdc.DrawText(m_data2, 10, m_DataHeight);
+      tdc.DrawText(m_data1, Px(10), 0);
+      tdc.DrawText(m_data2, Px(10), m_DataHeight);
 
       tdc.SelectObject( wxNullBitmap );
 
@@ -347,8 +409,8 @@ void TacticsInstrument_Position::Draw(wxGCDC* dc)
       GetGlobalColor( _T("DASHF"), &cl );
       dc->SetTextForeground( cl );
 
-      dc->DrawText(m_data1, 10, m_TitleHeight);
-      dc->DrawText(m_data2, 10, m_TitleHeight + m_DataHeight);
+      dc->DrawText(m_data1, Px(10), m_TitleHeight);
+      dc->DrawText(m_data2, Px(10), m_TitleHeight + m_DataHeight);
 #endif
 
 

@@ -185,7 +185,7 @@ void TacticsInstrument_AppTrueWindAngle::DrawForeground(wxGCDC* dc)
 	wxPen pen1;
 	pen1.SetStyle(wxPENSTYLE_SOLID);
 	pen1.SetColour(cl);
-	pen1.SetWidth(2);
+	pen1.SetWidth(Px(2));
 	dc->SetPen(pen1);
 	GetGlobalColor(_T("DASH1"), &cl);
 	wxBrush brush1;
@@ -198,7 +198,7 @@ void TacticsInstrument_AppTrueWindAngle::DrawForeground(wxGCDC* dc)
     if (!wxIsNaN(m_ExtraValueTrue)){  //m_ExtraValueTrue = True Wind Angle; we have a watchdog for TWS; if TWS becomes NAN, TWA must be NAN as well
       dc->SetPen(*wxTRANSPARENT_PEN);
 
-      GetGlobalColor(_T("BLUE3"), &cl);
+      GetGlobalColor(_T("BLUE3"), &cl); cl = OnDash(cl);
       wxBrush brush2;
       brush2.SetStyle(wxBRUSHSTYLE_SOLID);
       brush2.SetColour(cl);
@@ -338,13 +338,13 @@ void TacticsInstrument_AppTrueWindAngle::DrawData(wxGCDC* dc, double value,
 		TextPoint.y = m_TitleHeight;
 		break;
 	case DIAL_POSITION_BOTTOMLEFT:
-		GetGlobalColor(_T("BLUE3"), &c3);
+		GetGlobalColor(_T("BLUE3"), &c3); c3 = OnDash(c3);
 		text = _T("T:") + text;
 		TextPoint.x = 0;
 		TextPoint.y = size.y - height;
 		break;
 	case DIAL_POSITION_BOTTOMRIGHT:
-		GetGlobalColor(_T("BLUE3"), &c3);
+		GetGlobalColor(_T("BLUE3"), &c3); c3 = OnDash(c3);
 		TextPoint.x = size.x - width - 1;
 		TextPoint.y = size.y - height;
 		break;

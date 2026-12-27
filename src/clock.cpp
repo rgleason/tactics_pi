@@ -266,8 +266,8 @@ void TacticsInstrument_Sun::Draw(wxGCDC* dc)
       GetGlobalColor(_T("DASHF"), &cl);
       dc->SetTextForeground(cl);
 
-      dc->DrawText(m_sunrise, 10, m_TitleHeight);
-      dc->DrawText(m_sunset, 10, m_TitleHeight+m_DataHeight);
+      dc->DrawText(m_sunrise, Px(10), m_TitleHeight);
+      dc->DrawText(m_sunset, Px(10), m_TitleHeight+m_DataHeight);
 }
 
 void TacticsInstrument_Sun::SetUtcTime( wxDateTime data )

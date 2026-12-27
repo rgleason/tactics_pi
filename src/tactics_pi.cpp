@@ -462,31 +462,6 @@ wxTimer(this), opencpn_plugin_118(ppimgr)
 {
     // Create the PlugIn icons
     initialize_images();
-
-// Create the PlugIn icons  -from shipdriver
-// loads png file for the listing panel icon
-    wxFileName fn;
-    auto path = GetPluginDataDir("tactics_pi");
-    fn.SetPath(path);
-    fn.AppendDir("data");
-    fn.SetFullName("tactics_panel.png");
-
-    path = fn.GetFullPath();
-
-    wxInitAllImageHandlers();
-
-    wxLogDebug(wxString("Using icon path: ") + path);
-    if (!wxImage::CanRead(path)) {
-        wxLogDebug("Initiating image handlers.");
-        wxInitAllImageHandlers();
-    }
-    wxImage panelIcon(path);
-    if (panelIcon.IsOk())
-        m_panelBitmap = wxBitmap(panelIcon);
-    else
-        wxLogWarning("Tactics panel icon has NOT been loaded");
-// End of from Shipdriver
-
 }
 
 
@@ -633,9 +608,9 @@ int tactics_pi::Init(void)
 
     wxString shareLocn = GetPluginDataDir("tactics_pi") +  _T("/data/");
 
-    wxString normalIcon = shareLocn + _T("tactics.svg");
-    wxString toggledIcon = shareLocn + _T("tactics_toggled.svg");
-    wxString rolloverIcon = shareLocn + _T("tactics_rollover.svg");
+    wxString normalIcon = shareLocn + _T("Tactics.svg");
+    wxString toggledIcon = shareLocn + _T("Tactics_toggled.svg");
+    wxString rolloverIcon = shareLocn + _T("Tactics_rollover.svg");
 
     //  For journeyman styles, we prefer the built-in raster icons which match the rest of the toolbar.
     /* if (GetActiveStyleName().Lower() != _T("traditional")){
@@ -647,6 +622,8 @@ int tactics_pi::Init(void)
     m_toolbar_item_id = InsertPlugInToolSVG(_T(""), normalIcon, rolloverIcon, toggledIcon, wxITEM_CHECK,
         _("Tactics"), _T(""), NULL, TACTICS_TOOL_POSITION, 0, this);
 
+    // Before the windows: an instrument draws this data
+    AverageWind = new AvgWind();
 
     ApplyConfig();
 
@@ -654,13 +631,12 @@ int tactics_pi::Init(void)
     if (m_config_version == 1) {
         SaveConfig();
     }
-    AverageWind = new AvgWind();
 
     /* TR */
     // Context menue for making marks
     m_pmenu = new wxMenu();
     // this is a dummy menu required by Windows as parent to item created
-    wxMenuItem *pmi = new wxMenuItem(m_pmenu, -1, _T("Set Tactics Mark "));
+    wxMenuItem *pmi = new wxMenuItem(m_pmenu, -1, _("Set Tactics Mark"));
     int miid = AddCanvasContextMenuItem(pmi, this);
     SetCanvasContextMenuItemViz(miid, true);
 
@@ -892,7 +868,14 @@ int tactics_pi::GetPlugInVersionPost()
 //}
 
 // Shipdriver uses the climatology_panel.png file to make the bitmap.
-wxBitmap *tactics_pi::GetPlugInBitmap()  { return &m_panelBitmap; }
+// The icon in OpenCPN's plugin list. OpenCPN shows it at about 40 pixels on a
+// desktop and over 100 on a phone, so draw it large enough to be scaled down only.
+wxBitmap *tactics_pi::GetPlugInBitmap()
+{
+    if (!m_panelBitmap.IsOk())
+        m_panelBitmap = SvgIcon("tactics_panel.svg", 128, *_img_tactics_pi);
+    return &m_panelBitmap;
+}
 // End of shipdriver process
 
 wxString tactics_pi::GetNameVersion()
@@ -3452,7 +3435,7 @@ void tactics_pi::SetPluginMessage(wxString &message_id, wxString &message_body)
         // get the DECL value from the JSON message
         wxString decl = root[_T("Decl")].AsString();
         double decl_val;
-        decl.ToDouble(&decl_val);
+        if (!decl.ToCDouble(&decl_val)) return;
 
 
         if (mPriVar >= 4) {
@@ -3623,7 +3606,13 @@ void tactics_pi::OnToolbarToolCallback(int id)
     // to actual status to ensure right status upon toolbar rebuild
     SetToolbarItemState(m_toolbar_item_id, GetTacticsWindowShownCount() != 0/*cnt==0*/);
     m_pauimgr->Update();
-
+#ifdef OWN_TITLE_ROW
+    // The screen may have been turned since the last time
+    for (size_t i = 0; i < m_ArrayOfTacticsWindow.GetCount(); i++) {
+        TacticsWindowContainer *cont = m_ArrayOfTacticsWindow.Item(i);
+        if (cont->m_pTacticsWindow && cont->m_bIsVisible) cont->m_pTacticsWindow->ApplyZoom();
+    }
+#endif
 }
 
 void tactics_pi::UpdateAuiStatus(void)
@@ -3638,6 +3627,10 @@ void tactics_pi::UpdateAuiStatus(void)
         wxAuiPaneInfo &pane = m_pauimgr->GetPane(cont->m_pTacticsWindow);
         // Initialize visible state as perspective is loaded now
         cont->m_bIsVisible = (pane.IsOk() && pane.IsShown());
+#ifdef OWN_TITLE_ROW
+        // The perspective has the size that the window had in the last session
+        if (pane.IsOk()) cont->m_pTacticsWindow->ApplyZoom();
+#endif
     }
 
     //    We use this callback here to keep the context menu selection in sync with the window state
@@ -3727,7 +3720,7 @@ bool tactics_pi::LoadConfig(void)
         m_bDisplayCurrentOnChart = g_bDisplayCurrentOnChart;
 
         //DataExportSeparator for WindHistory, BaroHistory & PolarPerformance
-        pConf->Read(_T("DataExportSeparator"), &g_sDataExportSeparator, _(";"));
+        pConf->Read(_T("DataExportSeparator"), &g_sDataExportSeparator, _T(";"));
         pConf->Read(_T("DataExportUTC-ISO8601"), &g_bDataExportUTC, 0);
         pConf->Read(_T("DataExportClockticks"), &g_bDataExportClockticks,0);
 
@@ -3793,6 +3786,9 @@ bool tactics_pi::LoadConfig(void)
                 // TODO: Do not add if GetCount == 0
                 TacticsWindowContainer *cont = new TacticsWindowContainer(NULL, name, caption, orient, ar);
                 cont->m_bPersVisible = b_persist;
+#ifdef OWN_TITLE_ROW
+                pConf->Read(_T("AndroidZoom"), &cont->m_dZoom, 1.0);
+#endif
 
                 if (b_persist)
                     b_onePersisted = true;
@@ -3892,6 +3888,9 @@ bool tactics_pi::SaveConfig(void)
             pConf->Write(_T("Caption"), cont->m_sCaption);
             pConf->Write(_T("Orientation"), cont->m_sOrientation);
             pConf->Write(_T("Persistence"), cont->m_bPersVisible);
+#ifdef OWN_TITLE_ROW
+            pConf->Write(_T("AndroidZoom"), cont->m_dZoom);
+#endif
 
             pConf->Write(_T("InstrumentCount"), (int)cont->m_aInstrumentList.GetCount());
             for (unsigned int j = 0; j < cont->m_aInstrumentList.GetCount(); j++)
@@ -3938,6 +3937,9 @@ void tactics_pi::ApplyConfig(void)
                 wxAuiPaneInfo().Name(cont->m_sName).Caption(cont->m_sCaption).CaptionVisible(true).TopDockable(
                 !vertical).BottomDockable(!vertical).LeftDockable(vertical).RightDockable(vertical).MinSize(
                 sz).BestSize(sz).FloatingSize(sz).FloatingPosition(100, 100).Float().Show(cont->m_bIsVisible));
+#ifdef OWN_TITLE_ROW
+            cont->m_pTacticsWindow->ApplyZoom();
+#endif
         }
         else {
             wxAuiPaneInfo& pane = m_pauimgr->GetPane(cont->m_pTacticsWindow);
@@ -3951,7 +3953,7 @@ void tactics_pi::ApplyConfig(void)
                 cont->m_pTacticsWindow->ChangePaneOrientation(orient, false);
             }
 #ifdef OWN_TITLE_ROW
-            cont->m_pTacticsWindow->m_titleRow->SetCaption(cont->m_sCaption);
+            cont->m_pTacticsWindow->ApplyZoom();
 #endif
         }
     }
@@ -3995,6 +3997,16 @@ void tactics_pi::CloseTactics(TacticsWindow *window)
     SetToolbarItemState(m_toolbar_item_id, GetTacticsWindowShownCount() != 0);
 }
 
+// Pixels for an icon that has this size on a desktop screen without scaling
+static int IconPixels(wxWindow *window, int size)
+{
+#ifdef OWN_TITLE_ROW
+    return wxRound(size * android_dialog::ScreenScale());
+#else
+    return window->FromDIP(size);
+#endif
+}
+
 /* TacticsPreferencesDialog
 *
 */
@@ -4021,9 +4033,9 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxNotebook *itemNotebook = new wxNotebook(this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
         wxNB_TOP);
     itemBoxSizerMainPanel->Add(itemNotebook, 1,
-        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxALL | wxEXPAND, border_size);
+        wxALL | wxEXPAND, border_size);
 #ifdef OWN_TITLE_ROW
-    wxPanel *itemPanelNotebook01 = NewScrolledPage(itemNotebook);
+    wxPanel *itemPanelNotebook01 = android_dialog::NewScrolledPage(itemNotebook);
 #else
     wxPanel *itemPanelNotebook01 = new wxPanel(itemNotebook, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, wxTAB_TRAVERSAL);
@@ -4039,11 +4051,12 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxBoxSizer *itemBoxSizer01 = new wxBoxSizer(wxVERTICAL);
     itemFlexGridSizer01->Add(itemBoxSizer01, 1, wxEXPAND | wxTOP | wxLEFT, border_size);
 
-    wxImageList *imglist1 = new wxImageList(32, 32, true, 1);
-    imglist1->Add(*_img_tactics_pi);
+    const int icon32 = IconPixels(this, 32), icon20 = IconPixels(this, 20);
+    wxImageList *imglist1 = new wxImageList(icon32, icon32, true, 1);
+    imglist1->Add(SvgIcon("tactics_pi.svg", icon32, *_img_tactics_pi));
 
     m_pListCtrlTacticss = new wxListCtrl(itemPanelNotebook01, wxID_ANY, wxDefaultPosition,
-        wxSize(50, 200), wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL);
+        wxSize(icon32 + 18, 200), wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL);
     m_pListCtrlTacticss->AssignImageList(imglist1, wxIMAGE_LIST_SMALL);
     m_pListCtrlTacticss->InsertColumn(0, _T(""));
     m_pListCtrlTacticss->Connect(wxEVT_COMMAND_LIST_ITEM_SELECTED,
@@ -4055,12 +4068,12 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxBoxSizer *itemBoxSizer02 = new wxBoxSizer(wxHORIZONTAL);
     itemBoxSizer01->Add(itemBoxSizer02);
 
-    m_pButtonAddTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, *_img_plus,
+    m_pButtonAddTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, SvgIcon("plus.svg", icon20, *_img_plus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonAddTactics, 0, wxALIGN_CENTER, 2);
     m_pButtonAddTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
         wxCommandEventHandler(TacticsPreferencesDialog::OnTacticsAdd), NULL, this);
-    m_pButtonDeleteTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, *_img_minus,
+    m_pButtonDeleteTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, SvgIcon("minus.svg", icon20, *_img_minus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonDeleteTactics, 0, wxALIGN_CENTER, 2);
     m_pButtonDeleteTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
@@ -4102,9 +4115,9 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_pChoiceOrientation->Append(_("Horizontal"));
     itemFlexGridSizer->Add(m_pChoiceOrientation, 0, wxALIGN_RIGHT | wxALL, border_size);
 
-    wxImageList *imglist = new wxImageList(20, 20, true, 2);
-    imglist->Add(*_img_instrument);
-    imglist->Add(*_img_dial);
+    wxImageList *imglist = new wxImageList(icon20, icon20, true, 2);
+    imglist->Add(SvgIcon("instrument.svg", icon20, *_img_instrument));
+    imglist->Add(SvgIcon("dial.svg", icon20, *_img_dial));
 
     wxStaticBox* itemStaticBox03 = new wxStaticBox(m_pPanelTactics, wxID_ANY, _("Instruments"));
     wxStaticBoxSizer* itemStaticBoxSizer03 = new wxStaticBoxSizer(itemStaticBox03, wxHORIZONTAL);
@@ -4155,7 +4168,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 //Preferences  Appearance Tab
 
 #ifdef OWN_TITLE_ROW
-    wxPanel *itemPanelNotebook02 = NewScrolledPage(itemNotebook);
+    wxPanel *itemPanelNotebook02 = android_dialog::NewScrolledPage(itemNotebook);
 #else
     wxPanel *itemPanelNotebook02 = new wxPanel(itemNotebook, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, wxTAB_TRAVERSAL);
@@ -4258,16 +4271,11 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer04->Add(m_pChoiceWindSpeedUnit, 0, wxALIGN_RIGHT | wxALL, 0);
     //****************************************************************************************************
     // wxPanel *itemPanelNotebook03 = new wxPanel(itemNotebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL);
-    wxScrolledWindow *itemPanelNotebook03 = new wxScrolledWindow(itemNotebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL);
-
-    int scrollRate = 5;
-#ifdef __OCPN__ANDROID__
-    scrollRate = 1;
-#endif
 #ifdef OWN_TITLE_ROW
-    itemPanelNotebook03->SetScrollRate(scrollRate, scrollRate);
+    wxPanel *itemPanelNotebook03 = android_dialog::NewScrolledPage(itemNotebook);
 #else
-    itemPanelNotebook03->SetScrollRate(0, scrollRate);
+    wxScrolledWindow *itemPanelNotebook03 = new wxScrolledWindow(itemNotebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL);
+    itemPanelNotebook03->SetScrollRate(0, 5);
 #endif
     //itemNotebook->Layout();
 
@@ -4356,7 +4364,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer06->Add(m_ButtonUseHeelSensor, 0, wxALL, 5);
     m_ButtonUseHeelSensor->SetValue(g_bUseHeelSensor);
     m_ButtonUseHeelSensor->SetToolTip(_("Use the internal heel sensor if available\nImportant for the correct calculation of the surface current."));
-    wxStaticText* itemStaticText23b = new wxStaticText(itemPanelNotebook03, wxID_ANY, _(""), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* itemStaticText23b = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(itemStaticText23b, 0, wxEXPAND | wxALL, border_size);
     //--------------------
     m_ButtonFixedLeeway = new wxRadioButton(itemPanelNotebook03, wxID_ANY, _("fixed/max Leeway [\u00B0]:"), wxDefaultPosition, wxDefaultSize, 0);
@@ -4377,7 +4385,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
     m_ButtonHeelInput->Connect(wxEVT_COMMAND_RADIOBUTTON_SELECTED, wxCommandEventHandler(TacticsPreferencesDialog::OnManualHeelUpdate), NULL, this);
 
-    wxStaticText* itemStaticText23c = new wxStaticText(itemPanelNotebook03, wxID_ANY, _(""), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* itemStaticText23c = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(itemStaticText23c, 0, wxEXPAND | wxALL, border_size);
     //****************************************************************************************************
     wxStaticBox* itemStaticBox07 = new wxStaticBox(itemPanelNotebook03, wxID_ANY, _("Heel"));
@@ -4573,7 +4581,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ButtonExpNKE->SetValue(true); // fixed value for now
     m_ButtonExpNKE->SetToolTip(_("Currently only set up for NKE instruments. Exports a predefined set of up to 5 NMEA records which are 'known' by NKE instruments and can be displayed there.\nRead the manual how to set up the interface connection !"));
 
-    wxStaticText* itemStaticTextDummy = new wxStaticText(itemPanelNotebook03, wxID_ANY, _(""), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* itemStaticTextDummy = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizerExpData->Add(itemStaticTextDummy, 0, wxEXPAND | wxALL, border_size);
     //--------------------
     //--------------------
@@ -4607,7 +4615,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxFlexGridSizer *itemFlexGridSizerFileExp = new wxFlexGridSizer(2);
     itemFlexGridSizerFileExp->AddGrowableCol(1);
     itemStaticBoxSizerFileExp->Add(itemFlexGridSizerFileExp, 1, wxEXPAND | wxALL, 0);
-//    wxStaticText* itemStaticTextDummy2 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _(""), wxDefaultPosition, wxDefaultSize, 0);
+//    wxStaticText* itemStaticTextDummy2 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
 //    itemFlexGridSizerFileExp->Add(itemStaticTextDummy2, 0, wxEXPAND | wxALL, border_size);
     //--------------------
     //--------------------
@@ -4634,20 +4642,17 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     //    itemFlexGridSizer09->Add(m_buttonPrefsApply, 0, wxALIGN_RIGHT | wxALL, 5);
     //    m_buttonPrefsApply->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::ApplyPrefs), NULL, this);
 
-    wxStdDialogButtonSizer* DialogButtonSizer = CreateStdDialogButtonSizer(wxOK | wxCANCEL);
-    //wxStdDialogButtonSizer *m_sdbSizerBtns = new wxStdDialogButtonSizer();
-    //wxButton *m_sdbSizerBtnsOK = new wxButton(this, wxID_OK);
-    //m_sdbSizerBtns->AddButton(m_sdbSizerBtnsOK);
-    //m_sdbSizerBtns->Realize();
-
+    // Not CreateStdDialogButtonSizer: that has the buttons in place already, and
+    // another Realize() would add them twice
+    wxStdDialogButtonSizer* DialogButtonSizer = new wxStdDialogButtonSizer();
+    wxButton* buttonOK = new wxButton(this, wxID_OK);
+    DialogButtonSizer->AddButton(buttonOK);
+    DialogButtonSizer->AddButton(new wxButton(this, wxID_CANCEL));
     m_buttonPrefsApply = new wxButton(this, wxID_APPLY);
     DialogButtonSizer->AddButton(m_buttonPrefsApply);
-    //DialogButtonSizer->SetAffirmativeButton(m_buttonPrefsApply);
     m_buttonPrefsApply->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::ApplyPrefs), NULL, this);
     DialogButtonSizer->Realize();
-    //m_buttonPrefOK = new wxButton(DialogButtonSizer, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxOK);
-    //m_buttonPrefOK->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(tactics_pi::SaveConfig), NULL, this);
-    //m_buttonPrefOK = DialogButtonSizer->GetAffirmativeButton();
+    buttonOK->SetDefault();
 
     itemBoxSizerMainPanel->Add(DialogButtonSizer, 0, wxALIGN_RIGHT | wxALL, 5);
     //  m_buttonPrefOK = new wxButton;
@@ -4671,7 +4676,11 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     SetMinSize(wxSize(450, -1));
     Fit();
 #ifdef OWN_TITLE_ROW
-    AddDialogTitleRow(this, wxSize(110 * GetCharWidth(), 40 * GetCharHeight()));
+    // Lists that show some lines and whole names at this size of text
+    const int h = 16 * android_dialog::ScreenScale();
+    m_pListCtrlTacticss->SetMinSize(wxSize(5 * h, 10 * h));
+    m_pListCtrlInstruments->SetMinSize(wxSize(16 * h, 14 * h));
+    android_dialog::SetUpDialog(this, { itemPanelNotebook01, itemPanelNotebook02, itemPanelNotebook03 });
 #endif
 }
 void TacticsPreferencesDialog::OnPrefScroll(wxCommandEvent& event){
@@ -4886,7 +4895,7 @@ void TacticsPreferencesDialog::UpdateButtonsState()
 
 void TacticsPreferencesDialog::OnInstrumentAdd(wxCommandEvent& event)
 {
-    AddInstrumentDlg pdlg((wxWindow *)event.GetEventObject(), wxID_ANY);
+    AddInstrumentDlg pdlg(this, wxID_ANY);
 
     if (pdlg.ShowModal() == wxID_OK) {
         wxListItem item;
@@ -4962,9 +4971,10 @@ wxDEFAULT_DIALOG_STYLE)
         _("Select instrument to add:"), wxDefaultPosition, wxDefaultSize, 0);
     itemBoxSizer01->Add(itemStaticText01, 0, wxEXPAND | wxALL, 5);
 
-    wxImageList *imglist = new wxImageList(20, 20, true, 2);
-    imglist->Add(*_img_instrument);
-    imglist->Add(*_img_dial);
+    const int icon20 = IconPixels(this, 20);
+    wxImageList *imglist = new wxImageList(icon20, icon20, true, 2);
+    imglist->Add(SvgIcon("instrument.svg", icon20, *_img_instrument));
+    imglist->Add(SvgIcon("dial.svg", icon20, *_img_dial));
 
     m_pListCtrlInstruments = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(250, 180),
         wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL | wxLC_SORT_ASCENDING);
@@ -4986,9 +4996,11 @@ wxDEFAULT_DIALOG_STYLE)
     m_pListCtrlInstruments->SetItemState(0, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
     Fit();
 #ifdef OWN_TITLE_ROW
-    m_pListCtrlInstruments->SetMinSize(wxSize(35 * GetCharWidth(),
-        wxMin(18 * GetCharHeight(), ::wxGetDisplaySize().y / 2)));
-    AddDialogTitleRow(this);
+    const int h = 16 * android_dialog::ScreenScale();
+    m_pListCtrlInstruments->SetMinSize(wxSize(18 * h,
+        wxMin(18 * h, android_dialog::UsableScreen().height / 2)));
+    GetSizer()->GetItem(m_pListCtrlInstruments)->SetProportion(1);
+    android_dialog::SetUpDialog(this);
 #endif
 }
 
@@ -5019,12 +5031,7 @@ TacticsWindow::TacticsWindow(wxWindow *pparent, wxWindowID id, wxAuiManager *aui
     //wx2.9      itemBoxSizer = new wxWrapSizer( orient );
     itemBoxSizer = new wxBoxSizer(orient);
 #ifdef OWN_TITLE_ROW
-    m_titleRow = NewPaneTitleRow(this, auimgr, mycont->m_sCaption,
-        [this]() { m_plugin->CloseTactics(this); });
-    wxBoxSizer* windowSizer = new wxBoxSizer(wxVERTICAL);
-    windowSizer->Add(m_titleRow, 0, wxEXPAND, 0);
-    windowSizer->Add(itemBoxSizer, 1, wxEXPAND, 0);
-    SetSizer(windowSizer);
+    AddFrame();
 #else
     SetSizer(itemBoxSizer);
 #endif
@@ -5048,7 +5055,7 @@ wxSize TacticsWindow::GetInstrumentArea() const
 {
     wxSize size = GetClientSize();
 #ifdef OWN_TITLE_ROW
-    size.y = wxMax(1, size.y - m_titleRow->GetRowHeight());
+    size.y = wxMax(1, size.y - m_titleRow->GetMinSize().y - m_grip->GetMinSize().y);
 #endif
     return size;
 }
@@ -5056,13 +5063,185 @@ wxSize TacticsWindow::GetInstrumentArea() const
 void TacticsWindow::OnSize(wxSizeEvent& event)
 {
     event.Skip();
+#ifdef OWN_TITLE_ROW
+    SizeInstruments(true);
+#else
     for (unsigned int i = 0; i<m_ArrayOfInstrument.size(); i++) {
         TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
         inst->SetMinSize(inst->GetSize(itemBoxSizer->GetOrientation(), GetInstrumentArea()));
     }
+#endif
     Layout();
     Refresh();
 }
+
+#ifdef OWN_TITLE_ROW
+// Header bar above the instruments and a corner to drag below them. Android has
+// neither, and the instruments are not large enough for its screens by themselves.
+void TacticsWindow::AddFrame()
+{
+    using namespace android_dialog;
+    Frame frame;
+    frame.rect = [this]() { return GetScreenRect(); };
+    frame.move = [this](const wxPoint& pos) { MoveTo(pos); };
+    frame.resize = [this](const wxSize& size) { ResizeTo(size); };
+    frame.changed = [this]() { m_plugin->SaveConfig(); };
+    frame.close = [this]() { m_plugin->CloseTactics(this); };
+
+    wxFont font = GetFont();
+    font.SetPointSize(DialogFontSize());
+    SetFont(font);
+    m_titleRow = new TitleRow(this, m_Container->m_sCaption, frame);
+    m_titleRow->SetMinSize(m_titleRow->GetSizer()->GetMinSize());
+    m_grip = NewResizeGrip(this, frame);
+    m_shownZoom = 0.0;
+    MakeLook(m_Container->m_dZoom);
+
+    wxBoxSizer* windowSizer = new wxBoxSizer(wxVERTICAL);
+    windowSizer->Add(m_titleRow, 0, wxEXPAND, 0);
+    windowSizer->Add(itemBoxSizer, 1, wxEXPAND, 0);
+    windowSizer->Add(m_grip, 0, wxALIGN_RIGHT, 0);
+    SetSizer(windowSizer);
+}
+
+void TacticsWindow::MakeLook(double zoom)
+{
+    // The fonts of the preferences are for a desktop, where dialogs have 10 points
+    const double points = zoom * android_dialog::DialogFontSize() / 10.0;
+    auto scaled = [points](const wxFont* font) {
+        wxFont result = *font;
+        result.SetPointSize(wxMax(1, wxRound(font->GetPointSize() * points)));
+        return result;
+    };
+    m_look.title = scaled(g_pFontTitle);
+    m_look.data = scaled(g_pFontData);
+    m_look.label = scaled(g_pFontLabel);
+    m_look.small_ = scaled(g_pFontSmall);
+    m_look.scale = zoom * android_dialog::ScreenScale();
+}
+
+// Measures the instruments with the present look, and gives them their sizes.
+// Returns what they need together. All are as wide (or high) as the widest one.
+// Not as wide as the window: the header bar can need more than small instruments
+// do, and dials get higher with their width.
+wxSize TacticsWindow::SizeInstruments(bool apply)
+{
+    UseLook look(&m_look);
+    const int orient = itemBoxSizer->GetOrientation();
+    const bool vertical = orient == wxVERTICAL;
+    int across = 0;
+    for (size_t i = 0; i < m_ArrayOfInstrument.GetCount(); i++) {
+        const wxSize size = m_ArrayOfInstrument.Item(i)->m_pInstrument->GetSize(orient, wxSize(0, 0));
+        across = wxMax(across, vertical ? size.x : size.y);
+    }
+    int along = 0;
+    for (size_t i = 0; i < m_ArrayOfInstrument.GetCount(); i++) {
+        TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+        const wxSize size = inst->GetSize(orient, vertical ? wxSize(across, 0) : wxSize(0, across));
+        along += vertical ? size.y : size.x + 5;
+        if (apply) inst->SetMinSize(size);
+    }
+    return vertical ? wxSize(across, along) : wxSize(along, across);
+}
+
+// What the floating frame adds around this window
+wxSize TacticsWindow::GetFrameSize() const
+{
+    const wxAuiPaneInfo& pane = m_pauimgr->GetPane(const_cast<TacticsWindow*>(this));
+    if (!pane.IsOk() || !pane.frame) return wxSize(0, 0);
+    wxSize size = pane.frame->GetSize() - pane.frame->GetClientSize();
+    size.IncTo(wxSize(0, 0));
+    return size;
+}
+
+wxRect TacticsWindow::GetScreenRect() const
+{
+    const wxAuiPaneInfo& pane = m_pauimgr->GetPane(const_cast<TacticsWindow*>(this));
+    if (pane.IsOk() && pane.frame) return pane.frame->GetRect();
+    return wxRect(ClientToScreen(wxPoint(0, 0)), GetSize());
+}
+
+void TacticsWindow::ApplyZoom(bool again)
+{
+    const wxRect screen = android_dialog::UsableScreen();
+    const wxSize frame = GetFrameSize();
+    const wxSize rows(m_titleRow->GetMinSize().x,
+                      m_titleRow->GetMinSize().y + m_grip->GetMinSize().y);
+    double zoom = wxMax(0.2, wxMin(10.0, m_Container->m_dZoom));
+    wxSize size;
+    for (int i = 0; i < 30; i++) {
+        MakeLook(zoom);
+        size = SizeInstruments(false);
+        size = wxSize(wxMax(size.x, rows.x), size.y + rows.y) + frame;
+        if (zoom <= 0.1 || (size.x <= screen.width && size.y <= screen.height)) break;
+        const double part = wxMin((double)screen.width / size.x, (double)screen.height / size.y);
+        zoom = wxMax(0.1, zoom * wxMin(0.99, part));
+    }
+    m_shownZoom = zoom;
+    m_titleRow->SetCaption(m_Container->m_sCaption);
+
+    wxColour back, text;
+    GetGlobalColor(_T("DASHB"), &back);
+    GetGlobalColor(_T("DASHF"), &text);
+    const int line = wxMax(1, wxRound(16 * m_look.scale));
+    android_dialog::StylePane(this, back, text, line);
+    for (size_t i = 0; i < m_ArrayOfInstrument.GetCount(); i++) {
+        TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+        inst->SetLook(&m_look);
+        for (wxWindow* child : inst->GetChildren()) {
+            child->SetFont(m_look.label);
+            // The button above a chart
+            if (wxDynamicCast(child, wxButton)) child->SetSize(0, 0, 5 * line / 2, 3 * line / 2);
+        }
+    }
+
+    SetMinSize(wxSize(1, 1));
+    wxAuiPaneInfo& pane = m_pauimgr->GetPane(this);
+    if (pane.IsOk()) {
+        wxPoint pos = pane.floating_pos;
+        pos.x = wxMax(screen.x, wxMin(pos.x, screen.GetRight() + 1 - size.x));
+        pos.y = wxMax(screen.y, wxMin(pos.y, screen.GetBottom() + 1 - size.y));
+        // Not dockable, or it would stick to the screen edge when moved there
+        pane.MinSize(wxSize(1, 1)).BestSize(size).FloatingSize(size).FloatingPosition(pos)
+            .Float().Dockable(false);
+        if (pane.frame) pane.frame->SetMinSize(wxSize(1, 1));
+        m_pauimgr->Update();
+        wxAuiPaneInfo& updated = m_pauimgr->GetPane(this);
+        if (updated.IsOk() && updated.frame && updated.frame->GetSize() != size)
+            updated.frame->SetSize(size);
+        // A new window has its frame only now
+        if (!again && GetFrameSize() != frame) {
+            ApplyZoom(true);
+            return;
+        }
+    }
+    SizeInstruments(true);
+    Layout();
+    Refresh();
+}
+
+void TacticsWindow::ResizeTo(const wxSize& size)
+{
+    // The window keeps its shape, so take the mean of both directions
+    const wxSize now = GetScreenRect().GetSize();
+    if (now.x < 1 || now.y < 1) return;
+    const double part = ((double)size.x * now.x + (double)size.y * now.y)
+        / ((double)now.x * now.x + (double)now.y * now.y);
+    if (part > 0.98 && part < 1.02) return;
+    m_Container->m_dZoom = wxMax(0.2, wxMin(10.0, m_shownZoom * part));
+    ApplyZoom();
+    // Not more than what is shown, or a drag back would do nothing at first
+    m_Container->m_dZoom = m_shownZoom;
+}
+
+void TacticsWindow::MoveTo(const wxPoint& pos)
+{
+    wxAuiPaneInfo& pane = m_pauimgr->GetPane(this);
+    if (!pane.IsOk()) return;
+    pane.FloatingPosition(pos).Float().Dockable(false);
+    m_pauimgr->Update();
+}
+#endif
 
 void TacticsWindow::OnContextMenu(wxContextMenuEvent& event)
 {
@@ -5153,6 +5332,10 @@ void TacticsWindow::OnContextMenuSelect(wxCommandEvent& event)
 void TacticsWindow::SetColorScheme(PI_ColorScheme cs)
 {
     DimeWindow(this);
+#ifdef OWN_TITLE_ROW
+    m_titleRow->SetColours();
+    ApplyZoom();
+#endif
     Refresh(false);
 }
 
@@ -5169,6 +5352,9 @@ void TacticsWindow::ChangePaneOrientation(int orient, bool updateAUImgr)
         m_Container->m_sCaption).CaptionVisible(true).TopDockable(!vertical).BottomDockable(
         !vertical).LeftDockable(vertical).RightDockable(vertical).MinSize(sz).BestSize(
         sz).FloatingSize(sz).FloatingPosition(100, 100).Float().Show(m_Container->m_bIsVisible));
+#ifdef OWN_TITLE_ROW
+    ApplyZoom();
+#endif
     if (updateAUImgr) m_pauimgr->Update();
 }
 
@@ -5177,6 +5363,9 @@ void TacticsWindow::SetSizerOrientation(int orient)
     itemBoxSizer->SetOrientation(orient);
     /* We must reset all MinSize to ensure we start with new default */
     for (wxWindow* child : GetChildren()) {
+#ifdef OWN_TITLE_ROW
+        if (child == m_titleRow || child == m_grip) continue;
+#endif
         child->SetMinSize(wxDefaultSize);
     }
     SetMinSize(wxDefaultSize);
@@ -5704,7 +5893,7 @@ void tactics_pi::CalculateTrueWind(int st, double value, wxString unit)
       //  Calculate TWS (from AWS and StW/SOG)
       spdval = (g_bUseSOGforTWCalc) ? mSOG : mStW ;
       // only start calculating if we have a full set of data
-      if ((!m_bTrueWind_available || g_bForceTrueWindCalculation) && mAWA >= 0 && mAWS>=0  && spdval >= 0 && mAWAUnit != _("") && !wxIsNaN(mHdt)) {
+      if ((!m_bTrueWind_available || g_bForceTrueWindCalculation) && mAWA >= 0 && mAWS>=0  && spdval >= 0 && mAWAUnit != _T("") && !wxIsNaN(mHdt)) {
         //we have to do the calculation in knots
         double aws_kts = fromUsrSpeed_Plugin(mAWS, g_iDashWindSpeedUnit);
         spdval = fromUsrSpeed_Plugin(spdval, g_iDashSpeedUnit);
@@ -5736,7 +5925,7 @@ void tactics_pi::CalculateTrueWind(int st, double value, wxString unit)
         m_calcTWS = mTWS;
         m_calcTWD = mTWD;
         m_calcTWA = mTWA;
-        if (mAWSUnit == _("")) mAWSUnit = mAWAUnit;
+        if (mAWSUnit == _T("")) mAWSUnit = mAWAUnit;
         //distribute data to all instruments
         for (size_t i = 0; i < m_ArrayOfTacticsWindow.GetCount(); i++) {
           TacticsWindow *tactics_window = m_ArrayOfTacticsWindow.Item(i)->m_pTacticsWindow;
@@ -6107,20 +6296,20 @@ void tactics_pi::createPNKEP_NMEA(int sentence, double data1, double data2, doub
         //strcpy(nmeastr, "$PNKEPA,");
         break;
     case 1:
-        nmeastr = _T("$PNKEP,01,") + wxString::Format("%.2f,N,", data1) + wxString::Format("%.2f,K", data2);
+        nmeastr = _T("$PNKEP,01,") + wxString::FromCDouble(data1, 2) + ",N," + wxString::FromCDouble(data2, 2) + ",K";
         break;
     case 2:
         /*course on next tack(code PNKEP02)
         $PNKEP, 02, x.x*hh<CR><LF>
         \ Cap sur bord Opposé / prochain bord de 0 à 359°*/
-        nmeastr = _T("$PNKEP,02,") + wxString::Format("%.1f", data1);
+        nmeastr = _T("$PNKEP,02,") + wxString::FromCDouble(data1, 1);
         break;
     case 3:
         /*    $PNKEP, 03, x.x, x.x, x.x*hh<CR><LF>
         |    |     \ performance downwind from 0 to 99 %
         |     \ performance upwind from 0 to 99 %
         \ opt.VMG angle  0 à 359°  */
-        nmeastr = _T("$PNKEP,03,") + wxString::Format("%.1f,", data1) + wxString::Format("%.1f,", data2) + wxString::Format("%.1f", data3);
+        nmeastr = _T("$PNKEP,03,") + wxString::FromCDouble(data1, 1) + "," + wxString::FromCDouble(data2, 1) + "," + wxString::FromCDouble(data3, 1);
         break;
     case 4:
         /*Calculates the gain for VMG & CMG and stores it in the variables
@@ -6132,10 +6321,10 @@ void tactics_pi::createPNKEP_NMEA(int sentence, double data1, double data2, doub
         |    |     \ Angle pour optimiser le VMG de 0 à 359°
         |    \ Gain CMG de 0 à 999 %
         \ Angle pour optimiser le CMG de 0 à 359°*/
-        nmeastr = _T("$PNKEP,04,") + wxString::Format("%.1f,", data1) + wxString::Format("%.1f,", data2) + wxString::Format("%.1f,", data3) + wxString::Format("%.1f", data4);
+        nmeastr = _T("$PNKEP,04,") + wxString::FromCDouble(data1, 1) + "," + wxString::FromCDouble(data2, 1) + "," + wxString::FromCDouble(data3, 1) + "," + wxString::FromCDouble(data4, 1);
         break;
     case 5:
-        nmeastr = _T("$PNKEP,05,") + wxString::Format("%.1f,", data1) + wxString::Format("%.2f,N,", data2) + wxString::Format("%.2f,K", data3);
+        nmeastr = _T("$PNKEP,05,") + wxString::FromCDouble(data1, 1) + "," + wxString::FromCDouble(data2, 2) + ",N," + wxString::FromCDouble(data3, 2) + ",K";
         break;
     default:
         nmeastr = _T("");

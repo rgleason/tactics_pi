@@ -44,12 +44,62 @@
 #include <wx/dcgraph.h>         // supplemental, for Mac
 
 const wxString DEGREE_SIGN = wxString::Format(_T("%c"), 0x00B0); // This is the degree sign in UTF8. It should be correctly handled on both Win & Unix
-#define DefaultWidth 150
+// Sizes are for a desktop screen. While an instrument is measured or drawn,
+// this is how much larger it must be; always 1 on a desktop.
+extern double g_dInstrumentScale;
+inline int Px(int size) { return size <= 0 ? size : wxMax(1, wxRound(size * g_dInstrumentScale)); }
+#define DefaultWidth Px(150)
+
+// Charts. On a desktop the user makes the window wide enough for the texts above
+// a chart. On Android a window keeps its shape, so the chart has that width from
+// the start, and above it a button that a finger can hit.
+#if defined(__OCPN__ANDROID__) || defined(OWN_TITLE_ROW)
+#define TOUCH_CHARTS
+#define CHART_TOP_LINE 52
+#define CHART_WIDTH Px(320)
+#define CHART_HEIGHT Px(170)
+#else
+#define CHART_TOP_LINE 35
+#define CHART_WIDTH DefaultWidth
+#define CHART_HEIGHT Px(140)
+#endif
+
+// Where the text with the highest values goes: beside the present value, at this
+// point, or on Android beside the button
+inline wxPoint ChartNote(int x, int y)
+{
+#ifdef TOUCH_CHARTS
+      return wxPoint(Px(46), Px(6));
+#else
+      return wxPoint(x, y);
+#endif
+}
 
 extern wxFont *g_pFontTitle;
 extern wxFont *g_pFontData;
 extern wxFont *g_pFontLabel;
 extern wxFont *g_pFontSmall;
+
+// The fonts and the scale for the instruments of one window (Android)
+struct InstrumentLook {
+      wxFont title, data, label, small_;
+      double scale;
+};
+
+// Uses a look instead of the fonts of the preferences until it goes out of scope
+class UseLook {
+public:
+      explicit UseLook(InstrumentLook *look);
+      ~UseLook();
+private:
+      bool m_used;
+      wxFont *m_title, *m_data, *m_label, *m_small;
+      double m_scale;
+};
+
+// For colours that are not OpenCPN's: the same by day. At dusk and night nearer
+// to the colour of the instrument text, as far as needed to be seen.
+wxColour OnDash(const wxColour& colour);
 
 wxString toSDMM ( int NEflag, double a );
 
@@ -116,6 +166,7 @@ public:
       virtual void SetData(int st, double data, wxString unit) = 0;
       void SetDrawSoloInPane(bool value);
       void MouseEvent( wxMouseEvent &event );
+      void SetLook(InstrumentLook *look) { m_look = look; }
       
       int               instrumentTypeId;
 
@@ -127,6 +178,7 @@ protected:
       virtual void Draw(wxGCDC* dc) = 0;
 private:
     bool m_drawSoloInPane;
+    InstrumentLook *m_look;
 };
 
 class TacticsInstrument_Single : public TacticsInstrument

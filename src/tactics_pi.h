@@ -66,7 +66,7 @@
 #include "bearingcompass.h"
 #include "avg_wind.h"
 #include "polarcompass.h"
-#include "title_row.h"
+#include "android_dialog.h"
 
 class TacticsWindow;
 class TacticsWindowContainer;
@@ -84,7 +84,7 @@ class TacticsWindowContainer
 {
       public:
             TacticsWindowContainer(TacticsWindow *tactics_window, wxString name, wxString caption, wxString orientation, wxArrayInt inst) {
-                  m_pTacticsWindow = tactics_window; m_sName = name; m_sCaption = caption; m_sOrientation = orientation; m_aInstrumentList = inst; m_bIsVisible = false; m_bIsDeleted = false; }
+                  m_pTacticsWindow = tactics_window; m_sName = name; m_sCaption = caption; m_sOrientation = orientation; m_aInstrumentList = inst; m_bIsVisible = false; m_bIsDeleted = false; m_dZoom = 1.0; }
 
             ~TacticsWindowContainer(){}
             TacticsWindow              *m_pTacticsWindow;
@@ -95,6 +95,7 @@ class TacticsWindowContainer
             wxString                      m_sCaption;
             wxString                      m_sOrientation;
             wxArrayInt                    m_aInstrumentList;
+            double                        m_dZoom;  // Android: size of the instruments, set by dragging the corner
 };
 
 class TacticsInstrumentContainer
@@ -472,11 +473,27 @@ public:
 
     TacticsWindowContainer* m_Container;
 #ifdef OWN_TITLE_ROW
-    TitleRow* m_titleRow;
+    // Sizes the window and its instruments to its zoom, or less if the screen
+    // is too small for that.
+    void ApplyZoom( bool again = false );
 #endif
 
 private:
       wxSize GetInstrumentArea() const;
+#ifdef OWN_TITLE_ROW
+      void AddFrame();
+      void MakeLook( double zoom );
+      wxSize SizeInstruments( bool apply );
+      wxSize GetFrameSize() const;
+      wxRect GetScreenRect() const;
+      void ResizeTo( const wxSize& size );
+      void MoveTo( const wxPoint& pos );
+
+      android_dialog::TitleRow* m_titleRow;
+      wxWindow*                 m_grip;
+      InstrumentLook            m_look;
+      double                    m_shownZoom;
+#endif
 
       wxAuiManager         *m_pauimgr;
       tactics_pi*         m_plugin;

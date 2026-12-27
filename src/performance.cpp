@@ -126,7 +126,7 @@ void TacticsInstrument_PerformanceSingle::Draw(wxGCDC* dc)
 	GetGlobalColor(_T("DASHF"), &cl);
 	tdc.SetTextForeground(cl);
 
-	tdc.DrawText(m_data, 10, 0);
+	tdc.DrawText(m_data, Px(10), 0);
 
 	tdc.SelectObject(wxNullBitmap);
 
@@ -136,7 +136,7 @@ void TacticsInstrument_PerformanceSingle::Draw(wxGCDC* dc)
 	GetGlobalColor(_T("DASHF"), &cl);
 	dc->SetTextForeground(cl);
 
-	dc->DrawText(m_data, 10, m_TitleHeight);
+	dc->DrawText(m_data, Px(10), m_TitleHeight);
 
 #endif
 
@@ -412,6 +412,16 @@ Destructor
 Polar::~Polar(void)
 {
 }
+// The columns of a line in a polar file. With semicolons or tabs between the
+// columns a comma is a decimal comma, as in 5,4.
+static wxArrayString SplitPolarLine(const wxString& line)
+{
+  const bool decimalComma = line.Contains(_T(";")) || line.Contains(_T("\t"));
+  if (!decimalComma) return wxStringTokenize(line, _T(", "));
+  wxString points = line;
+  points.Replace(_T(","), _T("."));
+  return wxStringTokenize(points, _T(";\t "));
+}
 /***********************************************************************************
 Load a new polar file and read it into the polar array
 Parameter
@@ -468,7 +478,7 @@ void Polar::loadPolar(wxString FilePath)
         if (stream.Eof()) break;
         if (first)
         {
-          WS = wxStringTokenize(str, _T(";,\t "));
+          WS = SplitPolarLine(str);
           WS[0] = WS[0].Upper();
           if (WS[0].Find(_T("TWA\\TWS")) != -1 || WS[0].Find(_T("TWA/TWS")) != -1 || WS[0].Find(_T("TWA")) != -1)
           {
@@ -514,7 +524,7 @@ void Polar::loadPolar(wxString FilePath)
         }
         if (mode == 1) // Formats OCPN/QTVlm/MAXSea/CVS 
         {
-          WSS = wxStringTokenize(str, _T(";,\t "));
+          WSS = SplitPolarLine(str);
           if (WSS[0] == _T("0") && mode == 1)
           {
             row++; continue;
@@ -536,7 +546,7 @@ void Polar::loadPolar(wxString FilePath)
 
         if (mode == 2) // Format Expedition
         {
-          WS = wxStringTokenize(str, _T(";,\t "));
+          WS = SplitPolarLine(str);
           //x = wxAtoi(WS[0]);
           //col = (x + 1) / 2 - 1;
           col = wxAtoi(WS[0]);
@@ -602,7 +612,8 @@ void Polar::loadPolar(wxString FilePath)
 void Polar::setValue(wxString s, int dir, int spd)
 {
 	s.Replace(_T(","), _T("."));
-	double speed = wxAtof(s);
+	double speed = 0.0;
+	s.ToCDouble(&speed);
    
     //if (speed > 0.0 && speed <= WINDSPEED && dir >= 0 && dir <WINDDIR)
     if (spd > 0 && spd <= WINDSPEED && dir >= 0 && dir <WINDDIR)
@@ -1298,7 +1309,7 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_STW | OCPN_DBP_STC_TWA | OCPN_
   m_exportInterval = 5;
   wxPoint pos;
   pos.x = pos.y = 0;
-  m_LogButton = new wxButton(this, wxID_ANY, _(">"), pos, wxDefaultSize, wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
+  m_LogButton = new wxButton(this, wxID_ANY, _T(">"), pos, wxDefaultSize, wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
   m_LogButton->SetToolTip(_("'>' starts data export and creates a new or appends to an existing file,\n'X' stops data export"));
   m_LogButton->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_PolarPerformance::OnLogDataButtonPressed), NULL, this);
   m_pconfig = GetOCPNConfigObject();
@@ -1329,7 +1340,7 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_STW | OCPN_DBP_STC_TWA | OCPN_
     }
   }
   //load the polar from ini : tmpPolarFile
-  loadPolar(_(""));
+  loadPolar(_T(""));
   // find a backup filename of the upper file...
   wxFile polfil;
   int i = 1;
@@ -1358,11 +1369,12 @@ wxSize TacticsInstrument_PolarPerformance::GetSize(int orient, wxSize hint)
   wxClientDC dc(this);
   int w;
   dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
+  m_TopLineHeight = Px(CHART_TOP_LINE);
   if (orient == wxHORIZONTAL) {
-    return wxSize(DefaultWidth, wxMax(m_TitleHeight + 140, hint.y));
+    return wxSize(CHART_WIDTH, wxMax(m_TitleHeight + CHART_HEIGHT, hint.y));
   }
   else {
-    return wxSize(wxMax(hint.x, DefaultWidth), wxMax(m_TitleHeight + 140, hint.y));
+    return wxSize(wxMax(hint.x, CHART_WIDTH), wxMax(m_TitleHeight + CHART_HEIGHT, hint.y));
   }
 }
 void TacticsInstrument_PolarPerformance::SetData(int st, double data, wxString unit)
@@ -1546,7 +1558,7 @@ void  TacticsInstrument_PolarPerformance::DrawBoatSpeedScale(wxGCDC* dc)
   int tmpval = (int)(m_MaxBoatSpd + 2) % 2;
   m_MaxBoatSpdScale = (int)(m_MaxBoatSpd + 2 - tmpval);
 
-  cl = wxColour(204, 41, 41, 255); //red, opague
+  cl = OnDash(wxColour(204, 41, 41, 255)); //red, opague
 
   dc->SetTextForeground(cl);
   dc->SetFont(*g_pFontSmall);
@@ -1590,7 +1602,7 @@ void  TacticsInstrument_PolarPerformance::DrawPercentSpeedScale(wxGCDC* dc)
   wxColour cl;
   int width, height;
 
-  cl = wxColour(61, 61, 204, 255);
+  cl = OnDash(wxColour(61, 61, 204, 255));
   dc->SetTextForeground(cl);
   dc->SetFont(*g_pFontSmall);
   int tmpval = (int)(m_MaxPercent + 20) % 20;
@@ -1603,7 +1615,7 @@ void  TacticsInstrument_PolarPerformance::DrawPercentSpeedScale(wxGCDC* dc)
   if (num_of_scales > 41){
     num_of_scales = 41; //avoid overrun of label[41]
     dc->SetFont(*g_pFontData);
-    labeloor.Printf(_T("Polar data out of range"));
+    labeloor = _("Polar data out of range");
     dc->GetTextExtent(labeloor, &width, &height, 0, 0, g_pFontData);
     dc->DrawText(labeloor, 4 + m_DrawAreaRect.width/2 - width/2, (int)(m_TopLineHeight + m_DrawAreaRect.height / 2 - height / 2));
   }
@@ -1648,7 +1660,7 @@ void TacticsInstrument_PolarPerformance::DrawBackground(wxGCDC* dc)
   //---------------------------------------------------------------------------------
   // horizontal lines
   //---------------------------------------------------------------------------------
-  GetGlobalColor(_T("UBLCK"), &cl);
+  GetGlobalColor(_T("UBLCK"), &cl); cl = OnDash(cl);
   pen.SetColour(cl);
   dc->SetPen(pen);
    for (int i = 0; i < num_of_scales; i++)
@@ -1674,7 +1686,7 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   // boat speed
   //---------------------------------------------------------------------------------
   dc->SetFont(*g_pFontData);
-  col = wxColour(204, 41, 41, 255); //red, opaque
+  col = OnDash(wxColour(204, 41, 41, 255)); //red, opaque
   dc->SetTextForeground(col);
   if (!m_IsRunning)
     BoatSpeed = _T("STW ---");
@@ -1688,8 +1700,8 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   // live boat speed data
   //---------------------------------------------------------------------------------
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(204, 41, 41, 96)); //red, transparent
-  pen.SetWidth(1);
+  pen.SetColour(OnDash(wxColour(204, 41, 41, 96))); //red, transparent
+  pen.SetWidth(Px(1));
   dc->SetPen(pen);
   ratioH = (double)m_DrawAreaRect.height / m_MaxBoatSpdScale;
   m_DrawAreaRect.SetWidth(m_WindowRect.width - 6 - m_LeftLegend - m_RightLegend);
@@ -1713,8 +1725,8 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   //exponential smoothing of boat speed
   //---------------------------------------------------------------------------------
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(204, 41, 41, 255));
-  pen.SetWidth(2);
+  pen.SetColour(OnDash(wxColour(204, 41, 41, 255)));
+  pen.SetWidth(Px(2));
   dc->SetPen(pen);
   pointAngle_old.x = 3 + m_LeftLegend;
   pointAngle_old.y = m_TopLineHeight + m_DrawAreaRect.height - (m_ExpSmoothArrayBoatSpd[0] - m_MinBoatSpd) * ratioH;
@@ -1730,7 +1742,7 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   //---------------------------------------------------------------------------------
   // boat speed in percent polar
   //---------------------------------------------------------------------------------
-  col = wxColour(61, 61, 204, 255); //blue, opaque
+  col = OnDash(wxColour(61, 61, 204, 255)); //blue, opaque
   dc->SetFont(*g_pFontData);
   dc->SetTextForeground(col);
   PercentSpeed = wxString::Format(_T("Polar Perf. %3.2f %s "), m_PolarSpeedPercent, m_PercentUnit);
@@ -1755,14 +1767,14 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   wxString s_Avg = _("avg.");
   wxString s_PerfData = wxString::Format(_T("%s %.1f %s %s %02d:%02d  %s %.1f %s"), s_Max, m_MaxPercent, m_PercentUnit, s_Since, hour, min, s_Avg, m_AvgSpdPercent, m_PercentUnit);
  // dc->DrawText(wxString::Format(_T("%s %.1f %s %s %02d:%02d  %s %.1f %s"), s_Max, m_MaxPercent, m_PercentUnit, s_Since, hour, min, s_OMax, m_TotalMaxSpdPercent, m_PercentUnit), m_LeftLegend + 3 + 2 + degw, m_TopLineHeight - degh + 5);
-  dc->DrawText(s_PerfData, m_LeftLegend + 3 + 2 + degw, m_TopLineHeight - degh + 2);
+  dc->DrawText(s_PerfData, ChartNote(m_LeftLegend + 3 + 2 + degw, m_TopLineHeight - degh + 2));
   perfend = m_LeftLegend + 3 + 2 + degw; //remember the right end of the string (used to place the avg.TWA)
   dc->GetTextExtent(s_PerfData, &degw, &degh, 0, 0, g_pFontData);
   perfend += degw;
 
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(61, 61, 204, 96)); //blue, transparent
-  pen.SetWidth(1);
+  pen.SetColour(OnDash(wxColour(61, 61, 204, 96))); //blue, transparent
+  pen.SetWidth(Px(1));
   dc->SetPen(pen);
   ratioH = (double)m_DrawAreaRect.height / m_MaxPercentScale;
   m_DrawAreaRect.SetWidth(m_WindowRect.width - 6 - m_LeftLegend - m_RightLegend);
@@ -1787,8 +1799,8 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
   //exponential smoothing of percentage
   //---------------------------------------------------------------------------------
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(61, 61, 204, 255)); //blue, opaque
-  pen.SetWidth(2);
+  pen.SetColour(OnDash(wxColour(61, 61, 204, 255))); //blue, opaque
+  pen.SetWidth(Px(2));
   dc->SetPen(pen);
   pointSpeed_old.x = m_LeftLegend + 3;
   pointSpeed_old.y = m_TopLineHeight + m_DrawAreaRect.height - m_ExpSmoothArrayPercentSpd[0] * ratioH;
@@ -1804,7 +1816,7 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
 // Add avg.TWA in headline, in the middle of the free space btw. polarPerf. and STW
 //---------------------------------------------------------------------------------
   dc->SetFont(*g_pFontData);
-  col = wxColour(0, 0, 0, 255); //black, opaque
+  col = OnDash(wxColour(0, 0, 0, 255)); //black, opaque
   dc->SetTextForeground(col);
   if (!m_IsRunning)
     TWAString = wxString::Format(_T("%sTWA ---"), s_Avg);
@@ -1812,12 +1824,19 @@ void TacticsInstrument_PolarPerformance::DrawForeground(wxGCDC* dc)
     TWAString = wxString::Format(_T("%sTWA %3.0f"),s_Avg, m_AvgTWA) + DEGREE_SIGN;
   }
   dc->GetTextExtent(TWAString, &degw, &degh, 0, 0, g_pFontData);
+#ifdef TOUCH_CHARTS
+  // At the right, in line with the text beside the button
+  dc->SetFont(*g_pFontLabel);
+  dc->GetTextExtent(TWAString, &degw, &degh, 0, 0, g_pFontLabel);
+  dc->DrawText(TWAString, m_WindowRect.width - degw - 3, ChartNote(0, 0).y);
+#else
   dc->DrawText(TWAString, perfend + (stwstart-perfend)/2 - degw / 2, m_TopLineHeight - degh);
+#endif
 
   //---------------------------------------------------------------------------------
   //draw vertical timelines every 5 minutes
   //---------------------------------------------------------------------------------
-  GetGlobalColor(_T("UBLCK"), &col);
+  GetGlobalColor(_T("UBLCK"), &col); col = OnDash(col);
   pen.SetColour(col);
   pen.SetStyle(wxPENSTYLE_DOT);
   dc->SetPen(pen);
@@ -1864,21 +1883,21 @@ void TacticsInstrument_PolarPerformance::OnLogDataButtonPressed(wxCommandEvent& 
     bool exists = m_ostreamlogfile.Exists(m_logfile);
     m_ostreamlogfile.Open(m_logfile, wxFile::write_append);
     if (!exists) {
-      wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _("");
-      wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _("");
+      wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _T("");
+      wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _T("");
       wxString str = wxString::Format(_T("%s%s%s%s%s%s%s%s%s%s%s%s%s\n"), str_ticks, str_utc, "Date", g_sDataExportSeparator, "local Time", g_sDataExportSeparator, "AvgTWA", g_sDataExportSeparator, "AvgTWS", g_sDataExportSeparator, "smoothed BoatSpd", g_sDataExportSeparator, "Percent");
       m_ostreamlogfile.Write(str);
     }
     SaveConfig(); //save the new export-rate &filename to opencpn.ini
     m_isExporting = true;
-    m_LogButton->SetLabel(_("X"));
+    m_LogButton->SetLabel(_T("X"));
     m_LogButton->Refresh();
   }
   else if (m_isExporting == true) {
     m_isExporting = false;
 
     m_ostreamlogfile.Close();
-    m_LogButton->SetLabel(_(">"));
+    m_LogButton->SetLabel(_T(">"));
     m_LogButton->Refresh();
   }
 }

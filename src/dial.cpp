@@ -471,7 +471,7 @@ void TacticsInstrument_Dial::DrawForeground(wxGCDC* dc)
       wxPen pen1;
       pen1.SetStyle(wxPENSTYLE_SOLID);
       pen1.SetColour(cl);
-      pen1.SetWidth(2);
+      pen1.SetWidth(Px(2));
       dc->SetPen(pen1);
       GetGlobalColor(_T("DASH1"), &cl);
       wxBrush brush1;
@@ -529,7 +529,7 @@ void DrawCompassRose(wxGCDC* dc, int cx, int cy, int radius, int startangle, boo
       wxColour cl;
       wxPen* pen;
       GetGlobalColor(_T("DASH2"), &cl);
-      pen = wxThePenList->FindOrCreatePen( cl, 1, wxPENSTYLE_SOLID );
+      pen = wxThePenList->FindOrCreatePen( cl, Px(1), wxPENSTYLE_SOLID );
       wxBrush* b2 = wxTheBrushList->FindOrCreateBrush( cl );
 
       GetGlobalColor(_T("DASH1"), &cl);
@@ -589,7 +589,7 @@ void DrawBoat( wxGCDC* dc, int cx, int cy, int radius )
     // Now draw the boat
     wxColour cl;
     GetGlobalColor(_T("DASH2"), &cl);
-    wxPen* pen = wxThePenList->FindOrCreatePen( cl, 1, wxPENSTYLE_SOLID );
+    wxPen* pen = wxThePenList->FindOrCreatePen( cl, Px(1), wxPENSTYLE_SOLID );
     dc->SetPen( *pen );
     GetGlobalColor(_T("DASH1"), &cl);
     dc->SetBrush(cl);

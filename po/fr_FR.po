@@ -1,10 +1,8 @@
-#: src\tactics_pi.cpp:3411 src\tactics_pi.cpp:3432 src\tactics_pi.cpp:3628
-#: src\tactics_pi.cpp:4690 src\tactics_pi.cpp:4722
 msgid ""
 msgstr ""
 "Project-Id-Version: opencpn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2018-03-11 15:58+0100\n"
+"POT-Creation-Date: 2026-12-27 08:54-0700\n"
 "PO-Revision-Date: 2023-10-19 09:17\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
@@ -19,770 +17,926 @@ msgstr ""
 "X-Crowdin-File: /plugins/Tactics_pi/po/tactics_pi.pot\n"
 "X-Crowdin-File-ID: 201\n"
 
-#: src\baro_history.cpp:288 src\performance.cpp:1596 src\wind_history.cpp:647
+#: src/baro_history.cpp:93 src/performance.cpp:1313 src/wind_history.cpp:100
+msgid ""
+"'>' starts data export and creates a new or appends to an existing file,\n"
+"'X' stops data export"
+msgstr ""
+"'>' démarre l'export des données et crée un nouveau fichier ou complète un "
+"fichier existant,\n"
+"'X' arrête l'export"
+
+#: src/baro_history.cpp:103 src/performance.cpp:1324 src/wind_history.cpp:110
+msgid "Exportrate 10 Seconds"
+msgstr "Exporter toutes les 10 secondes"
+
+#: src/baro_history.cpp:104 src/performance.cpp:1325 src/wind_history.cpp:111
+msgid "Exportrate 20 Seconds"
+msgstr "Exporter toutes les 20 secondes"
+
+#: src/baro_history.cpp:105 src/performance.cpp:1326 src/wind_history.cpp:112
+msgid "Exportrate 60 Seconds"
+msgstr "Exporter toutes les 60 secondes"
+
+#: src/baro_history.cpp:336 src/performance.cpp:1765 src/wind_history.cpp:623
 msgid "Max"
 msgstr "Max"
 
-#: src\baro_history.cpp:289 src\performance.cpp:1597 src\wind_history.cpp:648
+#: src/baro_history.cpp:337 src/performance.cpp:1766 src/wind_history.cpp:624
 msgid "since"
 msgstr "depuis"
 
-#: src\baro_history.cpp:290
+#: src/baro_history.cpp:338
 msgid "Overall Max"
 msgstr "Max absolu"
 
-#: src\baro_history.cpp:291
+#: src/baro_history.cpp:339
 msgid "Min"
 msgstr "Min"
 
-#: src\bearingcompass.cpp:801 src\polarcompass.cpp:727
+#: src/baro_history.cpp:414 src/performance.cpp:1870 src/wind_history.cpp:707
+msgid "Choose a new or existing file"
+msgstr "Choisissez un fichier nouveau ou existant"
+
+#: src/baro_history.cpp:423 src/performance.cpp:1879 src/wind_history.cpp:716
+#, c-format
+msgid "ClockTicks%s"
+msgstr ""
+
+#: src/baro_history.cpp:424 src/performance.cpp:1880 src/wind_history.cpp:717
+#, c-format
+msgid "UTC-ISO8601%s"
+msgstr ""
+
+#: src/bearingcompass.cpp:801 src/polarcompass.cpp:727
 msgid "R"
 msgstr "R"
 
-#: src\bearingcompass.cpp:806 src\polarcompass.cpp:732
+#: src/bearingcompass.cpp:806 src/polarcompass.cpp:732
 msgid "L"
 msgstr "L"
 
-#: src\clock.cpp:126 src\dial.cpp:524 src\gps.cpp:142 src\wind.cpp:65
-#: src\wind_history.cpp:500
+#: src/clock.cpp:126 src/dial.cpp:525 src/gps.cpp:142 src/wind.cpp:65
+#: src/wind_history.cpp:479
 msgid "N"
 msgstr "N"
 
-#: src\dial.cpp:524 src\wind.cpp:65 src\wind_history.cpp:506
-msgid "NE"
-msgstr "NE"
-
-#: src\dial.cpp:524 src\gps.cpp:146 src\wind.cpp:65 src\wind_history.cpp:512
+#: src/dial.cpp:525 src/gps.cpp:146 src/wind.cpp:65 src/wind_history.cpp:491
 msgid "E"
 msgstr "E"
 
-#: src\dial.cpp:524 src\wind.cpp:65 src\wind_history.cpp:518
-msgid "SE"
-msgstr "SE"
+#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:485
+msgid "NE"
+msgstr "NE"
 
-#: src\dial.cpp:524 src\gps.cpp:150 src\wind.cpp:65 src\wind_history.cpp:524
-msgid "S"
-msgstr "S"
-
-#: src\dial.cpp:524 src\wind.cpp:65 src\wind_history.cpp:530
-msgid "SW"
-msgstr "SO"
-
-#: src\dial.cpp:524 src\gps.cpp:154 src\wind.cpp:65 src\wind_history.cpp:536
-msgid "W"
-msgstr "O"
-
-#: src\dial.cpp:524 src\wind.cpp:65 src\wind_history.cpp:542
+#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:521
 msgid "NW"
 msgstr "NO"
 
-#: src\instrument.cpp:256
+#: src/dial.cpp:525 src/gps.cpp:150 src/wind.cpp:65 src/wind_history.cpp:503
+msgid "S"
+msgstr "S"
+
+#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:497
+msgid "SE"
+msgstr "SE"
+
+#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:509
+msgid "SW"
+msgstr "SO"
+
+#: src/dial.cpp:525 src/gps.cpp:154 src/wind.cpp:65 src/wind_history.cpp:515
+msgid "W"
+msgstr "O"
+
+#: src/instrument.cpp:323
 msgid " true"
 msgstr " vrai"
 
-#: src\instrument.cpp:258
+#: src/instrument.cpp:325
 msgid " mag"
 msgstr " magnét."
 
-#: src\performance.cpp:392
+#: src/performance.cpp:449
 msgid "tactics_pi: Select a Polar-File"
 msgstr "Tactics_pi : Selectionner un fichier de polaire"
 
-#: src\performance.cpp:460
+#: src/performance.cpp:517
 msgid "Format in this file not recognised"
 msgstr "Format du fichier non reconnu"
 
-#: src\performance.cpp:1598 src\wind_history.cpp:649
-msgid "Overall"
-msgstr "Absolu"
+#: src/performance.cpp:1322 src/wind_history.cpp:108
+msgid "Exportrate 1 Second"
+msgstr "Exporter toutes les 1 seconde"
 
-#: src\tactics_pi.cpp:188
-msgid "Position"
-msgstr "Position"
+#: src/performance.cpp:1323 src/wind_history.cpp:109
+msgid "Exportrate 5 Seconds"
+msgstr "Exporter toutes les 5 secondes"
 
-#: src\tactics_pi.cpp:190
-msgid "SOG"
-msgstr "SOG"
+#: src/performance.cpp:1618
+msgid "Polar data out of range"
+msgstr "Données polaires hors limites"
 
-#: src\tactics_pi.cpp:192
-msgid "Speedometer"
-msgstr "Compteur de vitesse"
+#: src/performance.cpp:1767
+msgid "avg."
+msgstr "moy."
 
-#: src\tactics_pi.cpp:194
-msgid "COG"
-msgstr "COG"
-
-#: src\tactics_pi.cpp:196
-msgid "Mag COG"
-msgstr "Cap compas"
-
-#: src\tactics_pi.cpp:198
-msgid "GPS Compass"
-msgstr "Compas GPS"
-
-#: src\tactics_pi.cpp:200
-msgid "True Compass"
-msgstr "Compas vrai"
-
-#: src\tactics_pi.cpp:202
-msgid "STW"
-msgstr "STW"
-
-#: src\tactics_pi.cpp:204
-msgid "True HDG"
-msgstr "Cap vrai"
-
-#: src\tactics_pi.cpp:206
-msgid "Mag HDG"
-msgstr "Cap compas"
-
-#: src\tactics_pi.cpp:209
-msgid "App. Wind Angle & Speed"
-msgstr "V. app. : Angle & vit."
-
-#: src\tactics_pi.cpp:211
-msgid "App & True Wind Angle"
-msgstr "Angle : Vent app. et vrai"
-
-#: src\tactics_pi.cpp:213 src\tactics_pi.cpp:215
-msgid "App. Wind Speed"
-msgstr "V. app. : Vitesse"
-
-#: src\tactics_pi.cpp:217
-msgid "True Wind Angle & Speed"
-msgstr "V. vrai : Angle & vit."
-
-#: src\tactics_pi.cpp:219 src\tactics_pi.cpp:221
-msgid "Depth"
-msgstr "Profondeur"
-
-#: src\tactics_pi.cpp:223 src\tactics_pi.cpp:225
-msgid "Barometric pressure"
-msgstr "Pression"
-
-#: src\tactics_pi.cpp:227
-msgid "Water Temp."
-msgstr "Temp. l'eau"
-
-#: src\tactics_pi.cpp:229
-msgid "Air Temp."
-msgstr "Temp. air"
-
-#: src\tactics_pi.cpp:231
-msgid "App. Wind Angle"
-msgstr "V. app. : Angle"
-
-#: src\tactics_pi.cpp:233
-msgid "True Wind Angle"
-msgstr "V. vrai : Angle"
-
-#: src\tactics_pi.cpp:235
-msgid "True Wind Direction"
-msgstr "V. vrai : Direction"
-
-#: src\tactics_pi.cpp:237
-msgid "True Wind Speed"
-msgstr "V. vrai : Vitesse"
-
-#: src\tactics_pi.cpp:239
-msgid "True Wind Dir. & Speed"
-msgstr "V. vrai : Direction & vit."
-
-#: src\tactics_pi.cpp:257
-msgid "Clock"
-msgstr "Horloge"
-
-#: src\tactics_pi.cpp:259
-msgid "Sunrise/Sunset"
-msgstr "Soleil : Lever/Coucher"
-
-#: src\tactics_pi.cpp:263
-msgid "Wind history"
-msgstr "Historique du vent"
-
-#: src\tactics_pi.cpp:265
-msgid "Barometric history"
-msgstr "Historique de la pression"
-
-#: src\tactics_pi.cpp:271
-msgid "TWA to Waypoint"
-msgstr "TWA jusqu'au point"
-
-#: src\tactics_pi.cpp:273
-msgid "From Ownship"
-msgstr "Depuis votre bateau"
-
-#: src\tactics_pi.cpp:275
-msgid "Pitch"
-msgstr "Tangage"
-
-#: src\tactics_pi.cpp:277 src\tactics_pi.cpp:3435
-msgid "Heel"
-msgstr "Angle de gite"
-
-#: src\tactics_pi.cpp:279 src\tactics_pi.cpp:3389
-msgid "Leeway"
-msgstr "Dérive"
-
-#: src\tactics_pi.cpp:281
-msgid "Current Direction"
-msgstr "Dir. du courant"
-
-#: src\tactics_pi.cpp:283
-msgid "Current Speed"
-msgstr "Vit. du courant"
-
-#: src\tactics_pi.cpp:285
-msgid "Bearing Compass"
-msgstr "Cap compas"
-
-#: src\tactics_pi.cpp:287
-msgid "Polar Speed"
-msgstr "Vit. prévue"
-
-#: src\tactics_pi.cpp:290 src\tactics_pi.cpp:299
-msgid "Actual "
-msgstr "Actuel "
-
-#: src\tactics_pi.cpp:293 src\tactics_pi.cpp:296 src\tactics_pi.cpp:302
-#: src\tactics_pi.cpp:305
-msgid "Target "
-msgstr "Cible "
-
-#: src\tactics_pi.cpp:296 src\tactics_pi.cpp:305
-msgid "-Angle"
-msgstr "-Angle"
-
-#: src\tactics_pi.cpp:307
-msgid "Polar Performance"
-msgstr "Performance de la polaire"
-
-#: src\tactics_pi.cpp:309
-msgid "Average Wind"
-msgstr "Vent moyen"
-
-#: src\tactics_pi.cpp:311
-msgid "Polar Compass"
-msgstr "Polaire de la boussole"
-
-#: src\tactics_pi.cpp:577 src\tactics_pi.cpp:739 src\tactics_pi.cpp:2867
-#: src\tactics_pi.cpp:2878 src\tactics_pi.cpp:3113 src\tactics_pi.cpp:3152
-#: src\tactics_pi.cpp:3870
+#: src/tactics_pi.cpp:131 src/tactics_pi.cpp:623 src/tactics_pi.cpp:3759
+#: src/tactics_pi.cpp:3770 src/tactics_pi.cpp:4056 src/tactics_pi.cpp:4096
+#: src/tactics_pi.cpp:4873
 msgid "Tactics"
 msgstr "Instrumentations"
 
-#: src\tactics_pi.cpp:744
-msgid "Tactics PlugIn for OpenCPN"
-msgstr "Tactics"
+#: src/tactics_pi.cpp:204
+msgid "Position"
+msgstr "Position"
 
-#: src\tactics_pi.cpp:749
-msgid "Tactics PlugIn for OpenCPN\n"
-"\t\t\t Provides performance data & instrument display from NMEA source and polar file."
-msgstr "Le complément Tactics pour OpenCPN\n"
-"\t\t\tfournit les données montrant les performances du bateau et affiche des instruments exploitant les données qui transitent par le réseau NMEA ainsi que les polaires."
+#: src/tactics_pi.cpp:206
+msgid "SOG"
+msgstr "SOG"
 
-#: src\tactics_pi.cpp:1763
+#: src/tactics_pi.cpp:208
+msgid "Speedometer"
+msgstr "Compteur de vitesse"
+
+#: src/tactics_pi.cpp:210
+msgid "COG"
+msgstr "COG"
+
+#: src/tactics_pi.cpp:212
+msgid "Mag COG"
+msgstr "Cap compas"
+
+#: src/tactics_pi.cpp:214
+msgid "GPS Compass"
+msgstr "Compas GPS"
+
+#: src/tactics_pi.cpp:216
+msgid "True Compass"
+msgstr "Compas vrai"
+
+#: src/tactics_pi.cpp:218
+msgid "STW"
+msgstr "STW"
+
+#: src/tactics_pi.cpp:220
+msgid "True HDG"
+msgstr "Cap vrai"
+
+#: src/tactics_pi.cpp:222
+msgid "Mag HDG"
+msgstr "Cap compas"
+
+#: src/tactics_pi.cpp:225
+msgid "App. Wind Angle & Speed"
+msgstr "V. app. : Angle & vit."
+
+#: src/tactics_pi.cpp:227
+msgid "App & True Wind Angle"
+msgstr "Angle : Vent app. et vrai"
+
+#: src/tactics_pi.cpp:229 src/tactics_pi.cpp:231
+msgid "App. Wind Speed"
+msgstr "V. app. : Vitesse"
+
+#: src/tactics_pi.cpp:233
+msgid "True Wind Angle & Speed"
+msgstr "V. vrai : Angle & vit."
+
+#: src/tactics_pi.cpp:235 src/tactics_pi.cpp:237
+msgid "Depth"
+msgstr "Profondeur"
+
+#: src/tactics_pi.cpp:239 src/tactics_pi.cpp:241
+msgid "Barometric pressure"
+msgstr "Pression"
+
+#: src/tactics_pi.cpp:243
+msgid "Water Temp."
+msgstr "Temp. l'eau"
+
+#: src/tactics_pi.cpp:245
+msgid "Air Temp."
+msgstr "Temp. air"
+
+#: src/tactics_pi.cpp:247
+msgid "App. Wind Angle"
+msgstr "V. app. : Angle"
+
+#: src/tactics_pi.cpp:249
+msgid "True Wind Angle"
+msgstr "V. vrai : Angle"
+
+#: src/tactics_pi.cpp:251
+msgid "True Wind Direction"
+msgstr "V. vrai : Direction"
+
+#: src/tactics_pi.cpp:253
+msgid "True Wind Speed"
+msgstr "V. vrai : Vitesse"
+
+#: src/tactics_pi.cpp:255
+msgid "True Wind Dir. & Speed"
+msgstr "V. vrai : Direction & vit."
+
+#: src/tactics_pi.cpp:273
+msgid "Clock"
+msgstr "Horloge"
+
+#: src/tactics_pi.cpp:275
+msgid "Sunrise/Sunset"
+msgstr "Soleil : Lever/Coucher"
+
+#: src/tactics_pi.cpp:279
+msgid "Wind history"
+msgstr "Historique du vent"
+
+#: src/tactics_pi.cpp:281
+msgid "Barometric history"
+msgstr "Historique de la pression"
+
+#: src/tactics_pi.cpp:287
+msgid "TWA to Waypoint"
+msgstr "TWA jusqu'au point"
+
+#: src/tactics_pi.cpp:289
+msgid "From Ownship"
+msgstr "Depuis votre bateau"
+
+#: src/tactics_pi.cpp:291
+msgid "Pitch"
+msgstr "Tangage"
+
+#: src/tactics_pi.cpp:293 src/tactics_pi.cpp:4398
+msgid "Heel"
+msgstr "Angle de gite"
+
+#: src/tactics_pi.cpp:295 src/tactics_pi.cpp:4352
+msgid "Leeway"
+msgstr "Dérive"
+
+#: src/tactics_pi.cpp:297
+msgid "Current Direction"
+msgstr "Dir. du courant"
+
+#: src/tactics_pi.cpp:299
+msgid "Current Speed"
+msgstr "Vit. du courant"
+
+#: src/tactics_pi.cpp:301
+msgid "Bearing Compass"
+msgstr "Cap compas"
+
+#: src/tactics_pi.cpp:303
+msgid "Polar Speed"
+msgstr "Vit. prévue"
+
+#: src/tactics_pi.cpp:306 src/tactics_pi.cpp:315
+msgid "Actual "
+msgstr "Actuel "
+
+#: src/tactics_pi.cpp:309 src/tactics_pi.cpp:312 src/tactics_pi.cpp:318
+#: src/tactics_pi.cpp:321
+msgid "Target "
+msgstr "Cible "
+
+#: src/tactics_pi.cpp:312 src/tactics_pi.cpp:321
+msgid "-Angle"
+msgstr "-Angle"
+
+#: src/tactics_pi.cpp:323
+msgid "Polar Performance"
+msgstr "Performance de la polaire"
+
+#: src/tactics_pi.cpp:325
+msgid "Average Wind Direction"
+msgstr "Direction moyenne du vent"
+
+#: src/tactics_pi.cpp:327
+msgid "Polar Compass"
+msgstr "Polaire de la boussole"
+
+#: src/tactics_pi.cpp:639
+msgid "Set Tactics Mark"
+msgstr "Placer la marque Tactics"
+
+#: src/tactics_pi.cpp:2256
 msgid "You have to turn on OpenGL to use chart overlay "
 msgstr "Vous devez utiliser OpenGL ON pour utiliser la superposition de carte"
 
-#: src\tactics_pi.cpp:2433
+#: src/tactics_pi.cpp:2993 src/tactics_pi.cpp:3197
 msgid "° Bow up"
 msgstr "° Proue en haut"
 
-#: src\tactics_pi.cpp:2436
+#: src/tactics_pi.cpp:2996 src/tactics_pi.cpp:3199
 msgid "° Bow down"
 msgstr "° Proue en bas"
 
-#: src\tactics_pi.cpp:3088
-msgid "Tactics preferences"
-msgstr "Préférences de \"Tactics\""
+#: src/tactics_pi.cpp:4025
+msgid " preferences"
+msgstr " préférences"
 
-#: src\tactics_pi.cpp:3159
+#: src/tactics_pi.cpp:4103
 msgid "show this tactics"
 msgstr "Voir ce tableau"
 
-#: src\tactics_pi.cpp:3165
+#: src/tactics_pi.cpp:4109
 msgid "Caption:"
 msgstr "Titre :"
 
-#: src\tactics_pi.cpp:3173
+#: src/tactics_pi.cpp:4117
 msgid "Orientation:"
 msgstr "Orientation :"
 
-#: src\tactics_pi.cpp:3177 src\tactics_pi.cpp:4063
+#: src/tactics_pi.cpp:4121 src/tactics_pi.cpp:5261
 msgid "Vertical"
 msgstr "Vertical"
 
-#: src\tactics_pi.cpp:3178 src\tactics_pi.cpp:4065
+#: src/tactics_pi.cpp:4122 src/tactics_pi.cpp:5263
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src\tactics_pi.cpp:3185 src\tactics_pi.cpp:3193 src\tactics_pi.cpp:3989
+#: src/tactics_pi.cpp:4129 src/tactics_pi.cpp:4137 src/tactics_pi.cpp:4993
 msgid "Instruments"
 msgstr "Instruments"
 
-#: src\tactics_pi.cpp:3201
+#: src/tactics_pi.cpp:4145
 msgid "Add"
 msgstr "Ajouter"
 
-#: src\tactics_pi.cpp:3214
+#: src/tactics_pi.cpp:4158
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src\tactics_pi.cpp:3220
+#: src/tactics_pi.cpp:4164
 msgid "Up"
 msgstr "Monter"
 
-#: src\tactics_pi.cpp:3225
+#: src/tactics_pi.cpp:4169
 msgid "Down"
 msgstr "Descendre"
 
-#: src\tactics_pi.cpp:3235
+#: src/tactics_pi.cpp:4185
 msgid "Appearance"
 msgstr "Apparence"
 
-#: src\tactics_pi.cpp:3237
+#: src/tactics_pi.cpp:4187
 msgid "Fonts"
 msgstr "Polices"
 
-#: src\tactics_pi.cpp:3243
+#: src/tactics_pi.cpp:4193
 msgid "Title:"
 msgstr "Titre :"
 
-#: src\tactics_pi.cpp:3249
+#: src/tactics_pi.cpp:4199
 msgid "Data:"
 msgstr "Données :"
 
-#: src\tactics_pi.cpp:3255
+#: src/tactics_pi.cpp:4205
 msgid "Label:"
 msgstr "Contenu :"
 
-#: src\tactics_pi.cpp:3261
+#: src/tactics_pi.cpp:4211
 msgid "Small:"
 msgstr "Petit :"
 
-#: src\tactics_pi.cpp:3269
+#: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"
 msgstr "Unités, Formats"
 
-#: src\tactics_pi.cpp:3275
+#: src/tactics_pi.cpp:4226
 msgid "Speedometer max value:"
 msgstr "Valeur maximale du compteur de vitesse :"
 
-#: src\tactics_pi.cpp:3281
+#: src/tactics_pi.cpp:4232
 msgid "Speed Over Ground Damping Factor:"
 msgstr "Vitesse au sol, facteur d’amortissement :"
 
-#: src\tactics_pi.cpp:3287
+#: src/tactics_pi.cpp:4238
 msgid "COG Damping Factor:"
 msgstr "COG,  Facteur d’amortissement COG :"
 
-#: src\tactics_pi.cpp:3293
+#: src/tactics_pi.cpp:4244
 msgid "Boat speed units:"
 msgstr "Unité de vitesse du bateau :"
 
-#: src\tactics_pi.cpp:3296 src\tactics_pi.cpp:3314
+#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4265
 msgid "Honor OpenCPN settings"
 msgstr "Utiliser les choix faits dans OpenCPN"
 
-#: src\tactics_pi.cpp:3296 src\tactics_pi.cpp:3323
+#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
 msgid "Kts"
 msgstr "Kts"
 
-#: src\tactics_pi.cpp:3296 src\tactics_pi.cpp:3323
-msgid "mph"
-msgstr "mph"
-
-#: src\tactics_pi.cpp:3296 src\tactics_pi.cpp:3323
+#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
 msgid "km/h"
 msgstr "km/h"
 
-#: src\tactics_pi.cpp:3296 src\tactics_pi.cpp:3323
+#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
 msgid "m/s"
 msgstr "m/s"
 
-#: src\tactics_pi.cpp:3302
+#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
+msgid "mph"
+msgstr "mph"
+
+#: src/tactics_pi.cpp:4253
 msgid "Depth units:"
 msgstr "Unités de profondeur  : "
 
-#: src\tactics_pi.cpp:3305 src\tactics_pi.cpp:3314
-msgid "Meters"
-msgstr "Mètres"
-
-#: src\tactics_pi.cpp:3305
-msgid "Feet"
-msgstr "Pieds"
-
-#: src\tactics_pi.cpp:3305
-msgid "Fathoms"
-msgstr "Brasses"
-
-#: src\tactics_pi.cpp:3305
+#: src/tactics_pi.cpp:4256
 msgid "Centimeters"
 msgstr "Centimètres"
 
-#: src\tactics_pi.cpp:3305
+#: src/tactics_pi.cpp:4256
+msgid "Fathoms"
+msgstr "Brasses"
+
+#: src/tactics_pi.cpp:4256
+msgid "Feet"
+msgstr "Pieds"
+
+#: src/tactics_pi.cpp:4256
 msgid "Inches"
 msgstr "Pouces"
 
-#: src\tactics_pi.cpp:3311
+#: src/tactics_pi.cpp:4256 src/tactics_pi.cpp:4265
+msgid "Meters"
+msgstr "Mètres"
+
+#: src/tactics_pi.cpp:4262
 msgid "Distance units:"
 msgstr "Unités de distance :"
 
-#: src\tactics_pi.cpp:3314
-msgid "Nautical miles"
-msgstr "Mille nautiques"
-
-#: src\tactics_pi.cpp:3314
-msgid "Statute miles"
-msgstr "Mille terrestre"
-
-#: src\tactics_pi.cpp:3314
+#: src/tactics_pi.cpp:4265
 msgid "Kilometers"
 msgstr "Kilomètres"
 
-#: src\tactics_pi.cpp:3320
+#: src/tactics_pi.cpp:4265
+msgid "Nautical miles"
+msgstr "Mille nautiques"
+
+#: src/tactics_pi.cpp:4265
+msgid "Statute miles"
+msgstr "Mille terrestre"
+
+#: src/tactics_pi.cpp:4271
 msgid "Wind speed units:"
 msgstr "Unités de vitesse du vent :"
 
-#: src\tactics_pi.cpp:3341
+#: src/tactics_pi.cpp:4294
 msgid "Performance Parameters"
 msgstr "Paramètres de performance"
 
-#: src\tactics_pi.cpp:3343
+#: src/tactics_pi.cpp:4296
 msgid "Laylines"
 msgstr "Laylines"
 
-#: src\tactics_pi.cpp:3352
+#: src/tactics_pi.cpp:4305
+msgid "Layline damping factor [0.025-0.99]:  "
+msgstr "Facteur d'amortissement des laylines [0.025-0.99]:  "
+
+#: src/tactics_pi.cpp:4307 src/tactics_pi.cpp:4312
+msgid ""
+"The layline damping factor determines how fast the  laylines react on your "
+"course changes, i.e. your COG changes.\n"
+" Low values mean high damping."
+msgstr ""
+"Le facteur d'amortissement détermine la vitesse à laquelle les laylines "
+"réagissent aux changements de route (COG).\n"
+" Des valeurs faibles signifient un amortissement élevé."
+
+#: src/tactics_pi.cpp:4315
 msgid "Layline width damping factor [0.025-1]:  "
 msgstr "Facteur de damping des Laylines [0.025-1]:  "
 
-#: src\tactics_pi.cpp:3354
-msgid "The width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\n"
+#: src/tactics_pi.cpp:4317
+msgid ""
+"The width of the boat laylines is based on the yawing of the boat (vertical "
+"axis), i.e. your COG changes.\n"
 "The idea is to display the COG range where you're sailing to.\n"
 " Low values mean high damping."
-msgstr "La largeur des laylines repose sur les mouvements de lacet du bateau (axe vertical), c'est-à-dire la variation du COG. \n"
+msgstr ""
+"La largeur des laylines repose sur les mouvements de lacet du bateau (axe "
+"vertical), c'est-à-dire la variation du COG. \n"
 "L'idée est d'afficher la zone où vous naviguez à la voile. \n"
 " De faibles valeurs signifient un amortissement élevé."
 
-#: src\tactics_pi.cpp:3359
-msgid "Width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\n"
+#: src/tactics_pi.cpp:4322
+msgid ""
+"Width of the boat laylines is based on the yawing of the boat (vertical "
+"axis), i.e. your COG changes.\n"
 "The idea is to display the range where you're sailing to.\n"
 " Low values mean high damping."
-msgstr "La largeur des laylines repose sur les mouvement de lacet du bateau (axe vertical), c'est-à-dire la variation du COG. \n"
+msgstr ""
+"La largeur des laylines repose sur les mouvement de lacet du bateau (axe "
+"vertical), c'est-à-dire la variation du COG. \n"
 "L'idée est d'afficher la zone où vous naviguez à la voile. \n"
 " De faibles valeurs signifient un amortissement élevé."
 
-#: src\tactics_pi.cpp:3362
+#: src/tactics_pi.cpp:4325
 msgid "Layline length on Chart [nm]:  "
 msgstr "Longueur de la layline sur la carte [nm] :  "
 
-#: src\tactics_pi.cpp:3364 src\tactics_pi.cpp:3370
+#: src/tactics_pi.cpp:4327 src/tactics_pi.cpp:4333
 msgid "Length of the boat laylines in [nm]"
 msgstr "Longueur de la laylines du bateau en [nm]"
 
-#: src\tactics_pi.cpp:3372
+#: src/tactics_pi.cpp:4335
 msgid "Min. Layline Width [°]:"
 msgstr "Larg. min. Layline [°] :"
 
-#: src\tactics_pi.cpp:3374 src\tactics_pi.cpp:3377
+#: src/tactics_pi.cpp:4337 src/tactics_pi.cpp:4340
 msgid "Min. width of boat laylines in degrees."
 msgstr "Larg. min. des laylines du bateau en degrés."
 
-#: src\tactics_pi.cpp:3381
+#: src/tactics_pi.cpp:4344
 msgid "Max. Layline Width [°]:"
 msgstr "Larg. max. Layline [°] :"
 
-#: src\tactics_pi.cpp:3383 src\tactics_pi.cpp:3386
+#: src/tactics_pi.cpp:4346 src/tactics_pi.cpp:4349
 msgid "Max. width of boat laylines in degrees."
 msgstr "Largeur Max. des laylines du bateau en degrés."
 
-#: src\tactics_pi.cpp:3398
+#: src/tactics_pi.cpp:4361
 msgid "Boat's Leeway factor [0-20]:  "
 msgstr "Facteur de dérive du bateau [0-20] :  "
 
-#: src\tactics_pi.cpp:3399 src\tactics_pi.cpp:3402
-msgid "Leeway='Drift' of boat due to heel/wind influence\n"
+#: src/tactics_pi.cpp:4362 src/tactics_pi.cpp:4365
+msgid ""
+"Leeway='Drift' of boat due to heel/wind influence\n"
 "Low values mean high performance of hull\n"
 "Leeway = (LeewayFactor * Heel) / STW²;"
-msgstr "Dérive = « Dérive » du bateau en raison de la gite/ influence du vent\n"
+msgstr ""
+"Dérive = « Dérive » du bateau en raison de la gite/ influence du vent\n"
 "De faibles valeurs sont le signe d'une haute performance de la coque\n"
 "Dérive = (facteur de dériver * angle de gite) / STW² ;"
 
-#: src\tactics_pi.cpp:3407
+#: src/tactics_pi.cpp:4370
 msgid "Use Heel Sensor"
 msgstr "Utiliser le capteur de gite"
 
-#: src\tactics_pi.cpp:3410
-msgid "Use the internal heel sensor if available\n"
+#: src/tactics_pi.cpp:4373
+msgid ""
+"Use the internal heel sensor if available\n"
 "Important for the correct calculation of the surface current."
-msgstr "Utilisez le capteur d'angle de gite si disponible\n"
+msgstr ""
+"Utilisez le capteur d'angle de gite si disponible\n"
 "Important pour le calcul correct du courant de surface."
 
-#: src\tactics_pi.cpp:3414
+#: src/tactics_pi.cpp:4377
 msgid "fixed/max Leeway [°]:"
 msgstr "Angle de dérive , fixe/max [°] :"
 
-#: src\tactics_pi.cpp:3417
-msgid "Dual purpose !\n"
+#: src/tactics_pi.cpp:4380
+msgid ""
+"Dual purpose !\n"
 "If Radiobutton is NOT set, then it's used to limit Leeway to a max value.\n"
 " If Radiobutton is set, then it fixes Leeway to this constant value."
-msgstr "Double usage ! \n"
-" Si la valeur du bouton radio n’est pas définie, alors elle est utilisée pour limiter la dérive à une valeur max. \n"
-" Si la valeur du bouton radio est définie, alors le bouton radio attribue à la dérive cette valeur fixe."
+msgstr ""
+"Double usage ! \n"
+" Si la valeur du bouton radio n’est pas définie, alors elle est utilisée pour "
+"limiter la dérive à une valeur max. \n"
+" Si la valeur du bouton radio est définie, alors le bouton radio attribue à "
+"la dérive cette valeur fixe."
 
-#: src\tactics_pi.cpp:3425
+#: src/tactics_pi.cpp:4388
 msgid "manual Heel input:"
 msgstr "Entrer manuellement l'angle de gite :"
 
-#: src\tactics_pi.cpp:3428
-msgid "If no heel sensor is available, you can create a manual 'heel polar' here.\n"
+#: src/tactics_pi.cpp:4391
+msgid ""
+"If no heel sensor is available, you can create a manual 'heel polar' here.\n"
 "Just read/enter the data from a mechanical heel sensor (e.g. on compass).\n"
 "Use True Wind Speed & Angle only !\n"
 "Take care: motoring w/o sails&heel will show wrong current data !!!"
-msgstr "En l'absence d'un capteur d'angle de gite , vous pouvez créer manuellement  «une polaire de l'angle de gite » ici. \n"
-" Par simple lecture d'un capteur d'angle de gite, par exemple un compas, entrer les données . \n"
+msgstr ""
+"En l'absence d'un capteur d'angle de gite , vous pouvez créer manuellement  "
+"«une polaire de l'angle de gite » ici. \n"
+" Par simple lecture d'un capteur d'angle de gite, par exemple un compas, "
+"entrer les données . \n"
 "Utiliser la vitesse vraie et la direction vraie du vent ! \n"
-"Attention  : Les données obtenues sur une vedette à moteur ou au moteur conduiront à des données erronées du courant."
+"Attention  : Les données obtenues sur une vedette à moteur ou au moteur "
+"conduiront à des données erronées du courant."
 
-#: src\tactics_pi.cpp:3442
+#: src/tactics_pi.cpp:4405
 msgid "TWS/TWA "
 msgstr "TWS/TWA "
 
-#: src\tactics_pi.cpp:3444
+#: src/tactics_pi.cpp:4407
 msgid " 45°"
 msgstr " 45°"
 
-#: src\tactics_pi.cpp:3446
+#: src/tactics_pi.cpp:4409
 msgid " 90°"
 msgstr " 90°"
 
-#: src\tactics_pi.cpp:3448
+#: src/tactics_pi.cpp:4411
 msgid "135°"
 msgstr "135°"
 
-#: src\tactics_pi.cpp:3451
+#: src/tactics_pi.cpp:4414
 msgid "5 kn"
 msgstr "5 kn"
 
-#: src\tactics_pi.cpp:3465
+#: src/tactics_pi.cpp:4428
 msgid "10 kn"
 msgstr "10 kn"
 
-#: src\tactics_pi.cpp:3479
+#: src/tactics_pi.cpp:4442
 msgid "15 kn"
 msgstr "15 kn"
 
-#: src\tactics_pi.cpp:3494
+#: src/tactics_pi.cpp:4457
 msgid "20 kn"
 msgstr "20 kn"
 
-#: src\tactics_pi.cpp:3508
+#: src/tactics_pi.cpp:4471
 msgid "25 kn"
 msgstr "25 kn"
 
-#: src\tactics_pi.cpp:3523
+#: src/tactics_pi.cpp:4486
 msgid "Current"
 msgstr "Courant"
 
-#: src\tactics_pi.cpp:3538
+#: src/tactics_pi.cpp:4501
 msgid "Current damping factor [1-400]:  "
 msgstr "[1-400] Facteur d'amortissement du courant [1-400] :  "
 
-#: src\tactics_pi.cpp:3539 src\tactics_pi.cpp:3544
-msgid "Stabilizes the surface current 'arrow' in the chart overlay, bearing compass and also the numerical instruments\n"
+#: src/tactics_pi.cpp:4502 src/tactics_pi.cpp:4507
+msgid ""
+"Stabilizes the surface current 'arrow' in the chart overlay, bearing compass "
+"and also the numerical instruments\n"
 "Low values mean high damping"
-msgstr "Stabilise la «flèche» du courant de surface dans la superposition de cartes, le compas de relèvement et les instruments numériques \n"
+msgstr ""
+"Stabilise la «flèche» du courant de surface dans la superposition de cartes, "
+"le compas de relèvement et les instruments numériques \n"
 "\n"
 "Les faibles valeurs signifient un amortissement élevé."
 
-#: src\tactics_pi.cpp:3552
+#: src/tactics_pi.cpp:4515
 msgid "Display Current on Chart (OpenGL)"
 msgstr "Afficher les courants sur la carte (OpenGL)"
 
-#: src\tactics_pi.cpp:3555 src\tactics_pi.cpp:3591 src\tactics_pi.cpp:3614
+#: src/tactics_pi.cpp:4518 src/tactics_pi.cpp:4554 src/tactics_pi.cpp:4577
 msgid "The default on program startup"
 msgstr "La valeur par défaut au démarrage du programme"
 
-#: src\tactics_pi.cpp:3557
+#: src/tactics_pi.cpp:4520
 msgid "True Wind"
 msgstr "Vent vrai"
 
-#: src\tactics_pi.cpp:3565
+#: src/tactics_pi.cpp:4528
 msgid "Correct STW with Leeway"
 msgstr "Corriger STW avec la dérive"
 
-#: src\tactics_pi.cpp:3568
-msgid "Apply a correction to your log speed throughout the plugin based on the calculated Leeway (via the heel sensor).\n"
+#: src/tactics_pi.cpp:4531
+msgid ""
+"Apply a correction to your log speed throughout the plugin based on the "
+"calculated Leeway (via the heel sensor).\n"
 "Only makes sense with a real heel sensor.\n"
 "Make sure your instruments do not already apply this correction !"
-msgstr "Appliquer une correction à votre vitesse sur l'eau, dans le plugin, basée sur la dérive  calculée (via le capteur d'angle de gite). \n"
-"Toutefois, ceci n'est de bon sens que s'il existe un capteur d'angle de gite. \n"
-"Tenir compte du fait que vos instruments de navigation appliquent, ou pas, cette correction automatiquement !"
+msgstr ""
+"Appliquer une correction à votre vitesse sur l'eau, dans le plugin, basée sur "
+"la dérive  calculée (via le capteur d'angle de gite). \n"
+"Toutefois, ceci n'est de bon sens que s'il existe un capteur d'angle de "
+"gite. \n"
+"Tenir compte du fait que vos instruments de navigation appliquent, ou pas, "
+"cette correction automatiquement !"
 
-#: src\tactics_pi.cpp:3570
+#: src/tactics_pi.cpp:4533
 msgid "Correct AWS/AWA with Heel"
 msgstr "Corriger AWS/AWA avec l'angle de gite"
 
-#: src\tactics_pi.cpp:3573
-msgid "Use with care, this is normally done by the instruments themselves as soon as you have an integrated, original equipment heel sensor"
-msgstr "Utiliser avec précaution, ceci se fait par les instruments eux-mêmes dès que vous avez un équipement intégré, avec un capteur d'angle de gite"
+#: src/tactics_pi.cpp:4536
+msgid ""
+"Use with care, this is normally done by the instruments themselves as soon as "
+"you have an integrated, original equipment heel sensor"
+msgstr ""
+"Utiliser avec précaution, ceci se fait par les instruments eux-mêmes dès que "
+"vous avez un équipement intégré, avec un capteur d'angle de gite"
 
-#: src\tactics_pi.cpp:3577
+#: src/tactics_pi.cpp:4540
 msgid "Force True Wind Calculation"
 msgstr "Calcul de la force du vent réel"
 
-#: src\tactics_pi.cpp:3580
-msgid "Internally calculates True Wind data (TWS,TWA,TWD) and uses it within the whole plugin even if there is True Wind data available via NMEA."
-msgstr "Calculer en interne des données de vent réel (TWS, TWA, TWD) et l’utiliser partout dans le plugin, même s’il y a des données de vent réel disponibles dans le réseau NMEA."
+#: src/tactics_pi.cpp:4543
+msgid ""
+"Internally calculates True Wind data (TWS,TWA,TWD) and uses it within the "
+"whole plugin even if there is True Wind data available via NMEA."
+msgstr ""
+"Calculer en interne des données de vent réel (TWS, TWA, TWD) et l’utiliser "
+"partout dans le plugin, même s’il y a des données de vent réel disponibles "
+"dans le réseau NMEA."
 
-#: src\tactics_pi.cpp:3583
+#: src/tactics_pi.cpp:4546
 msgid "Use SOG instead of STW for True Wind Calc."
 msgstr "Déterminer le vent réel avec le SOG au lieu de STW."
 
-#: src\tactics_pi.cpp:3586
-msgid "Recommended. As True Wind blows over the earth surface, we should calc. it with Speed Over Ground.\n"
+#: src/tactics_pi.cpp:4549
+msgid ""
+"Recommended. As True Wind blows over the earth surface, we should calc. it "
+"with Speed Over Ground.\n"
 "Eliminates the influence of currents."
-msgstr "Recommandé. Puisque le vent réel souffle sur la surface de la terre, il faut effectuer les calculs en tenant compte du SOG. \n"
+msgstr ""
+"Recommandé. Puisque le vent réel souffle sur la surface de la terre, il faut "
+"effectuer les calculs en tenant compte du SOG. \n"
 "Ceci élimine l'influence du courantsEliminates l’influence des courants."
 
-#: src\tactics_pi.cpp:3588
+#: src/tactics_pi.cpp:4551
 msgid "Show Wind Barb on Chart (OpenGL)"
 msgstr "Voir les barbules du vent (OpenGL)"
 
-#: src\tactics_pi.cpp:3594
+#: src/tactics_pi.cpp:4557
 msgid "Polar"
 msgstr "Polaire"
 
-#: src\tactics_pi.cpp:3601
+#: src/tactics_pi.cpp:4564
 msgid "Polar :"
 msgstr "Polaire :"
 
-#: src\tactics_pi.cpp:3607
+#: src/tactics_pi.cpp:4570
 msgid "Load"
 msgstr "Charger"
 
-#: src\tactics_pi.cpp:3611
+#: src/tactics_pi.cpp:4574
 msgid "Show Polar on Chart (OpenGL)"
 msgstr "Montrer la polaire sur la carte (OpenGL)"
 
-#: src\tactics_pi.cpp:3616
+#: src/tactics_pi.cpp:4579
 msgid "Export NMEA Performance Data"
 msgstr "Exporter des données NMEA des performances"
 
-#: src\tactics_pi.cpp:3623
+#: src/tactics_pi.cpp:4586
 msgid "NKE format ($PNKEP)"
 msgstr "Format NKE ($PNKEP)"
 
-#: src\tactics_pi.cpp:3626
-msgid "Currently only set up for NKE instruments. Exports a predefined set of up to 5 NMEA records which are 'known' by NKE instruments and can be displayed there.\n"
+#: src/tactics_pi.cpp:4589
+msgid ""
+"Currently only set up for NKE instruments. Exports a predefined set of up to "
+"5 NMEA records which are 'known' by NKE instruments and can be displayed "
+"there.\n"
 "Read the manual how to set up the interface connection !"
-msgstr "Actuellement, mis en place pour les instruments NKE. Exportation d'un ensemble prédéfini 5 phrases NMEA reconnues par les instruments NKE qui peuvent les afficher. \n"
+msgstr ""
+"Actuellement, mis en place pour les instruments NKE. Exportation d'un "
+"ensemble prédéfini 5 phrases NMEA reconnues par les instruments NKE qui "
+"peuvent les afficher. \n"
 "Lire le manuel pour savoir comment configurer l’interface de connexion !"
 
-#: src\tactics_pi.cpp:3632
+#: src/tactics_pi.cpp:4595
 msgid "Target Polar Speed"
 msgstr "Vitesse attendue"
 
-#: src\tactics_pi.cpp:3636
+#: src/tactics_pi.cpp:4599
 msgid "CoG on other Tack"
 msgstr "COG sur l'autre amure"
 
-#: src\tactics_pi.cpp:3641
-msgid "Target-"
-msgstr "Cible-"
-
-#: src\tactics_pi.cpp:3641
+#: src/tactics_pi.cpp:4604
 msgid " angle + Perf. %"
 msgstr " angle + Perf. %"
 
-#: src\tactics_pi.cpp:3646
-msgid "Diff. angle to Target-"
-msgstr "Angle de diff. pour cible-"
+#: src/tactics_pi.cpp:4604
+msgid "Target-"
+msgstr "Cible-"
 
-#: src\tactics_pi.cpp:3646
+#: src/tactics_pi.cpp:4609
 msgid " + corresp.gain"
 msgstr " + gain corresp."
 
-#: src\tactics_pi.cpp:3650
+#: src/tactics_pi.cpp:4609
+msgid "Diff. angle to Target-"
+msgstr "Angle de diff. pour cible-"
+
+#: src/tactics_pi.cpp:4613
 msgid "Current Direction + Speed"
 msgstr "Direction et vitesse du courant"
 
-#: src\tactics_pi.cpp:3705
-msgid "This option makes only sense with a real heel sensor."
-msgstr "Cette option est seulement logique avec un véritable capteur d'angle de roue."
+#: src/tactics_pi.cpp:4619
+msgid "Export Data to File"
+msgstr "Exporter les données vers un fichier"
 
-#: src\tactics_pi.cpp:3711
-msgid "Make sure your instruments do not internally correct AWS / AWA with heel.\n"
+#: src/tactics_pi.cpp:4629
+msgid "Prepend Clockticks"
+msgstr "Ajouter les clockticks au début"
+
+#: src/tactics_pi.cpp:4632
+msgid ""
+"Adds Clockticks to the data exports of BaroHistory, PolarPerformance and "
+"WindHistory"
+msgstr ""
+"Ajoute les clockticks aux exports de données de BaroHistory, PolarPerformance "
+"et WindHistory"
+
+#: src/tactics_pi.cpp:4635
+msgid "Prepend UTC Timestamp"
+msgstr "Ajouter l'heure UTC au début"
+
+#: src/tactics_pi.cpp:4638
+msgid ""
+"Adds ISO8601 UTC-Date&Time to the data exports of BaroHistory, "
+"PolarPerformance and WindHistory"
+msgstr ""
+"Ajoute la date et l'heure UTC (ISO8601) aux exports de données de "
+"BaroHistory, PolarPerformance et WindHistory"
+
+#: src/tactics_pi.cpp:4640
+msgid "Data Separator :"
+msgstr "Séparateur de données :"
+
+#: src/tactics_pi.cpp:4644
+msgid ""
+"Sets the separator for the data exports of BaroHistory, PolarPerformance and "
+"WindHistory;"
+msgstr ""
+"Définit le séparateur pour les exports de données de BaroHistory, "
+"PolarPerformance et WindHistory;"
+
+#: src/tactics_pi.cpp:4704
+msgid "This option makes only sense with a real heel sensor."
+msgstr ""
+"Cette option est seulement logique avec un véritable capteur d'angle de roue."
+
+#: src/tactics_pi.cpp:4710
+msgid ""
+"Make sure your instruments do not internally correct AWS / AWA with heel.\n"
 "This may result in wrong wind data."
-msgstr "Assurez-vous que vos instruments ne corrigent pas, en interne,  AWS / AWA  en intégrant l'angle de gite. \n"
+msgstr ""
+"Assurez-vous que vos instruments ne corrigent pas, en interne,  AWS / AWA  en "
+"intégrant l'angle de gite. \n"
 "Ceci peut générer des données erronées de vents."
 
-#: src\tactics_pi.cpp:3719
+#: src/tactics_pi.cpp:4718
 msgid "This will also disable the AWA/AWS correction."
 msgstr "Cela désactivera également la correction de AWA/AWS."
 
-#: src\tactics_pi.cpp:3734
+#: src/tactics_pi.cpp:4733
 msgid "Select a Polar-File"
 msgstr "Sélectionner un fichier de polaires"
 
-#: src\tactics_pi.cpp:3972
+#: src/tactics_pi.cpp:4975
 msgid "Add instrument"
 msgstr "Ajouter un instrument"
 
-#: src\tactics_pi.cpp:3978
+#: src/tactics_pi.cpp:4981
 msgid "Select instrument to add:"
 msgstr "Sélectionnez l'instrument à ajouter :"
 
-#: src\tactics_pi.cpp:4072
+#: src/tactics_pi.cpp:5258
+msgid "Undock"
+msgstr "Détacher"
+
+#: src/tactics_pi.cpp:5270
 msgid "Preferences..."
 msgstr "Préférences ..."
 
-#: src\tactics_pi.cpp:4074
+#: src/tactics_pi.cpp:5272
 msgid "Show Laylines"
 msgstr "Voir les Laylines"
 
-#: src\tactics_pi.cpp:4077
+#: src/tactics_pi.cpp:5275
 msgid "Show Current"
 msgstr "Afficher les courants"
 
-#: src\tactics_pi.cpp:4080
+#: src/tactics_pi.cpp:5278
 msgid "Show Windbarb"
 msgstr "Voir les barbules"
 
-#: src\tactics_pi.cpp:4083
+#: src/tactics_pi.cpp:5281
 msgid "Show Polar"
 msgstr "Voir la polaire"
 
-#: src\wind_history.cpp:503
+#: src/wind_history.cpp:482
 msgid "NNE"
 msgstr "NNE"
 
-#: src\wind_history.cpp:509
+#: src/wind_history.cpp:488
 msgid "ENE"
 msgstr "ENE"
 
-#: src\wind_history.cpp:515
+#: src/wind_history.cpp:494
 msgid "ESE"
 msgstr "ESE"
 
-#: src\wind_history.cpp:521
+#: src/wind_history.cpp:500
 msgid "SSE"
 msgstr "SSE"
 
-#: src\wind_history.cpp:527
+#: src/wind_history.cpp:506
 msgid "SSW"
 msgstr "SSO"
 
-#: src\wind_history.cpp:533
+#: src/wind_history.cpp:512
 msgid "WSW"
 msgstr "OSO"
 
-#: src\wind_history.cpp:539
+#: src/wind_history.cpp:518
 msgid "WNW"
 msgstr "ONO"
 
-#: src\wind_history.cpp:545
+#: src/wind_history.cpp:524
 msgid "NNW"
 msgstr "NNNO"
 
+#: src/wind_history.cpp:625
+msgid "Overall"
+msgstr "Absolu"

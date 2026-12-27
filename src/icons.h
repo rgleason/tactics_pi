@@ -12,6 +12,11 @@
 
 extern void initialize_images(void);
 
+// An icon from an SVG file in the plugin's data folder, this many pixels wide
+// and high. If the file cannot be drawn: the built-in picture, scaled.
+extern wxBitmap SvgIcon(const wxString& file, int pixels, const wxBitmap& otherwise);
+
+
 extern wxBitmap *_img_tactics_pi;
 extern wxBitmap *_img_tactics;
 extern wxBitmap *_img_dial;

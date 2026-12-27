@@ -5,6 +5,10 @@
 #endif
 #include <wx/mstream.h>
 #include "icons.h"
+#include "ocpn_plugin.h"
+#if wxCHECK_VERSION(3, 1, 6)
+#include <wx/bmpbndl.h>
+#endif
 
 wxBitmap *_img_tactics_pi;
 wxBitmap *_img_tactics;
@@ -65,4 +69,24 @@ void initialize_images(void)
     _svg_tactics_toggled = fn.GetFullPath();
 #endif //  PLUGIN_USE_SVG					   
 	return;
+}
+
+wxBitmap SvgIcon(const wxString& file, int pixels, const wxBitmap& otherwise)
+{
+	wxFileName fn;
+	fn.SetPath(GetPluginDataDir("tactics_pi"));
+	fn.AppendDir(_T("data"));
+	fn.SetFullName(file);
+	wxBitmap icon;
+	if (fn.FileExists()) {
+#if wxCHECK_VERSION(3, 1, 6) && !defined(__OCPN__ANDROID__)
+		wxBitmapBundle bundle = wxBitmapBundle::FromSVGFile(fn.GetFullPath(), wxSize(pixels, pixels));
+		if (bundle.IsOk()) icon = bundle.GetBitmap(wxSize(pixels, pixels));
+#endif
+		if (!icon.IsOk()) icon = GetBitmapFromSVGFile(fn.GetFullPath(), pixels, pixels);
+	}
+	// A list of icons takes one size only
+	if (icon.IsOk() && icon.GetWidth() == pixels && icon.GetHeight() == pixels) return icon;
+	wxImage image = (icon.IsOk() ? icon : otherwise).ConvertToImage();
+	return wxBitmap(image.Scale(pixels, pixels, wxIMAGE_QUALITY_HIGH));
 }

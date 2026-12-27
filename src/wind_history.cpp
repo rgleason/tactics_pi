@@ -96,7 +96,7 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_TWD | OCPN_DBP_STC_TWS)
   m_isExporting = false;
   wxPoint pos;
   pos.x = pos.y = 0;
-  m_LogButton = new wxButton(this, wxID_ANY, _(">"), pos, wxDefaultSize,  wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
+  m_LogButton = new wxButton(this, wxID_ANY, _T(">"), pos, wxDefaultSize,  wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
   m_LogButton->SetToolTip(_("'>' starts data export and creates a new or appends to an existing file,\n'X' stops data export"));
   m_LogButton->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_WindDirHistory::OnLogDataButtonPressed), NULL, this);
   m_pconfig = GetOCPNConfigObject();
@@ -202,11 +202,12 @@ wxSize TacticsInstrument_WindDirHistory::GetSize(int orient, wxSize hint)
   wxClientDC dc(this);
   int w;
   dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
+  m_TopLineHeight = Px(CHART_TOP_LINE);
   if (orient == wxHORIZONTAL) {
-    return wxSize(DefaultWidth, wxMax(m_TitleHeight + 140, hint.y));
+    return wxSize(CHART_WIDTH, wxMax(m_TitleHeight + CHART_HEIGHT, hint.y));
   }
   else {
-    return wxSize(wxMax(hint.x, DefaultWidth), wxMax(m_TitleHeight + 140, hint.y));
+    return wxSize(wxMax(hint.x, CHART_WIDTH), wxMax(m_TitleHeight + CHART_HEIGHT, hint.y));
   }
 }
 void TacticsInstrument_WindDirHistory::SetData(int st, double data, wxString unit)
@@ -297,7 +298,7 @@ void  TacticsInstrument_WindDirHistory::DrawWindDirScale(wxGCDC* dc)
   wxColour cl;
   wxPen pen;
   int width, height;
-  cl = wxColour(204, 41, 41, 255); //red, opague
+  cl = OnDash(wxColour(204, 41, 41, 255)); //red, opague
 
   dc->SetTextForeground(cl);
   dc->SetFont(*g_pFontSmall);
@@ -367,7 +368,7 @@ void  TacticsInstrument_WindDirHistory::DrawWindSpeedScale(wxGCDC* dc)
   double val1;
   double WindSpdScale;
 
-  cl = wxColour(61, 61, 204, 255);
+  cl = OnDash(wxColour(61, 61, 204, 255));
   dc->SetTextForeground(cl);
   dc->SetFont(*g_pFontSmall);
   //round maxWindSpd up to the next full knot; nicer view ...
@@ -453,7 +454,7 @@ void TacticsInstrument_WindDirHistory::DrawBackground(wxGCDC* dc)
   //---------------------------------------------------------------------------------
   // horizontal lines
   //---------------------------------------------------------------------------------
-  GetGlobalColor(_T("UBLCK"), &cl);
+  GetGlobalColor(_T("UBLCK"), &cl); cl = OnDash(cl);
   pen.SetColour(cl);
   dc->SetPen(pen);
   dc->DrawLine(m_LeftLegend + 3, m_TopLineHeight, m_WindowRect.width - 3 - m_RightLegend, m_TopLineHeight); // the upper line
@@ -543,7 +544,7 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   // wind direction
   //---------------------------------------------------------------------------------
   dc->SetFont(*g_pFontData);
-  col = wxColour(204, 41, 41, 255); //red, opaque
+  col = OnDash(wxColour(204, 41, 41, 255)); //red, opaque
   dc->SetTextForeground(col);
   if (!m_IsRunning)
     WindAngle = _T("TWD ---");
@@ -556,8 +557,8 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   dc->GetTextExtent(WindAngle, &degw, &degh, 0, 0, g_pFontData);
   dc->DrawText(WindAngle, m_WindowRect.width - degw - m_RightLegend - 3, m_TopLineHeight - degh);
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(204, 41, 41, 96)); //red, transparent
-  pen.SetWidth(1);
+  pen.SetColour(OnDash(wxColour(204, 41, 41, 96))); //red, transparent
+  pen.SetWidth(Px(1));
   dc->SetPen(pen);
   ratioH = (double)m_DrawAreaRect.height / m_WindDirRange;
   m_DrawAreaRect.SetWidth(m_WindowRect.width - 6 - m_LeftLegend - m_RightLegend);
@@ -582,8 +583,8 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   //exponential smoothing of direction
   //---------------------------------------------------------------------------------
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(204, 41, 41, 255));
-  pen.SetWidth(2);
+  pen.SetColour(OnDash(wxColour(204, 41, 41, 255)));
+  pen.SetWidth(Px(2));
   dc->SetPen(pen);
   pointAngle_old.x = 3 + m_LeftLegend;
   pointAngle_old.y = m_TopLineHeight + m_DrawAreaRect.height - (m_ExpSmoothArrayWindDir[0] - m_MinWindDir) * ratioH;
@@ -599,7 +600,7 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   //---------------------------------------------------------------------------------
   // wind speed
   //---------------------------------------------------------------------------------
-  col = wxColour(61, 61, 204, 255); //blue, opaque
+  col = OnDash(wxColour(61, 61, 204, 255)); //blue, opaque
   dc->SetFont(*g_pFontData);
   dc->SetTextForeground(col);
   WindSpeed = wxString::Format(_T("TWS %3.1f %s "), toUsrSpeed_Plugin(m_WindSpd, g_iDashWindSpeedUnit), m_WindSpeedUnit.c_str());
@@ -622,10 +623,10 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   wxString s_Max = _("Max");
   wxString s_Since = _("since");
   wxString s_OMax = _("Overall");
-  dc->DrawText(wxString::Format(_T("%s %.1f %s %s %02d:%02d  %s %.1f %s"), s_Max, toUsrSpeed_Plugin(m_MaxWindSpd, g_iDashWindSpeedUnit), m_WindSpeedUnit.c_str(), s_Since, hour, min, s_OMax, toUsrSpeed_Plugin(m_TotalMaxWindSpd, g_iDashWindSpeedUnit), m_WindSpeedUnit.c_str()), m_LeftLegend + 3 + 2 + degw, m_TopLineHeight - degh +2);
+  dc->DrawText(wxString::Format(_T("%s %.1f %s %s %02d:%02d  %s %.1f %s"), s_Max, toUsrSpeed_Plugin(m_MaxWindSpd, g_iDashWindSpeedUnit), m_WindSpeedUnit.c_str(), s_Since, hour, min, s_OMax, toUsrSpeed_Plugin(m_TotalMaxWindSpd, g_iDashWindSpeedUnit), m_WindSpeedUnit.c_str()), ChartNote(m_LeftLegend + 3 + 2 + degw, m_TopLineHeight - degh + 2));
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(61, 61, 204, 96)); //blue, transparent
-  pen.SetWidth(1);
+  pen.SetColour(OnDash(wxColour(61, 61, 204, 96))); //blue, transparent
+  pen.SetWidth(Px(1));
   dc->SetPen(pen);
   ratioH = (double)m_DrawAreaRect.height / m_MaxWindSpdScale;
   wxPoint  pointsSpd[WIND_RECORD_COUNT + 2], pointSpeed_old;
@@ -648,8 +649,8 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   //exponential smoothing of speed
   //---------------------------------------------------------------------------------
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(61, 61, 204, 255)); //blue, opaque
-  pen.SetWidth(2);
+  pen.SetColour(OnDash(wxColour(61, 61, 204, 255))); //blue, opaque
+  pen.SetWidth(Px(2));
   dc->SetPen(pen);
   pointSpeed_old.x = m_LeftLegend + 3;
   pointSpeed_old.y = m_TopLineHeight + m_DrawAreaRect.height - m_ExpSmoothArrayWindSpd[0] * ratioH;
@@ -665,7 +666,7 @@ void TacticsInstrument_WindDirHistory::DrawForeground(wxGCDC* dc)
   //---------------------------------------------------------------------------------
   //draw vertical timelines every 5 minutes
   //---------------------------------------------------------------------------------
-  GetGlobalColor(_T("UBLCK"), &col);
+  GetGlobalColor(_T("UBLCK"), &col); col = OnDash(col);
   pen.SetColour(col);
   pen.SetStyle(wxPENSTYLE_DOT);
   dc->SetPen(pen);
@@ -712,21 +713,21 @@ void TacticsInstrument_WindDirHistory::OnLogDataButtonPressed(wxCommandEvent& ev
     bool exists = m_ostreamlogfile.Exists(m_logfile);
     m_ostreamlogfile.Open(m_logfile, wxFile::write_append);
     if (!exists) {
-      wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _("");
-      wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _("");
+      wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _T("");
+      wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _T("");
 
       wxString str = wxString::Format(_T("%s%s%s%s%s%s%s%s%s%s%s%s%s\n"), str_ticks, str_utc, "Date", g_sDataExportSeparator, "local Time", g_sDataExportSeparator, "TWD", g_sDataExportSeparator, "TWS", g_sDataExportSeparator, "smoothed TWD", g_sDataExportSeparator, "smoothed TWS");
       m_ostreamlogfile.Write(str);
     }
     SaveConfig(); //save the new export-rate &filename to opencpn.ini
     m_isExporting = true;
-    m_LogButton->SetLabel(_("X"));
+    m_LogButton->SetLabel(_T("X"));
     m_LogButton->Refresh();
   }
   else if (m_isExporting == true) {
     m_isExporting = false;
     m_ostreamlogfile.Close();
-    m_LogButton->SetLabel(_(">"));
+    m_LogButton->SetLabel(_T(">"));
     m_LogButton->Refresh();
   }
 }
