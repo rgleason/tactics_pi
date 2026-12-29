@@ -68,6 +68,15 @@
 #include "polarcompass.h"
 #include "android_dialog.h"
 
+// Android's own controls for these cannot be used well with a finger
+#ifdef OWN_TITLE_ROW
+typedef android_dialog::FontChoice FontPicker;
+typedef android_dialog::TouchList NameList;
+#else
+typedef wxFontPickerCtrl FontPicker;
+typedef wxListCtrl NameList;
+#endif
+
 class TacticsWindow;
 class TacticsWindowContainer;
 class TacticsInstrumentContainer;
@@ -84,7 +93,7 @@ class TacticsWindowContainer
 {
       public:
             TacticsWindowContainer(TacticsWindow *tactics_window, wxString name, wxString caption, wxString orientation, wxArrayInt inst) {
-                  m_pTacticsWindow = tactics_window; m_sName = name; m_sCaption = caption; m_sOrientation = orientation; m_aInstrumentList = inst; m_bIsVisible = false; m_bIsDeleted = false; m_dZoom = 1.0; }
+                  m_pTacticsWindow = tactics_window; m_sName = name; m_sCaption = caption; m_sOrientation = orientation; m_aInstrumentList = inst; m_bIsVisible = false; m_bIsDeleted = false; m_dZoom = 1.0; m_nAlong = m_nAcross = 0; }
 
             ~TacticsWindowContainer(){}
             TacticsWindow              *m_pTacticsWindow;
@@ -96,6 +105,10 @@ class TacticsWindowContainer
             wxString                      m_sOrientation;
             wxArrayInt                    m_aInstrumentList;
             double                        m_dZoom;  // Android: size of the instruments, set by dragging the corner
+            // Android: how much of the instruments is shown, in the direction in which
+            // they follow each other and across it. The rest scrolls. 0: all
+            int                           m_nAlong;
+            int                           m_nAcross;
 };
 
 class TacticsInstrumentContainer
@@ -338,10 +351,10 @@ public:
 	  void SaveTacticsConfig();
 
       wxArrayOfTactics            m_Config;
-      wxFontPickerCtrl             *m_pFontPickerTitle;
-      wxFontPickerCtrl             *m_pFontPickerData;
-      wxFontPickerCtrl             *m_pFontPickerLabel;
-      wxFontPickerCtrl             *m_pFontPickerSmall;
+      FontPicker                   *m_pFontPickerTitle;
+      FontPicker                   *m_pFontPickerData;
+      FontPicker                   *m_pFontPickerLabel;
+      FontPicker                   *m_pFontPickerSmall;
       wxSpinCtrl                   *m_pSpinSpeedMax;
       wxSpinCtrl                   *m_pSpinCOGDamp;
       wxSpinCtrl                   *m_pSpinSOGDamp;
@@ -405,14 +418,14 @@ private:
       wxFileConfig     *m_pconfig;
 
       int                           curSel;
-      wxListCtrl                   *m_pListCtrlTacticss;
+      NameList                     *m_pListCtrlTacticss;
       wxBitmapButton               *m_pButtonAddTactics;
       wxBitmapButton               *m_pButtonDeleteTactics;
       wxPanel                      *m_pPanelTactics;
       wxTextCtrl                   *m_pTextCtrlCaption;
       wxCheckBox                   *m_pCheckBoxIsVisible;
       wxChoice                     *m_pChoiceOrientation;
-      wxListCtrl                   *m_pListCtrlInstruments;
+      NameList                     *m_pListCtrlInstruments;
       wxButton                     *m_pButtonAdd;
       wxButton                     *m_pButtonEdit;
       wxButton                     *m_pButtonDelete;
@@ -429,7 +442,7 @@ public:
       unsigned int GetInstrumentAdded();
 
 private:
-      wxListCtrl*                   m_pListCtrlInstruments;
+      NameList*                     m_pListCtrlInstruments;
 };
 
 enum
@@ -461,6 +474,11 @@ public:
     int GetSizerOrientation();
     void OnSize( wxSizeEvent& evt );
     void OnContextMenu( wxContextMenuEvent& evt );
+    void ShowMenu();
+    void RefreshInstruments();
+#ifndef OWN_TITLE_ROW
+    void FitPane();
+#endif
     void OnContextMenuSelect( wxCommandEvent& evt );
     bool isInstrumentListEqual( const wxArrayInt& list );
     void SetInstrumentList( wxArrayInt list );
@@ -479,11 +497,15 @@ public:
 #endif
 
 private:
-      wxSize GetInstrumentArea() const;
+      void SizeInstruments();
+#ifndef OWN_TITLE_ROW
+      void FitInstruments();
+#endif
+      int m_nMenuWidth;   // of the title with the menu button
 #ifdef OWN_TITLE_ROW
       void AddFrame();
       void MakeLook( double zoom );
-      wxSize SizeInstruments( bool apply );
+      wxSize MeasureInstruments( bool apply );
       wxSize GetFrameSize() const;
       wxRect GetScreenRect() const;
       void ResizeTo( const wxSize& size );
@@ -491,6 +513,7 @@ private:
 
       android_dialog::TitleRow* m_titleRow;
       wxWindow*                 m_grip;
+      android_dialog::ScrolledPage* m_page;   // has the instruments
       InstrumentLook            m_look;
       double                    m_shownZoom;
 #endif

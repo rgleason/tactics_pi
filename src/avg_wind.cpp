@@ -258,7 +258,7 @@ void TacticsInstrument_AvgWindDir::Draw(wxGCDC* dc)
   // Qt draws it in the height it is given; high enough for a finger
   m_AvgTimeSlider->SetSize(Px(10), 0, size.x - Px(20), Px(28));
 #else
-  m_AvgTimeSlider->SetSize(10, 0, size.x-20,5);
+  m_AvgTimeSlider->SetSize(Px(10), 0, size.x - Px(20), Px(5));
 #endif
   int w,h;
   m_AvgTimeSlider->GetSize(&w, &m_SliderHeight);

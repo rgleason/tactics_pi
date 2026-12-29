@@ -44,8 +44,8 @@
 #include <wx/dcgraph.h>         // supplemental, for Mac
 
 const wxString DEGREE_SIGN = wxString::Format(_T("%c"), 0x00B0); // This is the degree sign in UTF8. It should be correctly handled on both Win & Unix
-// Sizes are for a desktop screen. While an instrument is measured or drawn,
-// this is how much larger it must be; always 1 on a desktop.
+// Sizes are for a desktop screen with 96 dots per inch. While an instrument is
+// measured or drawn, this is how much larger it must be. See UseLook.
 extern double g_dInstrumentScale;
 inline int Px(int size) { return size <= 0 ? size : wxMax(1, wxRound(size * g_dInstrumentScale)); }
 #define DefaultWidth Px(150)
@@ -89,13 +89,17 @@ struct InstrumentLook {
 // Uses a look instead of the fonts of the preferences until it goes out of scope
 class UseLook {
 public:
-      explicit UseLook(InstrumentLook *look);
+      // Without a look the fonts stay, and the scale is that of the window's screen
+      UseLook(InstrumentLook *look, const wxWindow *window);
       ~UseLook();
 private:
       bool m_used;
       wxFont *m_title, *m_data, *m_label, *m_small;
       double m_scale;
 };
+
+// Colour of the texts and lines: black by day, as OpenCPN's grey is hard to read
+void GetInkColour(wxColour *colour);
 
 // For colours that are not OpenCPN's: the same by day. At dusk and night nearer
 // to the colour of the instrument text, as far as needed to be seen.
@@ -167,6 +171,10 @@ public:
       void SetDrawSoloInPane(bool value);
       void MouseEvent( wxMouseEvent &event );
       void SetLook(InstrumentLook *look) { m_look = look; }
+      // Shows a menu button at the top right. It opens the same menu as a right
+      // click. Returns the width that the title and the button need.
+      int ShowMenuButton();
+      bool DrawsSoloInPane() const { return m_drawSoloInPane; }
       
       int               instrumentTypeId;
 
@@ -177,7 +185,9 @@ protected:
 
       virtual void Draw(wxGCDC* dc) = 0;
 private:
+    int MenuButtonWidth() const { return 3 * m_TitleHeight / 2; }
     bool m_drawSoloInPane;
+    bool m_menuButton;
     InstrumentLook *m_look;
 };
 

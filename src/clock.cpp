@@ -127,7 +127,7 @@ void TacticsInstrument_Moon::Draw(wxGCDC* dc)
 
     GetGlobalColor(_T("DASH2"), &cl0);
     GetGlobalColor(_T("DASH1"), &cl1);
-    GetGlobalColor(_T("DASHF"), &cl2);
+    GetInkColour(&cl2);
 
     dc->SetBrush(cl0);
     dc->DrawCircle( x, y, m_radius );
@@ -263,7 +263,7 @@ void TacticsInstrument_Sun::Draw(wxGCDC* dc)
       wxColour cl;
 
       dc->SetFont(*g_pFontData);
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       dc->SetTextForeground(cl);
 
       dc->DrawText(m_sunrise, Px(10), m_TitleHeight);

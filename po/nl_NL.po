@@ -934,3 +934,19 @@ msgstr "NNW"
 #: src/wind_history.cpp:625
 msgid "Overall"
 msgstr "Totaal"
+
+#: src/android_dialog.cpp:944
+msgid "Normal"
+msgstr "Normaal"
+
+#: src/android_dialog.cpp:945
+msgid "Bold"
+msgstr "Vet"
+
+#: src/android_dialog.cpp:946
+msgid "Italic"
+msgstr "Cursief"
+
+#: src/android_dialog.cpp:947
+msgid "Bold italic"
+msgstr "Vet cursief"

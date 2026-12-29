@@ -939,3 +939,19 @@ msgstr "NNO"
 #: src/wind_history.cpp:625
 msgid "Overall"
 msgstr "Totale"
+
+#: src/android_dialog.cpp:944
+msgid "Normal"
+msgstr "Normale"
+
+#: src/android_dialog.cpp:945
+msgid "Bold"
+msgstr "Grassetto"
+
+#: src/android_dialog.cpp:946
+msgid "Italic"
+msgstr "Corsivo"
+
+#: src/android_dialog.cpp:947
+msgid "Bold italic"
+msgstr "Grassetto corsivo"

@@ -908,3 +908,19 @@ msgstr "KKB"
 #: src/wind_history.cpp:625
 msgid "Overall"
 msgstr "Tüm"
+
+#: src/android_dialog.cpp:944
+msgid "Normal"
+msgstr ""
+
+#: src/android_dialog.cpp:945
+msgid "Bold"
+msgstr ""
+
+#: src/android_dialog.cpp:946
+msgid "Italic"
+msgstr ""
+
+#: src/android_dialog.cpp:947
+msgid "Bold italic"
+msgstr ""

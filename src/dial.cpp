@@ -173,7 +173,7 @@ void TacticsInstrument_Dial::DrawFrame( wxGCDC* dc )
 
         // Some platforms have trouble with transparent pen.
         // so we simply draw arcs for the outer ring.
-        GetGlobalColor( _T("DASHF"), &cl );
+        GetInkColour(&cl);
         pen.SetWidth( penwidth );
         pen.SetColour(cl);
         dc->SetPen(pen);
@@ -190,7 +190,7 @@ void TacticsInstrument_Dial::DrawFrame( wxGCDC* dc )
 
     }
     else{
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       pen.SetColour(cl);
       dc->SetPen(pen);
       dc->DrawCircle(m_cx, m_cy, m_radius);
@@ -202,7 +202,7 @@ void TacticsInstrument_Dial::DrawMarkers(wxGCDC* dc)
     if( m_MarkerOption == DIAL_MARKER_NONE ) return;
 
     wxColour cl;
-    GetGlobalColor( _T("DASHF"), &cl );
+    GetInkColour(&cl);
     int penwidth = GetClientSize().x / 100;
     wxPen pen( cl, penwidth, wxPENSTYLE_SOLID );
     dc->SetPen( pen );
@@ -220,7 +220,7 @@ void TacticsInstrument_Dial::DrawMarkers(wxGCDC* dc)
             if( a > 180 ) GetGlobalColor( _T("DASHR"), &cl );
             else if( ( a > 0 ) && ( a < 180 ) ) GetGlobalColor( _T("DASHG"), &cl );
             else
-                GetGlobalColor( _T("DASHF"), &cl );
+                GetInkColour(&cl);
 
             pen.SetColour( cl );
             dc->SetPen( pen );
@@ -239,7 +239,7 @@ void TacticsInstrument_Dial::DrawMarkers(wxGCDC* dc)
     }
     // We must reset pen color so following drawings are fine
     if( m_MarkerOption == DIAL_MARKER_REDGREEN ) {
-        GetGlobalColor( _T("DASHF"), &cl );
+        GetInkColour(&cl);
         pen.SetStyle( wxPENSTYLE_SOLID );
         pen.SetColour( cl );
         dc->SetPen( pen );
@@ -254,7 +254,7 @@ void TacticsInstrument_Dial::DrawLabels(wxGCDC* dc)
       wxPoint TextPoint;
       wxPen pen;
       wxColor cl;
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
 
 #ifdef __WXMSW__
       wxSize size = GetClientSize();
@@ -355,7 +355,7 @@ void TacticsInstrument_Dial::DrawData(wxGCDC* dc, double value,
 
       dc->SetFont(*g_pFontLabel);
       wxColour cl;
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       dc->SetTextForeground(cl);
 
       wxSize size = GetClientSize();
@@ -429,7 +429,7 @@ void TacticsInstrument_Dial::DrawData(wxGCDC* dc, double value,
      wxColour c2;
      GetGlobalColor( _T("DASHB"), &c2 );
      wxColour c3;
-     GetGlobalColor( _T("DASHF"), &c3 );
+     GetInkColour(&c3);
 
      wxStringTokenizer tkz( text, _T("\n") );
       wxString token;

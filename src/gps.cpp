@@ -117,7 +117,7 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
       wxPen pen;
       pen.SetStyle(wxPENSTYLE_SOLID);
       wxColour cf;
-      GetGlobalColor(_T("DASHF"), &cf);
+      GetInkColour(&cf);
       pen.SetColour(cf);
       pen.SetWidth(1);
       dc->SetPen(pen);
@@ -194,7 +194,7 @@ void TacticsInstrument_GPS::DrawBackground(wxGCDC* dc)
       tdc.Clear();
 
       tdc.SetFont(*g_pFontSmall );
-      GetGlobalColor( _T("DASHF"), &cl );
+      GetInkColour(&cl);
       tdc.SetTextForeground( cl );
 
       for (int idx = 0; idx < 12; idx++)
@@ -218,7 +218,7 @@ void TacticsInstrument_GPS::DrawForeground( wxGCDC* dc )
     dc->SetTextBackground( cl );
 
     wxColor cf;
-    GetGlobalColor( _T("DASHF"), &cf );
+    GetInkColour(&cf);
     dc->SetTextForeground( cf );
     dc->SetBackgroundMode( wxSOLID );
 

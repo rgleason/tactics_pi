@@ -34,18 +34,24 @@
 
 #include "instrument.h"
 #include "wx28compat.h"
+#include "android_dialog.h"
 #include <cmath>
 
 double g_dInstrumentScale = 1.0;
 
-UseLook::UseLook(InstrumentLook *look) : m_used(look != NULL)
+UseLook::UseLook(InstrumentLook *look, const wxWindow *window) : m_used(look != NULL)
 {
+      m_scale = g_dInstrumentScale;
+#ifndef OWN_TITLE_ROW
+      if (!m_used && window) g_dInstrumentScale = window->FromDIP(100) / 100.0;
+#else
+      wxUnusedVar(window);
+#endif
       if (!m_used) return;
       m_title = g_pFontTitle;
       m_data = g_pFontData;
       m_label = g_pFontLabel;
       m_small = g_pFontSmall;
-      m_scale = g_dInstrumentScale;
       g_pFontTitle = &look->title;
       g_pFontData = &look->data;
       g_pFontLabel = &look->label;
@@ -55,12 +61,12 @@ UseLook::UseLook(InstrumentLook *look) : m_used(look != NULL)
 
 UseLook::~UseLook()
 {
+      g_dInstrumentScale = m_scale;
       if (!m_used) return;
       g_pFontTitle = m_title;
       g_pFontData = m_data;
       g_pFontLabel = m_label;
       g_pFontSmall = m_small;
-      g_dInstrumentScale = m_scale;
 }
 
 static double Brightness(const wxColour& c)
@@ -76,11 +82,23 @@ static double Contrast(const wxColour& a, const wxColour& b)
       return wxMax(x, y) / wxMin(x, y);
 }
 
+void GetInkColour(wxColour *colour)
+{
+#ifdef OWN_TITLE_ROW
+      *colour = android_dialog::InstrumentInk();
+#else
+      wxColour back;
+      GetGlobalColor(_T("DASHB"), &back);
+      GetGlobalColor(_T("DASHF"), colour);
+      if (back.IsOk() && Brightness(back) > 0.4) *colour = *wxBLACK;
+#endif
+}
+
 wxColour OnDash(const wxColour& colour)
 {
       wxColour back, text;
       GetGlobalColor(_T("DASHB"), &back);
-      GetGlobalColor(_T("DASHF"), &text);
+      GetInkColour(&text);
       if (!back.IsOk() || !text.IsOk() || Brightness(back) > 0.25) return colour;
       const double enough = 0.9 * Contrast(text, back);
       wxColour shown = colour;
@@ -107,6 +125,7 @@ TacticsInstrument::TacticsInstrument(wxWindow *pparent, wxWindowID id, wxString 
       m_title = title;
       m_cap_flag = cap_flag;
       m_look = NULL;
+      m_menuButton = false;
 
       SetBackgroundStyle( wxBG_STYLE_CUSTOM );
       SetDrawSoloInPane(false);
@@ -142,6 +161,24 @@ void TacticsInstrument::MouseEvent( wxMouseEvent &event )
     }
 }
 
+int TacticsInstrument::ShowMenuButton()
+{
+      m_menuButton = true;
+      Bind(wxEVT_LEFT_UP, [this](wxMouseEvent &event) {
+            if (event.GetX() < GetClientSize().x - MenuButtonWidth() || event.GetY() >= m_TitleHeight) {
+                  event.Skip();
+                  return;
+            }
+            wxContextMenuEvent menu(wxEVT_CONTEXT_MENU, GetId(), ClientToScreen(event.GetPosition()));
+            menu.SetEventObject(this);
+            GetParent()->GetEventHandler()->AddPendingEvent(menu);
+      });
+      wxClientDC dc(this);
+      int width;
+      dc.GetTextExtent(m_title, &width, &m_TitleHeight, 0, 0, g_pFontTitle);
+      return (m_drawSoloInPane ? 0 : width + Px(10)) + MenuButtonWidth();
+}
+
 int TacticsInstrument::GetCapacity()
 {
       return m_cap_flag;
@@ -157,7 +194,7 @@ void TacticsInstrument::OnEraseBackground(wxEraseEvent& WXUNUSED(evt))
 
 void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
 {
-    UseLook look( m_look );
+    UseLook look( m_look, this );
 #ifdef __OCPN__ANDROID__
     // OpenCPN for Android has no wxBufferedPaintDC; Qt buffers the drawing itself
     wxPaintDC pdc( this );
@@ -214,7 +251,7 @@ void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
             dc.DrawRoundedRectangle( 0, 0, size.x, m_TitleHeight, 3 );
 
             dc.SetFont( *g_pFontTitle );
-            GetGlobalColor( _T("DASHF"), &cl );
+            GetInkColour(&cl);
             dc.SetTextForeground( cl );
             dc.DrawText( m_title, Px(5), 0 );
 
@@ -243,13 +280,32 @@ void TacticsInstrument::OnPaint( wxPaintEvent& WXUNUSED(event) )
             pdc.DrawRoundedRectangle( 0, 0, size.x, m_TitleHeight, 3 );
 
             pdc.SetFont( *g_pFontTitle );
-            GetGlobalColor( _T("DASHF"), &cl );
+            GetInkColour(&cl);
             pdc.SetTextForeground( cl );
-            pdc.DrawText( m_title, 5, 0 );
+            pdc.DrawText( m_title, Px(5), 0 );
 //            tdc.SelectObject( wxNullBitmap );
 //            pdc.DrawBitmap( tbm, 0, 0, false );
         }
 #endif
+    }
+
+    if( m_menuButton ) {   // three lines
+#ifdef __WXMSW__
+        wxDC &out( pdc );
+#else
+        wxDC &out( dc );
+#endif
+        const int width = MenuButtonWidth(), left = size.x - width;
+        GetGlobalColor( _T("DASHL"), &cl );
+        out.SetPen( wxPen( cl ) );
+        out.SetBrush( wxBrush( cl ) );
+        out.DrawRoundedRectangle( left, 0, width, m_TitleHeight, 3 );
+        GetInkColour( &cl );
+        out.SetPen( wxPen( cl, wxMax( 1, m_TitleHeight / 12 ) ) );
+        for( int i = 1; i <= 3; i++ ) {
+            const int y = m_TitleHeight * ( i + 1 ) / 6 + m_TitleHeight / 12;
+            out.DrawLine( left + width / 4, y, left + 3 * width / 4, y );
+        }
     }
 }
 
@@ -292,7 +348,7 @@ void TacticsInstrument_Single::Draw(wxGCDC* dc)
       tdc.Clear();
 
       tdc.SetFont(*g_pFontData );
-      GetGlobalColor( _T("DASHF"), &cl );
+      GetInkColour(&cl);
       tdc.SetTextForeground( cl );
 
       tdc.DrawText(m_data, Px(10), 0);
@@ -302,7 +358,7 @@ void TacticsInstrument_Single::Draw(wxGCDC* dc)
       dc->DrawBitmap(tbm, 0, m_TitleHeight, false);
 #else
       dc->SetFont(*g_pFontData );
-      GetGlobalColor( _T("DASHF"), &cl );
+      GetInkColour(&cl);
       dc->SetTextForeground( cl );
 
       dc->DrawText(m_data, Px(10), m_TitleHeight);
@@ -395,7 +451,7 @@ void TacticsInstrument_Position::Draw(wxGCDC* dc)
       tdc.Clear();
 
       tdc.SetFont(*g_pFontData );
-      GetGlobalColor( _T("DASHF"), &cl );
+      GetInkColour(&cl);
       tdc.SetTextForeground( cl );
 
       tdc.DrawText(m_data1, Px(10), 0);
@@ -406,7 +462,7 @@ void TacticsInstrument_Position::Draw(wxGCDC* dc)
       dc->DrawBitmap(tbm, 0, m_TitleHeight, false);
 #else
       dc->SetFont(*g_pFontData );
-      GetGlobalColor( _T("DASHF"), &cl );
+      GetInkColour(&cl);
       dc->SetTextForeground( cl );
 
       dc->DrawText(m_data1, Px(10), m_TitleHeight);

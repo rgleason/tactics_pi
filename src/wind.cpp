@@ -271,7 +271,7 @@ void TacticsInstrument_AppTrueWindAngle::DrawData(wxGCDC* dc, double value,
 
 	dc->SetFont(*g_pFontLabel);
 	wxColour cl;
-	GetGlobalColor(_T("DASHF"), &cl);
+	GetInkColour(&cl);
 	dc->SetTextForeground(cl);
 
 	wxSize size = GetClientSize();

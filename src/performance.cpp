@@ -123,7 +123,7 @@ void TacticsInstrument_PerformanceSingle::Draw(wxGCDC* dc)
 	tdc.Clear();
 
 	tdc.SetFont(*g_pFontData);
-	GetGlobalColor(_T("DASHF"), &cl);
+	GetInkColour(&cl);
 	tdc.SetTextForeground(cl);
 
 	tdc.DrawText(m_data, Px(10), 0);
@@ -133,7 +133,7 @@ void TacticsInstrument_PerformanceSingle::Draw(wxGCDC* dc)
 	dc->DrawBitmap(tbm, 0, m_TitleHeight, false);
 #else
 	dc->SetFont(*g_pFontData);
-	GetGlobalColor(_T("DASHF"), &cl);
+	GetInkColour(&cl);
 	dc->SetTextForeground(cl);
 
 	dc->DrawText(m_data, Px(10), m_TitleHeight);
@@ -1639,7 +1639,7 @@ void  TacticsInstrument_PolarPerformance::DrawPercentSpeedScale(wxGCDC* dc)
   m_LeftLegend += 4;
 
   for (int i = 0; i < num_of_scales; i++){
-    dc->DrawText(label[i], 4, (int)(m_TopLineHeight + m_DrawAreaRect.height - (m_DrawAreaRect.height* i *  1. / (num_of_scales - 1)) - height / 2));
+    dc->DrawText(label[i], Px(4), (int)(m_TopLineHeight + m_DrawAreaRect.height - (m_DrawAreaRect.height* i *  1. / (num_of_scales - 1)) - height / 2));
   }
 }
 

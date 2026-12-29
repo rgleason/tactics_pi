@@ -5,10 +5,11 @@
 #ifdef OWN_TITLE_ROW
 
 #include <cmath>
-#include <cstdlib>
 
-#include <wx/scrolwin.h>
+#include <wx/notebook.h>
+#include <wx/pickerbase.h>
 #include <wx/spinctrl.h>
+#include <wx/tokenzr.h>
 
 #include "ocpn_plugin.h"
 
@@ -19,7 +20,6 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtWidgets/QWidget>
-#include <wx/qt/private/wxQtGesture.h>
 #endif
 
 namespace android_dialog {
@@ -41,43 +41,40 @@ void SetStyle(wxWindow*, const wxString&) {}
 
 // Follows one finger, or the mouse, on a window, in screen coordinates.
 struct DragHandler {
-  std::function<void()> start;
+  std::function<void(const wxPoint&)> start;    // here
   std::function<void(const wxPoint&)> drag;  // how far since the start
   std::function<void()> end;
 };
 
 #ifdef __OCPN__ANDROID__
-// A finger arrives as a pan gesture, as Qt mouse events or as both, depending
-// on the window it is on. Take either; a pan that starts takes over from the
-// mouse, as each measures from its own starting point.
+// Watches Qt's mouse events, which Qt also makes from touches. The wx mouse
+// and gesture events are not reliable on Android: a label consumes the
+// drags, and a pan is reported in coordinates that move with the window.
 class FingerDrag : public QObject {
 public:
   FingerDrag(wxWindow* window, const DragHandler& handler)
-      : QObject(window->GetHandle()),
-        m_handler(handler),
-        m_active(false),
-        m_panning(false) {
-    QWidget* widget = window->GetHandle();
-    widget->installEventFilter(this);
-    widget->setAttribute(Qt::WA_AcceptTouchEvents);
-    widget->grabGesture(Qt::PanGesture);
-    // wxQt has only the number of this event type, Bind also needs its class
-    window->Bind(wxEventTypeTag<wxQT_PanGestureEvent>(wxEVT_QT_PANGESTURE),
-                 &FingerDrag::OnPan, this);
+      : QObject(window->GetHandle()), m_handler(handler), m_active(false) {
+    window->GetHandle()->installEventFilter(this);
+    // Or a finger that moves a little starts a pan, and the rest is lost
+    window->GetHandle()->ungrabGesture(Qt::PanGesture);
   }
 
 protected:
   bool eventFilter(QObject*, QEvent* event) override {
     switch (event->type()) {
       case QEvent::MouseButtonPress:
-        if (!m_panning) Start(::wxGetMousePosition());
+        m_active = true;
+        m_origin = ::wxGetMousePosition();
+        m_handler.start(m_origin);
         return true;
       case QEvent::MouseMove:
-        if (m_active && !m_panning)
-          m_handler.drag(::wxGetMousePosition() - m_origin);
+        if (m_active) m_handler.drag(::wxGetMousePosition() - m_origin);
         return true;
       case QEvent::MouseButtonRelease:
-        if (!m_panning) End();
+        if (m_active) {
+          m_active = false;
+          m_handler.end();
+        }
         return true;
       default:
         return false;
@@ -85,36 +82,8 @@ protected:
   }
 
 private:
-  void Start(const wxPoint& pos) {
-    m_active = true;
-    m_origin = pos;
-    m_handler.start();
-  }
-
-  void End() {
-    if (!m_active) return;
-    m_active = false;
-    m_handler.end();
-  }
-
-  void OnPan(wxQT_PanGestureEvent& event) {
-    switch (event.GetState()) {
-      case GestureStarted:
-        m_panning = true;
-        Start(event.GetCursorPos());
-        break;
-      case GestureUpdated:
-        if (m_active) m_handler.drag(event.GetCursorPos() - m_origin);
-        break;
-      default:
-        m_panning = false;
-        End();
-        break;
-    }
-  }
-
   DragHandler m_handler;
-  bool m_active, m_panning;
+  bool m_active;
   wxPoint m_origin;
 };
 #else
@@ -137,7 +106,7 @@ private:
       m_active = true;
       m_origin = pos;
       if (!m_window->HasCapture()) m_window->CaptureMouse();
-      m_handler.start();
+      m_handler.start(pos);
     } else if (event.LeftUp()) {
       if (m_window->HasCapture()) m_window->ReleaseMouse();
       if (m_active) m_handler.end();
@@ -163,11 +132,12 @@ class ResizeGrip : public wxPanel {
 public:
   ResizeGrip(wxWindow* parent, const Frame& frame)
       : wxPanel(parent, wxID_ANY), m_frame(frame) {
-    const int side = 3 * GetCharHeight() / 2;
-    SetMinSize(wxSize(side, side));
+    // Low, but wide enough for a finger
+    const int line = GetCharHeight();
+    SetMinSize(wxSize(5 * line / 2, line));
     Bind(wxEVT_PAINT, &ResizeGrip::OnPaint, this);
     DragHandler handler;
-    handler.start = [this]() { m_start = m_frame.rect().GetSize(); };
+    handler.start = [this](const wxPoint&) { m_start = m_frame.rect().GetSize(); };
     handler.drag = [this](const wxPoint& moved) { ResizeBy(moved); };
     handler.end = [this]() { Call(m_frame.changed); };
     new FingerDrag(this, handler);
@@ -179,7 +149,7 @@ private:
     const wxRect now = m_frame.rect();
     // Not smaller than the header bar and a few lines, not past the screen
     wxSize size = m_start + wxSize(moved.x, moved.y);
-    size.IncTo(wxSize(12 * GetCharWidth(), 5 * GetCharHeight()));
+    size.IncTo(wxSize(10 * GetCharWidth(), 4 * GetCharHeight()));
     size.DecTo(wxSize(screen.GetRight() + 1 - wxMax(screen.x, now.x),
                       screen.GetBottom() + 1 - wxMax(screen.y, now.y)));
     if (size != now.GetSize()) m_frame.resize(size);
@@ -189,7 +159,7 @@ private:
   void OnPaint(wxPaintEvent&) {
     wxPaintDC dc(this);
     const wxSize size = GetClientSize();
-    const int step = wxMax(3, size.x / 5);
+    const int step = wxMax(3, size.y / 4);
     dc.SetPen(wxPen(OpenCPNColours().text, wxMax(1, step / 3)));
     for (int i = 1; i <= 3; i++)
       dc.DrawLine(size.x - i * step, size.y - 1, size.x - 1, size.y - i * step);
@@ -232,16 +202,12 @@ wxColour Readable(const wxColour& text, const wxColour& back) {
   const double enough = 4.6;
   if (Contrast(text, back) >= enough && Luma(text) <= 200) return text;
   if (Contrast(*wxBLACK, back) >= enough) return *wxBLACK;
-  for (int grey = 150; grey < 255; grey += 5) {
+  for (int grey = 120; grey < 255; grey += 5) {
     const wxColour ink(grey, grey, grey);
     if (Luma(back) < grey && Contrast(ink, back) >= enough) return ink;
   }
   return Contrast(*wxWHITE, back) > Contrast(*wxBLACK, back) ? *wxWHITE
                                                              : *wxBLACK;
-}
-
-wxColour Darker(const wxColour& colour, double light) {
-  return Mix(*wxBLACK, colour, light);
 }
 
 wxColour Named(const wxString& name, const wxColour& otherwise) {
@@ -264,9 +230,9 @@ Colours OpenCPNColours() {
   Colours c;
   c.back = Named("DILG1", wxColour(212, 208, 200));
   c.field = Named("DILG2", *wxWHITE);
-  // The background is about 208 by day, 110 at dusk and 80 at night
-  c.light = wxMax(0.3, wxMin(1.0, Luma(c.back) / 205.0));
-  c.text = Readable(Named("DILG3", *wxBLACK), c.back);
+  // Black by day: OpenCPN's grey is hard to read on a phone in the sun
+  c.text = Luma(c.back) >= 160 ? *wxBLACK
+                               : Readable(Named("DILG3", *wxBLACK), c.back);
   return c;
 }
 
@@ -304,10 +270,13 @@ wxWindow* NewResizeGrip(wxWindow* parent, const Frame& frame) {
 
 TitleRow::TitleRow(wxWindow* parent, const wxString& caption,
                    const Frame& frame)
-    : wxPanel(parent, wxID_ANY), m_frame(frame) {
+    : wxPanel(parent, wxID_ANY), m_frame(frame), m_menu(NULL) {
   wxFont font = GetFont();
+  // Android's wxWidgets returns the system font here, whatever was set
+  font.SetPointSize(DialogFontSize());
+  SetFont(font);
   font.SetWeight(wxFONTWEIGHT_BOLD);
-  const int height = 2 * GetCharHeight();
+  const int height = 8 * GetCharHeight() / 5;
   m_text = new wxStaticText(this, wxID_ANY, caption,
                             wxDefaultPosition, wxDefaultSize,
                             wxST_NO_AUTORESIZE);
@@ -321,17 +290,24 @@ TitleRow::TitleRow(wxWindow* parent, const wxString& caption,
 
   wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
   sizer->Add(m_text, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, GetCharWidth());
+  if (m_frame.menu) {
+    m_menu = new wxButton(this, wxID_ANY, wxString::FromUTF8("\xE2\x89\xA1"),
+                          wxDefaultPosition, wxSize(height, height));
+    m_menu->SetFont(font);
+    m_menu->SetMinSize(wxSize(height, height));
+    OnTap(m_menu, [this]() { CallAfter([this]() { Call(m_frame.menu); }); });
+    sizer->Add(m_menu, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT,
+               GetCharWidth() / 2);
+  }
   sizer->Add(m_button, 0, wxALIGN_CENTER_VERTICAL);
   SetSizer(sizer);
 
   // Later, not inside the button's own event: it may destroy the button
-  m_button->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-    CallAfter([this]() { Call(m_frame.close); });
-  });
+  OnTap(m_button, [this]() { CallAfter([this]() { Call(m_frame.close); }); });
   SetColours();
 
   DragHandler handler;
-  handler.start = [this]() { m_start = m_frame.rect().GetPosition(); };
+  handler.start = [this](const wxPoint&) { m_start = m_frame.rect().GetPosition(); };
   handler.drag = [this](const wxPoint& moved) { DragTo(m_start + moved); };
   handler.end = [this]() { Call(m_frame.changed); };
   // The caption and the space around it both move the dialog
@@ -347,13 +323,15 @@ void TitleRow::SetColours() {
   m_text->SetForegroundColour(text);
   SetStyle(this, "background-color: " + Css(bar) + ";");
   SetStyle(m_text, "background: transparent; color: " + Css(text) + ";");
-  SetStyle(m_button,
+  const wxString button =
            "QPushButton { background-color: " + Css(bar) + "; color: " +
                Css(text) +
                "; border: 1px solid #808080; border-radius: 4px; padding: 0px;"
                " min-height: 0px; } "
                "QPushButton:pressed { background-color: " +
-               Css(Mix(bar, text, 0.25)) + "; }");
+               Css(Mix(bar, text, 0.25)) + "; }";
+  SetStyle(m_button, button);
+  if (m_menu) SetStyle(m_menu, button);
   Refresh();
 }
 
@@ -370,11 +348,17 @@ void TitleRow::DragTo(wxPoint pos) {
   if (pos != rect.GetPosition()) m_frame.move(pos);
 }
 
-TitleRow* AddTitleRow(wxDialog* dialog, std::function<void()> changed) {
+void IgnorePan(wxWindow* window) {
 #ifdef __OCPN__ANDROID__
-  // The dialog's own pan gesture would take the drags on the header bar
-  dialog->GetHandle()->ungrabGesture(Qt::PanGesture);
+  if (window->GetHandle()) window->GetHandle()->ungrabGesture(Qt::PanGesture);
+#else
+  wxUnusedVar(window);
 #endif
+}
+
+TitleRow* AddTitleRow(wxDialog* dialog, std::function<void()> changed) {
+  // The dialog's own pan gesture would take the drags on the header bar
+  IgnorePan(dialog);
   wxFont font = dialog->GetFont();
   font.SetPointSize(DialogFontSize());
   dialog->SetFont(font);
@@ -382,7 +366,11 @@ TitleRow* AddTitleRow(wxDialog* dialog, std::function<void()> changed) {
   Frame frame;
   frame.rect = [dialog]() { return dialog->GetRect(); };
   frame.move = [dialog](const wxPoint& pos) { dialog->Move(pos); };
-  frame.resize = [dialog](const wxSize& size) {
+  wxBoxSizer* bottom = new wxBoxSizer(wxHORIZONTAL);
+  frame.resize = [dialog, bottom](wxSize size) {
+    // Never so narrow that a button is cut off
+    size.IncTo(dialog->ClientToWindowSize(
+        wxSize(bottom->CalcMin().x, 8 * LineHeight())));
     dialog->SetSize(size);
     dialog->Layout();
   };
@@ -400,10 +388,42 @@ TitleRow* AddTitleRow(wxDialog* dialog, std::function<void()> changed) {
   wxBoxSizer* outer = new wxBoxSizer(wxVERTICAL);
   outer->Add(row, 0, wxEXPAND);
   outer->Add(contents, 1, wxEXPAND);
-  outer->Add(NewResizeGrip(dialog, frame), 0, wxALIGN_RIGHT);
+
+  // OK, Cancel and Apply share a low line with the resize corner
+  bottom->AddStretchSpacer(1);
+  const size_t count = contents->GetItemCount();
+  wxSizerItem* last = count ? contents->GetItem(count - 1) : NULL;
+  wxSizer* buttons =
+      last ? wxDynamicCast(last->GetSizer(), wxStdDialogButtonSizer) : NULL;
+  if (buttons) {
+    // Without their own sizer, which can give them less room than they need
+    for (int id : {wxID_OK, wxID_CANCEL, wxID_APPLY}) {
+      wxWindow* button = dialog->FindWindow(id);
+      if (!button || !buttons->Detach(button)) continue;
+      bottom->Add(button, 0, wxALIGN_CENTER_VERTICAL | wxALL, 2);
+    }
+    contents->Remove((int)count - 1);
+  }
+  bottom->Add(NewResizeGrip(dialog, frame), 0, wxALIGN_BOTTOM);
+  outer->Add(bottom, 0, wxEXPAND);
   dialog->SetSizer(outer);
   dialog->SetMinSize(wxDefaultSize);
   return row;
+}
+
+wxString FontFace() {
+  const wxFont* font = GetOCPNScaledFont_PlugIn("Dialog", 0);
+  const wxString face = font && font->IsOk() ? font->GetFaceName() : wxString();
+#ifdef __OCPN__ANDROID__
+  if (face.IsEmpty()) return "Roboto";
+#endif
+  return face;
+}
+
+wxColour InstrumentInk() {
+  const wxColour back = Named("DASHB", *wxWHITE);
+  if (Luma(back) >= 160) return *wxBLACK;
+  return Readable(Named("DASHF", *wxBLACK), back);
 }
 
 int DialogFontSize() {
@@ -411,58 +431,92 @@ int DialogFontSize() {
   return font && font->IsOk() ? wxMax(1, font->GetPointSize()) : 10;
 }
 
-void SetTextSize(wxWindow* window, int points, int design) {
+void SetTextSize(wxWindow* window, int points) {
   if (IsFrame(window)) return;
-  double size = points;
+  // Do not use the size of this font: Android's wxWidgets returns the system
+  // font, whatever was set, and its point size can be -1.
   wxFont font = window->GetFont();
-  if (design > 0 && !window->IsTopLevel()) {
-    // The size the layout gave it, also when this is not the first time
-    long original = window->GetClientData()
-                        ? (long)wxPtrToUInt(window->GetClientData())
-                        : (long)font.GetPointSize();
-    window->SetClientData(wxUIntToPtr((wxUIntPtr)original));
-    size *= std::sqrt((double)original / design);
-  }
   const wxFont* base = GetOCPNScaledFont_PlugIn("Dialog", 0);
   if (base && base->IsOk()) font.SetFaceName(base->GetFaceName());
-  font.SetPointSize(wxMax(1, wxRound(size)));
+  font.SetPointSize(wxMax(1, points));
   window->SetFont(font);
   for (wxWindow* child : window->GetChildren())
-    if (!child->IsTopLevel()) SetTextSize(child, points, design);
+    if (!child->IsTopLevel()) SetTextSize(child, points);
 }
 
-int FitText(wxDialog* dialog, const wxSize& room, int smallest, int largest,
-            int current, std::function<void(int)> apply) {
-  smallest = wxMax(1, smallest);
-  largest = wxMax(smallest, largest);
-  auto measure = [&](int points) {
-    apply(points);
-    ForgetBestSizes(dialog);
-    return dialog->GetSizer()->GetMinSize();
+wxSize TextSize(const wxString& text) {
+  const wxFont* font = GetOCPNScaledFont_PlugIn("Dialog", 0);
+  wxWindow* canvas = GetOCPNCanvasWindow();
+  int width = 8 * text.length(), height = 16;
+  if (font && font->IsOk() && canvas)
+    canvas->GetTextExtent(text, &width, &height, NULL, NULL, font);
+  return wxSize(width, height);
+}
+
+int LineHeight() { return wxMax(8, TextSize("0").y); }
+
+wxSize TouchSize(const wxString& text) {
+  const int h = LineHeight();
+  return wxSize(TextSize(text).x + 3 * h / 2, h * 8 / 5);
+}
+
+int ScrollBarWidth() { return LineHeight() * 6 / 5; }
+
+void OnTap(wxWindow* window, std::function<void()> tapped) {
+  // A touch that ends about where it began: a finger is not as steady as a
+  // stylus
+  auto moved = std::make_shared<bool>(false);
+  auto last = std::make_shared<wxLongLong>(0);
+  const int slop = 2 * LineHeight();
+  DragHandler handler;
+  handler.start = [moved](const wxPoint&) { *moved = false; };
+  handler.drag = [moved, slop](const wxPoint& by) {
+    if (abs(by.x) > slop || abs(by.y) > slop) *moved = true;
   };
-  int points = wxMax(smallest, wxMin(current, largest));
-  wxSize need = measure(points);
-  // About the right size, then down until it fits
-  const double ratio = wxMin((double)room.x / wxMax(1, need.x),
-                             (double)room.y / wxMax(1, need.y));
-  points = wxMax(smallest, wxMin((int)(points * ratio) + 2, largest));
-  need = measure(points);
-  while (points > smallest && (need.x > room.x || need.y > room.y))
-    need = measure(--points);
-  dialog->Layout();
-  return points;
+  handler.end = [moved, last, tapped]() {
+    // One touch can arrive twice, as a touch and as a mouse click
+    const wxLongLong now = wxGetLocalTimeMillis();
+    if (*moved || now - *last < 300) return;
+    *last = now;
+    tapped();
+  };
+  new FingerDrag(window, handler);
 }
 
-wxSize TouchSize(wxWindow* control, const wxString& text) {
-  int width, height;
-  control->GetTextExtent(text, &width, &height);
-  return wxSize(width + 3 * control->GetCharWidth(), height * 8 / 5);
+void RepaintNow(wxWindow* window) {
+#ifdef __OCPN__ANDROID__
+  if (window->GetHandle()) window->GetHandle()->repaint();
+#else
+  window->Refresh();
+  window->Update();
+#endif
 }
+
+namespace {
+
+wxString ScrollBarCss(const wxColour& back, const wxColour& handle) {
+  const int h = LineHeight(), width = ScrollBarWidth();
+  wxString css;
+  css << "QScrollBar:vertical { border: 0px; background: " << Css(back)
+      << "; width: " << width << "px; margin: 0px; }"
+      << "QScrollBar:horizontal { border: 0px; background: " << Css(back)
+      << "; height: " << width << "px; margin: 0px; }"
+      << "QScrollBar::handle:vertical { background: " << Css(handle)
+      << "; min-height: " << 3 * h << "px; border-radius: " << h / 3 << "px; }"
+      << "QScrollBar::handle:horizontal { background: " << Css(handle)
+      << "; min-width: " << 3 * h << "px; border-radius: " << h / 3 << "px; }"
+      << "QScrollBar::add-line, QScrollBar::sub-line { width: 0px;"
+      << " height: 0px; border: 0px; }";
+  return css;
+}
+
+}  // namespace
 
 void StyleControls(wxDialog* dialog) {
   // In proportion to the height of a line of text. No font sizes, so that
   // the controls keep the dialog font.
-  const int h = dialog->GetCharHeight();
+  const int h = LineHeight();
+  const int box = 2 * (h * 7 / 10);  // check boxes and radio buttons
   const Colours c = OpenCPNColours();
   const wxString back = Css(c.back), field = Css(c.field), text = Css(c.text);
   const wxString handle = Css(Mix(c.back, c.text, 0.4));
@@ -489,25 +543,16 @@ void StyleControls(wxDialog* dialog) {
       << "; " << line << " padding: " << h / 4 << "px " << h / 2
       << "px; min-height: " << h << "px; }"
       << "QTabBar::tab:selected { background-color: " << field << "; color: "
-      << Css(Readable(c.text, c.field)) << "; }";
-  css << "QScrollBar:vertical { border: 0px; background: " << back
-      << "; width: " << h
-      << "px; margin: 0px; }"
-      << "QScrollBar:horizontal { border: 0px; background: " << back
-      << "; height: " << h << "px; margin: 0px; }"
-      << "QScrollBar::handle:vertical { background: " << handle
-      << "; min-height: "
-      << 2 * h << "px; border-radius: " << h / 3 << "px; }"
-      << "QScrollBar::handle:horizontal { background: " << handle
-      << "; min-width: "
-      << 2 * h << "px; border-radius: " << h / 3 << "px; }"
-      << "QScrollBar::add-line, QScrollBar::sub-line { width: 0px;"
-      << " height: 0px; border: 0px; }"
+      << Css(Readable(c.text, c.field)) << "; }"
+      // The arrows beside tabs that do not fit
+      << "QTabBar::scroller { width: " << 2 * h << "px; }";
+  css << ScrollBarCss(c.back, Mix(c.back, c.text, 0.4))
       << "QCheckBox, QRadioButton { spacing: " << h / 2 << "px; }"
-      << "QCheckBox::indicator, QRadioButton::indicator { width: " << h * 6 / 5
-      << "px; height: " << h * 6 / 5 << "px; border: " << wxMax(1, h / 12)
+      << "QCheckBox::indicator, QRadioButton::indicator { width: " << box
+      << "px; height: " << box << "px; border: " << wxMax(1, h / 12)
       << "px solid " << text << "; background-color: " << field << "; }"
-      << "QRadioButton::indicator { border-radius: " << h * 3 / 5 << "px; }"
+      << "QRadioButton::indicator { border-radius: "
+      << box / 2 + wxMax(1, h / 12) << "px; }"
       // Checked: a filled box, or a dot in the circle
       << "QCheckBox::indicator:checked { background-color: #0078d7; }"
       << "QRadioButton::indicator:checked { background-color:"
@@ -515,7 +560,7 @@ void StyleControls(wxDialog* dialog) {
       << " stop:0 #0078d7, stop:0.55 #0078d7, stop:0.6 " << field
       << ", stop:1 " << field << "); }"
       << "QAbstractSpinBox { min-height: " << h * 8 / 5 << "px; }"
-      << "QPushButton { padding: " << h / 5 << "px " << h / 2
+      << "QPushButton { padding: " << h / 8 << "px " << h / 2
       << "px; min-height: " << h << "px; }";
   SetStyle(dialog, css);
 }
@@ -529,11 +574,17 @@ void StylePane(wxWindow* window, const wxColour& back, const wxColour& text,
       << "QPushButton { background-color: " << Css(Mix(back, text, 0.15))
       << "; border: 1px solid " << Css(line) << "; border-radius: " << h / 4
       << "px; padding: 0px; }"
+      << "QCheckBox { spacing: " << h / 2 << "px; }"
+      << "QCheckBox::indicator { width: " << h * 6 / 5 << "px; height: "
+      << h * 6 / 5 << "px; border: " << wxMax(1, h / 12) << "px solid "
+      << Css(text) << "; background-color: " << Css(back) << "; }"
+      << "QCheckBox::indicator:checked { background-color: #0078d7; }"
       << "QSlider::groove:horizontal { height: " << wxMax(2, h / 4)
       << "px; background: " << Css(line) << "; }"
       << "QSlider::handle:horizontal { width: " << h << "px; margin: -"
       << h * 3 / 8 << "px 0; border-radius: " << h / 4 << "px; background: "
-      << Css(text) << "; }";
+      << Css(text) << "; }"
+      << ScrollBarCss(back, Mix(back, text, 0.4));
   window->SetBackgroundColour(back);
   SetStyle(window, css);
 }
@@ -549,125 +600,480 @@ double ScreenScale() {
   return wxMax(0.5, wxMin(10.0, height / 16.0));
 }
 
-wxPanel* NewScrolledPage(wxWindow* parent) {
-  wxScrolledWindow* page =
-      new wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                           wxTAB_TRAVERSAL | wxHSCROLL | wxVSCROLL);
-  page->SetScrollRate(1, 1);
-  return page;
+// One scroll bar: a handle that can be dragged
+class ScrolledPage::Bar : public wxPanel {
+public:
+  Bar(wxWindow* parent, bool vertical, std::function<int()> position,
+      std::function<void(int)> scroll)
+      : wxPanel(parent, wxID_ANY), m_vertical(vertical), m_position(position),
+        m_all(1), m_shown(1), m_start(0) {
+    SetBackgroundStyle(wxBG_STYLE_CUSTOM);
+    Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&) {});
+    Bind(wxEVT_PAINT, &Bar::OnPaint, this);
+    DragHandler handler;
+    handler.start = [this](const wxPoint&) { m_start = m_position(); };
+    handler.drag = [this, scroll](const wxPoint& by) {
+      const int way = Length() - HandleLength();
+      if (way > 0)
+        scroll(m_start + (int)((double)(m_vertical ? by.y : by.x) *
+                               (m_all - m_shown) / way));
+    };
+    handler.end = []() {};
+    new FingerDrag(this, handler);
+    Hide();
+  }
+  void SetRange(int all, int shown) {
+    m_all = wxMax(1, all);
+    m_shown = wxMax(1, shown);
+    Refresh();
+  }
+
+private:
+  int Length() const {
+    return m_vertical ? GetClientSize().y : GetClientSize().x;
+  }
+  int HandleLength() const {
+    const int length = Length();
+    return wxMin(length, wxMax(2 * LineHeight(),
+                               (int)((double)length * m_shown / m_all)));
+  }
+  void OnPaint(wxPaintEvent&) {
+    wxPaintDC dc(this);
+    const Colours c = OpenCPNColours();
+    const wxSize size = GetClientSize();
+    dc.SetPen(*wxTRANSPARENT_PEN);
+    dc.SetBrush(wxBrush(Mix(c.back, c.text, 0.1)));
+    dc.DrawRectangle(0, 0, size.x, size.y);
+    if (m_all <= m_shown) return;
+    const int length = HandleLength();
+    const int at = (int)((double)(Length() - length) * m_position() /
+                         (m_all - m_shown));
+    const int thick = m_vertical ? size.x : size.y, edge = thick / 6;
+    dc.SetBrush(wxBrush(Mix(c.back, c.text, 0.5)));
+    if (m_vertical)
+      dc.DrawRoundedRectangle(edge, at, thick - 2 * edge, length, thick / 4);
+    else
+      dc.DrawRoundedRectangle(at, edge, length, thick - 2 * edge, thick / 4);
+  }
+
+  bool m_vertical;
+  std::function<int()> m_position;
+  int m_all, m_shown, m_start;
+};
+
+ScrolledPage::ScrolledPage(wxWindow* parent)
+    : wxPanel(parent, wxID_ANY), m_busy(false) {
+  m_view = new wxPanel(this, wxID_ANY);
+  m_contents = new wxPanel(m_view, wxID_ANY);
+  m_vertical = new Bar(this, true, [this]() { return m_offset.y; },
+                       [this](int y) { ScrollTo(wxPoint(m_offset.x, y)); });
+  m_horizontal = new Bar(this, false, [this]() { return m_offset.x; },
+                         [this](int x) { ScrollTo(wxPoint(x, m_offset.y)); });
+  IgnorePan(this);
+  IgnorePan(m_view);
+  IgnorePan(m_contents);
+  DragToScroll(m_contents);
+  Bind(wxEVT_SIZE, [this](wxSizeEvent&) { FitContents(); });
+}
+
+void ScrolledPage::FitContents() {
+  const wxSize room = GetClientSize();
+  if (m_busy || !m_contents->GetSizer() || room.x <= 1 || room.y <= 1) return;
+  m_busy = true;
+  const wxSize need = m_contents->GetSizer()->CalcMin();
+  const int bar = ScrollBarWidth();
+  bool vertical = need.y > room.y;
+  const bool horizontal = need.x > room.x - (vertical ? bar : 0);
+  if (horizontal && need.y > room.y - bar) vertical = true;
+  const wxSize shown(wxMax(1, room.x - (vertical ? bar : 0)),
+                     wxMax(1, room.y - (horizontal ? bar : 0)));
+  m_view->SetSize(0, 0, shown.x, shown.y);
+  const wxSize all(wxMax(need.x, shown.x), wxMax(need.y, shown.y));
+  m_contents->SetSize(all);
+  m_contents->Layout();
+  // Only the bars that are needed: Android shows a window whose size is set
+  if (vertical) {
+    m_vertical->SetSize(shown.x, 0, bar, shown.y);
+    m_vertical->SetRange(all.y, shown.y);
+  }
+  if (horizontal) {
+    m_horizontal->SetSize(0, shown.y, shown.x, bar);
+    m_horizontal->SetRange(all.x, shown.x);
+  }
+  m_vertical->Show(vertical);
+  m_horizontal->Show(horizontal);
+  ScrollTo(m_offset);
+  m_busy = false;
+}
+
+void ScrolledPage::ScrollTo(wxPoint offset) {
+  const wxSize spare = m_contents->GetSize() - m_view->GetSize();
+  offset.x = wxMax(0, wxMin(offset.x, spare.x));
+  offset.y = wxMax(0, wxMin(offset.y, spare.y));
+  m_offset = offset;
+  const wxPoint place(-offset.x, -offset.y);
+  if (m_contents->GetPosition() != place) {
+    m_contents->Move(place);
+    RepaintNow(m_view);
+    if (m_vertical->IsShown()) RepaintNow(m_vertical);
+    if (m_horizontal->IsShown()) RepaintNow(m_horizontal);
+  }
+}
+
+void ScrolledPage::DragToScroll(wxWindow* window,
+                                std::function<void(const wxPoint&)> tapped) {
+  struct Touch {
+    wxPoint at;
+    bool moved;
+    wxLongLong last;
+  };
+  auto touch = std::make_shared<Touch>();
+  touch->last = 0;
+  // Less than this is a tap by a finger that is not quite steady
+  const int slop = tapped ? LineHeight() / 2 : 0;
+  DragHandler handler;
+  handler.start = [this, touch](const wxPoint& at) {
+    m_start = m_offset;
+    touch->at = at;
+    touch->moved = false;
+  };
+  handler.drag = [this, touch, slop](const wxPoint& by) {
+    if (abs(by.x) > slop || abs(by.y) > slop) touch->moved = true;
+    if (touch->moved) ScrollTo(m_start - by);
+  };
+  handler.end = [window, touch, tapped]() {
+    if (!tapped || touch->moved) return;
+    // One touch can arrive twice, as a touch and as a mouse click
+    const wxLongLong now = wxGetLocalTimeMillis();
+    if (now - touch->last < 200) return;
+    touch->last = now;
+    tapped(window->ScreenToClient(touch->at));
+  };
+  new FingerDrag(window, handler);
+}
+
+TouchList::TouchList(wxWindow* parent, wxWindowID id, const wxPoint&,
+                     const wxSize& size, long style)
+    : ScrolledPage(parent), m_selected(-1),
+      m_sorted((style & wxLC_SORT_ASCENDING) != 0) {
+  if (id != wxID_ANY) SetId(id);
+  m_rows = new wxPanel(Contents(), wxID_ANY);
+  m_rows->SetBackgroundStyle(wxBG_STYLE_CUSTOM);
+  m_rows->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&) {});
+  m_rows->Bind(wxEVT_PAINT, &TouchList::OnPaintRows, this);
+  IgnorePan(m_rows);
+  DragToScroll(m_rows, [this](const wxPoint& at) {
+    const long index = at.y / RowHeight();
+    if (index >= 0 && index < GetItemCount()) Select(index);
+  });
+  wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+  sizer->Add(m_rows, 1, wxEXPAND);
+  Contents()->SetSizer(sizer);
+  SetMinSize(size);
+}
+
+void TouchList::AssignImageList(wxImageList* icons, int) {
+  m_icons.reset(icons);
+}
+
+int TouchList::RowHeight() const {
+  int icon = 0, width;
+  if (m_icons && m_icons->GetImageCount() > 0)
+    m_icons->GetSize(0, width, icon);
+  return wxMax(LineHeight() * 8 / 5, icon + LineHeight() / 4);
+}
+
+void TouchList::OnPaintRows(wxPaintEvent&) {
+  wxPaintDC dc(m_rows);
+  const Colours c = OpenCPNColours();
+  const wxSize size = m_rows->GetClientSize();
+  const int height = RowHeight(), gap = LineHeight() / 3;
+  dc.SetPen(*wxTRANSPARENT_PEN);
+  dc.SetBrush(wxBrush(c.field));
+  dc.DrawRectangle(0, 0, size.x, size.y);
+  const wxFont* font = GetOCPNScaledFont_PlugIn("Dialog", 0);
+  if (font && font->IsOk()) dc.SetFont(*font);
+  dc.SetBackgroundMode(wxTRANSPARENT);
+  // Only the rows that can be seen
+  const int top = GetOffset().y, bottom = top + GetViewSize().y;
+  for (int i = wxMax(0, top / height);
+       i < GetItemCount() && i * height <= bottom; i++) {
+    const Item& item = m_items[i];
+    const int y = i * height;
+    const bool selected = i == m_selected;
+    if (selected) {
+      dc.SetBrush(wxBrush(wxColour(0, 0x78, 0xd7)));
+      dc.DrawRectangle(0, y, size.x, height);
+    }
+    int x = gap;
+    if (m_icons && item.icon >= 0 && item.icon < m_icons->GetImageCount()) {
+      int w, h;
+      m_icons->GetSize(item.icon, w, h);
+      m_icons->Draw(item.icon, dc, x, y + (height - h) / 2,
+                    wxIMAGELIST_DRAW_TRANSPARENT);
+      x += w + gap;
+    }
+    dc.SetTextForeground(selected ? *wxWHITE : Readable(c.text, c.field));
+    dc.DrawText(item.text, x, y + (height - LineHeight()) / 2);
+  }
+}
+
+// The number of names or one of them has changed
+void TouchList::Changed() {
+  int width = 0, icon = 0, h;
+  for (const Item& item : m_items)
+    width = wxMax(width, TextSize(item.text).x);
+  if (m_icons && m_icons->GetImageCount() > 0) m_icons->GetSize(0, icon, h);
+  m_rows->SetMinSize(
+      wxSize(width + icon + LineHeight(), RowHeight() * GetItemCount()));
+  FitContents();
+  RepaintNow(m_rows);
+}
+
+void TouchList::ShowSelected() {
+  if (m_selected < 0) return;
+  const int height = RowHeight(), y = (int)m_selected * height;
+  wxPoint offset = GetOffset();
+  const int view = GetViewSize().y;
+  if (view < height) return;  // no size yet
+  if (y < offset.y) offset.y = y;
+  if (y + height > offset.y + view) offset.y = y + height - view;
+  ScrollTo(offset);
+}
+
+void TouchList::Select(long index) {
+  if (index == m_selected) return;
+  m_selected = index;
+  ShowSelected();
+  RepaintNow(m_rows);
+  wxListEvent event(index >= 0 ? wxEVT_LIST_ITEM_SELECTED
+                               : wxEVT_LIST_ITEM_DESELECTED,
+                    GetId());
+  event.SetEventObject(this);
+  event.m_itemIndex = index;
+  ProcessWindowEvent(event);
+}
+
+long TouchList::InsertItem(const wxListItem& from) {
+  Item item;
+  item.text = from.GetText();
+  item.icon = from.GetImage();
+  item.data = (long)from.GetData();
+  long index = wxMax(0L, wxMin(from.GetId(), (long)GetItemCount()));
+  if (m_sorted) {
+    index = 0;
+    while (index < GetItemCount() &&
+           m_items[index].text.CmpNoCase(item.text) <= 0)
+      index++;
+  }
+  m_items.insert(m_items.begin() + index, item);
+  if (m_selected >= index) m_selected++;
+  Changed();
+  return index;
+}
+
+long TouchList::InsertItem(long index, int icon) {
+  wxListItem item;
+  item.SetId(index);
+  item.SetImage(icon);
+  return InsertItem(item);
+}
+
+bool TouchList::GetItem(wxListItem& item) const {
+  const long index = item.GetId();
+  if (index < 0 || index >= GetItemCount()) return false;
+  item.SetText(m_items[index].text);
+  item.SetImage(m_items[index].icon);
+  item.SetData(m_items[index].data);
+  return true;
+}
+
+bool TouchList::SetItemData(long index, long data) {
+  if (index < 0 || index >= GetItemCount()) return false;
+  m_items[index].data = data;
+  return true;
+}
+
+wxUIntPtr TouchList::GetItemData(long index) const {
+  return index >= 0 && index < GetItemCount() ? m_items[index].data : 0;
+}
+
+bool TouchList::DeleteItem(long index) {
+  if (index < 0 || index >= GetItemCount()) return false;
+  m_items.erase(m_items.begin() + index);
+  if (m_selected == index)
+    m_selected = -1;
+  else if (m_selected > index)
+    m_selected--;
+  Changed();
+  return true;
+}
+
+bool TouchList::DeleteAllItems() {
+  m_items.clear();
+  m_selected = -1;
+  Changed();
+  ScrollTo(wxPoint(0, 0));
+  return true;
+}
+
+long TouchList::GetNextItem(long after, int, int state) const {
+  return state == wxLIST_STATE_SELECTED && m_selected > after ? m_selected : -1;
+}
+
+bool TouchList::SetItemState(long index, long state, long mask) {
+  if (!(mask & wxLIST_STATE_SELECTED) || index < 0 || index >= GetItemCount())
+    return false;
+  if (state & wxLIST_STATE_SELECTED)
+    Select(index);
+  else if (index == m_selected)
+    Select(-1);
+  return true;
+}
+
+FontChoice::FontChoice(wxWindow* parent, const wxFont& font)
+    : wxPanel(parent, wxID_ANY), m_font(font) {
+  m_size = new wxChoice(this, wxID_ANY);
+  const int now = font.GetPointSize() > 0 ? font.GetPointSize() : 10;
+  for (int points = 6; points <= wxMax(24, now); points++) {
+    m_size->Append(wxString::Format("%d", points));
+    if (points == now) m_size->SetSelection(m_size->GetCount() - 1);
+  }
+  if (m_size->GetSelection() < 0) m_size->SetSelection(0);
+  m_style = new wxChoice(this, wxID_ANY);
+  m_style->Append(_("Normal"));
+  m_style->Append(_("Bold"));
+  m_style->Append(_("Italic"));
+  m_style->Append(_("Bold italic"));
+  m_style->SetSelection((font.GetWeight() >= wxFONTWEIGHT_BOLD ? 1 : 0) +
+                        (font.GetStyle() != wxFONTSTYLE_NORMAL ? 2 : 0));
+  wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
+  sizer->Add(m_size, 0, wxRIGHT, LineHeight() / 3);
+  sizer->Add(m_style, 0);
+  SetSizer(sizer);
+}
+
+wxFont FontChoice::GetSelectedFont() const {
+  const int style = wxMax(0, m_style->GetSelection());
+  return wxFont(6 + wxMax(0, m_size->GetSelection()), wxFONTFAMILY_SWISS,
+                style & 2 ? wxFONTSTYLE_ITALIC : wxFONTSTYLE_NORMAL,
+                style & 1 ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL, false,
+                m_font.GetFaceName());
 }
 
 namespace {
 
-// Large enough for a finger and for the text at its present size
+// Large enough for a finger and for the text
 void SetTouchSizes(wxWindow* window) {
-  const int h = window->GetCharHeight();
+  const int h = LineHeight();
   for (wxWindow* child : window->GetChildren()) {
     if (IsFrame(child) || child->IsTopLevel()) continue;
+    if (dynamic_cast<TouchList*>(child)) continue;
     wxSize size = wxDefaultSize;
     if (wxDynamicCast(child, wxBitmapButton)) {
       size = child->GetBestSize();
       size.IncTo(wxSize(2 * h, 2 * h));
     } else if (wxDynamicCast(child, wxButton)) {
-      size = TouchSize(child, child->GetLabel());
-      size.IncTo(child->GetBestSize());
-    } else if (wxDynamicCast(child, wxSpinCtrl) ||
-               wxDynamicCast(child, wxSpinCtrlDouble)) {
-      size = TouchSize(child, "00.000") + wxSize(3 * h, 0);
+      size = TouchSize(child->GetLabel());
+    } else if (wxSpinCtrl* spin = wxDynamicCast(child, wxSpinCtrl)) {
+      // As narrow as the largest number and the arrows allow
+      size = TouchSize(wxString::Format("%d", spin->GetMax())) +
+             wxSize(2 * h, 0);
+    } else if (wxSpinCtrlDouble* real =
+                   wxDynamicCast(child, wxSpinCtrlDouble)) {
+      size = TouchSize(wxString::Format("%.*f", (int)real->GetDigits(),
+                                        real->GetMax())) +
+             wxSize(2 * h, 0);
     } else if (wxDynamicCast(child, wxTextCtrl)) {
-      size = TouchSize(child, "00000000");
-    } else if (wxDynamicCast(child, wxChoice)) {
-      size = child->GetBestSize();
-      size.IncTo(wxSize(6 * h, h * 8 / 5));
+      size = TouchSize("000000000000");
+    } else if (dynamic_cast<wxPickerBase*>(child)) {
+      // The button inside it shows the font: its name can be long
+      SetTouchSizes(child);
+      for (wxWindow* part : child->GetChildren())
+        size.IncTo(part->GetMinSize());
+    } else if (wxChoice* choice = wxDynamicCast(child, wxChoice)) {
+      // Every choice in full, and the arrow
+      for (unsigned int i = 0; i < choice->GetCount(); i++)
+        size.IncTo(TouchSize(choice->GetString(i)));
+      size.x += 2 * h;
     } else if (wxDynamicCast(child, wxCheckBox) ||
                wxDynamicCast(child, wxRadioButton)) {
-      // The box is 1.2 lines wide, see StyleControls
-      size = TouchSize(child, child->GetLabel()) + wxSize(h, 0);
+      // The box or circle is 1.4 lines wide, see StyleControls
+      size = TouchSize(child->GetLabel()) + wxSize(2 * h, 0);
+    } else if (wxDynamicCast(child, wxStaticText)) {
+      size = wxSize(0, 0);
+      wxStringTokenizer lines(child->GetLabel(), "\n");
+      while (lines.HasMoreTokens()) {
+        const wxSize line = TextSize(lines.GetNextToken());
+        size = wxSize(wxMax(size.x, line.x + h / 2), size.y + line.y);
+      }
     } else {
       SetTouchSizes(child);
     }
-    if (size != wxDefaultSize) child->SetMinSize(size);
+    if (size == wxDefaultSize) continue;
+    // Not less than the control itself asks for: it knows its real font
+    if (!wxDynamicCast(child, wxTextCtrl) &&
+        !wxDynamicCast(child, wxSpinCtrl) &&
+        !wxDynamicCast(child, wxSpinCtrlDouble)) {
+      child->SetMinSize(wxDefaultSize);
+      child->InvalidateBestSize();
+      size.IncTo(child->GetBestSize());
+      if (wxDynamicCast(child, wxButton)) size.x += h / 2;
+    }
+    child->SetMinSize(size);
+  }
+}
+
+// Labels can be dragged to scroll the page, as well as the space around them
+void DragLabels(ScrolledPage* page, wxWindow* window) {
+  for (wxWindow* child : window->GetChildren()) {
+    if (dynamic_cast<ScrolledPage*>(child)) continue;  // has its own
+    if (wxDynamicCast(child, wxStaticText) || wxDynamicCast(child, wxStaticBox) ||
+        wxDynamicCast(child, wxPanel))
+      page->DragToScroll(child);
+    DragLabels(page, child);
   }
 }
 
 }  // namespace
 
-void SetUpDialog(wxDialog* dialog, const std::vector<wxPanel*>& pages) {
+void SetUpDialog(wxDialog* dialog, const std::vector<ScrolledPage*>& pages) {
   AddTitleRow(dialog);
   SetTextSize(dialog, DialogFontSize());
   StyleControls(dialog);
   SetTouchSizes(dialog);
 
   // The size at which nothing needs to scroll, or what the screen has room for
-  const int h = dialog->GetCharHeight();
-  for (wxPanel* page : pages) {
+  for (ScrolledPage* page : pages) {
     ForgetBestSizes(page);
-    page->SetMinSize(page->GetSizer()->GetMinSize() +
-                     wxSize(3 * h / 2, h / 2));
+    if (dynamic_cast<TouchList*>(page)) continue;  // has a size of its own
+    page->SetMinSize(page->Contents()->GetSizer()->CalcMin());
+    DragLabels(page, page->Contents());
   }
   ForgetBestSizes(dialog);
   wxSize size = dialog->ClientToWindowSize(dialog->GetSizer()->GetMinSize());
   // From here on the pages may be smaller than their contents
-  for (wxPanel* page : pages) {
+  for (ScrolledPage* page : pages) {
     page->SetMinSize(wxSize(1, 1));
-    page->GetParent()->SetMinSize(wxSize(1, 1));
+    if (page->GetParent() != dialog) page->GetParent()->SetMinSize(wxSize(1, 1));
   }
   const wxRect screen = UsableScreen();
-  size.DecTo(wxSize(screen.width * 95 / 100, screen.height * 95 / 100));
+  const wxSize most(screen.width * 95 / 100, screen.height * 95 / 100);
+  if (size.y > most.y) size.x += ScrollBarWidth();
+  size.DecTo(most);
   PlaceOnScreen(dialog,
                 wxRect(screen.x + (screen.width - size.x) / 2,
                        screen.y + (screen.height - size.y) / 2, size.x, size.y));
   dialog->Layout();
-
-  // Work out the scroll bars again whenever a page changes size
-  for (wxPanel* page : pages) {
-    page->Bind(wxEVT_SIZE, [page](wxSizeEvent& event) {
-      page->SetVirtualSize(page->GetSizer()->GetMinSize());
-      event.Skip();
-    });
-    page->FitInside();
+  for (ScrolledPage* page : pages) {
+    page->FitContents();
+    // A page behind another one has its size only when it is shown
+    if (wxNotebook* book = wxDynamicCast(page->GetParent(), wxNotebook))
+      book->Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, [page](wxBookCtrlEvent& event) {
+        page->CallAfter([page]() { page->FitContents(); });
+        event.Skip();
+      });
   }
-}
-
-void SyncColours(wxWindow* window, std::map<wxWindow*, wxString>& done) {
-  if (IsFrame(window)) return;
-  const Colours c = OpenCPNColours();
-  wxColour back = window->GetBackgroundColour();
-  wxColour text = window->GetForegroundColour();
-  wxString css;
-  if (back.IsOk() && text.IsOk()) {
-    if (window->IsTopLevel()) {
-      back = c.back;
-      text = c.text;
-    }
-    const wxColour shown =
-        window->IsTopLevel() ? back : Darker(back, c.light);
-    const wxColour ink = Readable(text, shown);
-    const wxString colours =
-        "background-color: " + Css(shown) + "; color: " + Css(ink) + ";";
-    if (window->IsTopLevel()) {
-      css = "QDialog { " + colours + " }";
-    } else if (wxDynamicCast(window, wxButton)) {
-      // The border is what makes Qt draw the button from the style sheet
-      css = "QPushButton { " + colours +
-            " border: 1px solid #808080; border-radius: 4px; padding: 0px;"
-            " min-height: 0px; } "
-            "QPushButton:pressed { background-color: " +
-            Css(Mix(shown, ink, 0.25)) +
-            "; } "
-            "QPushButton:disabled { background-color: " +
-            Css(Mix(c.back, c.text, 0.1)) + "; color: " +
-            Css(Mix(c.back, c.text, 0.5)) + "; }";
-    } else if (wxDynamicCast(window, wxTextCtrl)) {
-      css = colours + " border: 1px solid #808080; padding: 0px;";
-    }
-  }
-  if (!css.empty() && done[window] != css) {
-    done[window] = css;
-    SetStyle(window, css);
-  }
-  for (wxWindow* child : window->GetChildren())
-    if (!child->IsTopLevel()) SyncColours(child, done);
 }
 
 }  // namespace android_dialog

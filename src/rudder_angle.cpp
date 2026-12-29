@@ -106,7 +106,7 @@ void TacticsInstrument_RudderAngle::DrawFrame(wxGCDC* dc)
       wxPen pen;
       pen.SetStyle(wxPENSTYLE_SOLID);
       pen.SetWidth(Px(2));
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       pen.SetColour(cl);
       dc->SetPen(pen);
 

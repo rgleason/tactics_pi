@@ -98,12 +98,12 @@ void TacticsInstrument_Depth::DrawBackground(wxGCDC* dc)
       wxSize size = GetClientSize();
       wxColour cl;
 
-      GetGlobalColor(_T("DASHL"), &cl);
+      GetInkColour(&cl);
       dc->SetTextForeground(cl);
 
       wxPen pen;
       pen.SetStyle(wxPENSTYLE_SOLID);
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       pen.SetColour(cl);
       pen.SetWidth(Px(2));
       dc->SetPen(pen);
@@ -149,7 +149,7 @@ void TacticsInstrument_Depth::DrawForeground(wxGCDC* dc)
 {
       wxSize size = GetClientSize();
       wxColour cl;
-      GetGlobalColor(_T("DASHF"), &cl);
+      GetInkColour(&cl);
       dc->SetTextForeground( cl );
       dc->SetFont(*g_pFontData);
       dc->DrawText(wxString::Format(_T("%.1f "), m_Depth)+m_DepthUnit, Px(10), m_TitleHeight);
