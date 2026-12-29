@@ -230,8 +230,11 @@ Colours OpenCPNColours() {
   Colours c;
   c.back = Named("DILG1", wxColour(212, 208, 200));
   c.field = Named("DILG2", *wxWHITE);
-  // Black by day: OpenCPN's grey is hard to read on a phone in the sun
-  c.text = Luma(c.back) >= 160 ? *wxBLACK
+  // By day white as on a desktop, and black text: OpenCPN's greys are hard to
+  // read on a phone in the sun
+  const bool day = Luma(c.back) >= 160;
+  if (day) c.back = c.field;
+  c.text = day ? *wxBLACK
                                : Readable(Named("DILG3", *wxBLACK), c.back);
   return c;
 }
@@ -512,6 +515,27 @@ wxString ScrollBarCss(const wxColour& back, const wxColour& handle) {
 
 }  // namespace
 
+namespace {
+
+// Qt does not always paint a plain panel in the colour of the style sheet. So
+// that no grey panel stays behind the white labels and controls.
+void PaintPanels(wxWindow* window) {
+#ifdef __OCPN__ANDROID__
+  for (wxWindow* child : window->GetChildren()) {
+    if (child->IsTopLevel()) continue;
+    QWidget* widget = static_cast<QWidget*>(child->GetHandle());
+    if (widget && wxDynamicCast(child, wxPanel) &&
+        child->GetBackgroundStyle() != wxBG_STYLE_CUSTOM)
+      widget->setAttribute(Qt::WA_StyledBackground, true);
+    PaintPanels(child);
+  }
+#else
+  wxUnusedVar(window);
+#endif
+}
+
+}  // namespace
+
 void StyleControls(wxDialog* dialog) {
   // In proportion to the height of a line of text. No font sizes, so that
   // the controls keep the dialog font.
@@ -539,7 +563,8 @@ void StyleControls(wxDialog* dialog) {
       << "QComboBox { min-height: " << h * 8 / 5 << "px; }"
       << "QComboBox::drop-down { width: " << h * 8 / 5 << "px; }"
       << "QAbstractItemView::item { min-height: " << h * 8 / 5 << "px; }"
-      << "QTabBar::tab { background-color: " << back << "; color: " << text
+      << "QTabBar::tab { background-color: "
+      << Css(Mix(c.back, c.text, 0.12)) << "; color: " << text
       << "; " << line << " padding: " << h / 4 << "px " << h / 2
       << "px; min-height: " << h << "px; }"
       << "QTabBar::tab:selected { background-color: " << field << "; color: "
@@ -562,6 +587,7 @@ void StyleControls(wxDialog* dialog) {
       << "QAbstractSpinBox { min-height: " << h * 8 / 5 << "px; }"
       << "QPushButton { padding: " << h / 8 << "px " << h / 2
       << "px; min-height: " << h << "px; }";
+  PaintPanels(dialog);
   SetStyle(dialog, css);
 }
 

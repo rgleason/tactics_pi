@@ -743,7 +743,7 @@ void TacticsInstrument_BearingCompass::DrawData(wxGCDC* dc, double value,
 
 #ifdef __WXMSW__
 		if (g_pFontLabel->GetPointSize() <= 12) {
-			wxBitmap tbm(width, height, -1);
+			wxBitmap tbm = TextBitmap(this, width, height);
 			wxMemoryDC tdc(tbm);
 
 			tdc.SetBackground(c2);

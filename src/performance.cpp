@@ -115,7 +115,7 @@ void TacticsInstrument_PerformanceSingle::Draw(wxGCDC* dc)
 {
 	wxColour cl;
 #ifdef __WXMSW__
-	wxBitmap tbm(dc->GetSize().x, m_DataHeight, -1);
+	wxBitmap tbm = TextBitmap(this, dc->GetSize().x, m_DataHeight);
 	wxMemoryDC tdc(tbm);
 	wxColour c2;
 	GetGlobalColor(_T("DASHB"), &c2);
@@ -475,7 +475,8 @@ void Polar::loadPolar(wxString FilePath)
         wxString s;
 
         wxString str = in.ReadLine();				// read line by line
-        if (stream.Eof()) break;
+        if (!stream.IsOk() && str.IsEmpty()) break;  // the last line may lack a line break
+        if (SplitPolarLine(str).IsEmpty()) continue;  // blank line
         if (first)
         {
           WS = SplitPolarLine(str);
@@ -493,7 +494,7 @@ void Polar::loadPolar(wxString FilePath)
             //col = (x + 1) / 2 - 1;
             col = wxAtoi(WS[0]);
 
-            for (i = 1; i < (int)WS.GetCount(); i += 2)
+            for (i = 1; i + 1 < (int)WS.GetCount(); i += 2)
             {
               //x = wxAtoi(WS[i]);
               //row = (x + 2) / 5 - 1;
@@ -532,7 +533,7 @@ void Polar::loadPolar(wxString FilePath)
           else if (row == -1)
             row++;
           row = wxAtoi(WSS[0]);
-          for (i = 1; i < (int)WSS.GetCount(); i++)
+          for (i = 1; i < (int)wxMin(WS.GetCount(), WSS.GetCount()); i++)
           {
             s = WSS[i];
             if (col > WINDSPEED - 1) break;
@@ -551,7 +552,7 @@ void Polar::loadPolar(wxString FilePath)
           //col = (x + 1) / 2 - 1;
           col = wxAtoi(WS[0]);
 
-          for (i = 1; i < (int)WS.GetCount(); i += 2)
+          for (i = 1; i + 1 < (int)WS.GetCount(); i += 2)
           {
             //x = wxAtoi(WS[i]);
             //row = (x + 2) / 5 - 1;

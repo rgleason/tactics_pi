@@ -98,7 +98,12 @@ private:
       double m_scale;
 };
 
-// Colour of the texts and lines: black by day, as OpenCPN's grey is hard to read
+// A bitmap to draw a text in, for this window. On Windows a plain bitmap counts as
+// one for a screen without scaling, and fonts would get too small in it.
+wxBitmap TextBitmap(const wxWindow *window, int width, int height);
+
+// Colour of the texts and lines: black by day, and a light grey at dusk and night,
+// as OpenCPN's colours are hard to read
 void GetInkColour(wxColour *colour);
 
 // For colours that are not OpenCPN's: the same by day. At dusk and night nearer

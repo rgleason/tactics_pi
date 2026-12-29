@@ -4156,7 +4156,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer01->Add(itemBoxSizer01, 1, wxEXPAND | wxTOP | wxLEFT, border_size);
 
     const int icon32 = IconPixels(this, 32), icon20 = IconPixels(this, 20);
-    const int iconButton = IconPixels(this, 28);   // easy to see and to hit
+    const int iconButton = IconPixels(this, 20);
     wxImageList *imglist1 = new wxImageList(icon32, icon32, true, 1);
     imglist1->Add(SvgIcon("tactics_pi.svg", icon32, *_img_tactics_pi));
 

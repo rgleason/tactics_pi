@@ -259,7 +259,7 @@ void TacticsInstrument_Dial::DrawLabels(wxGCDC* dc)
 #ifdef __WXMSW__
       wxSize size = GetClientSize();
       //        Create a new bitmap for this method graphics
-      wxBitmap tbm( size.x, size.y, -1 );
+      wxBitmap tbm = TextBitmap( this, size.x, size.y );
       wxMemoryDC tdc( tbm );
 
       wxColour cback;
@@ -440,7 +440,7 @@ void TacticsInstrument_Dial::DrawData(wxGCDC* dc, double value,
 
 #ifdef __WXMSW__
         if( g_pFontLabel->GetPointSize() <= 12 ) {
-            wxBitmap tbm( width, height, -1 );
+            wxBitmap tbm = TextBitmap( this, width, height );
             wxMemoryDC tdc( tbm );
 
             tdc.SetBackground( c2 );

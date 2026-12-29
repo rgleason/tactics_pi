@@ -69,6 +69,17 @@ UseLook::~UseLook()
       g_pFontSmall = m_small;
 }
 
+wxBitmap TextBitmap(const wxWindow *window, int width, int height)
+{
+      wxBitmap bitmap(width, height, -1);
+#ifdef __WXMSW__
+      bitmap.SetScaleFactor(window->GetDPIScaleFactor());
+#else
+      wxUnusedVar(window);
+#endif
+      return bitmap;
+}
+
 static double Brightness(const wxColour& c)
 {
       return 0.05 + 0.2126 * pow(c.Red() / 255.0, 2.2)
@@ -90,7 +101,18 @@ void GetInkColour(wxColour *colour)
       wxColour back;
       GetGlobalColor(_T("DASHB"), &back);
       GetGlobalColor(_T("DASHF"), colour);
-      if (back.IsOk() && Brightness(back) > 0.4) *colour = *wxBLACK;
+      if (!back.IsOk()) return;
+      if (Brightness(back) > 0.4) {
+            *colour = *wxBLACK;
+            return;
+      }
+      // At dusk and night a grey that is just light enough to be read
+      const double enough = 4.6;
+      if (colour->IsOk() && Contrast(*colour, back) >= enough) return;
+      for (int grey = 120; grey <= 255; grey += 5) {
+            *colour = wxColour(grey, grey, grey);
+            if (Contrast(*colour, back) >= enough) return;
+      }
 #endif
 }
 
@@ -340,7 +362,7 @@ void TacticsInstrument_Single::Draw(wxGCDC* dc)
 {
       wxColour cl;
 #ifdef __WXMSW__
-      wxBitmap tbm( dc->GetSize().x, m_DataHeight, -1 );
+      wxBitmap tbm = TextBitmap( this, dc->GetSize().x, m_DataHeight );
       wxMemoryDC tdc( tbm );
       wxColour c2;
       GetGlobalColor( _T("DASHB"), &c2 );
@@ -443,7 +465,7 @@ void TacticsInstrument_Position::Draw(wxGCDC* dc)
       wxColour cl;
 
 #ifdef __WXMSW__
-      wxBitmap tbm( dc->GetSize().x, m_DataHeight * 2, -1 );
+      wxBitmap tbm = TextBitmap( this, dc->GetSize().x, m_DataHeight * 2 );
       wxMemoryDC tdc( tbm );
       wxColour c2;
       GetGlobalColor( _T("DASHB"), &c2 );
