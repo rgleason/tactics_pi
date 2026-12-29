@@ -232,10 +232,18 @@ Colours OpenCPNColours() {
   c.field = Named("DILG2", *wxWHITE);
   // By day white as on a desktop, and black text: OpenCPN's greys are hard to
   // read on a phone in the sun
-  const bool day = Luma(c.back) >= 160;
-  if (day) c.back = c.field;
-  c.text = day ? *wxBLACK
-                               : Readable(Named("DILG3", *wxBLACK), c.back);
+  if (Luma(c.back) >= 160) {
+    c.back = c.field;
+    c.text = *wxBLACK;
+    c.bar = Mix(c.back, c.text, 0.15);
+    c.tab = Mix(c.back, c.text, 0.12);
+  } else {
+    // At dusk and night everything else is darker than the background, so
+    // that the same light text can be read on all of it
+    c.text = Readable(Named("DILG3", *wxBLACK), c.back);
+    c.field = Mix(c.back, *wxBLACK, 0.45);
+    c.bar = c.tab = Mix(c.back, *wxBLACK, 0.3);
+  }
   return c;
 }
 
@@ -320,8 +328,7 @@ TitleRow::TitleRow(wxWindow* parent, const wxString& caption,
 
 void TitleRow::SetColours() {
   const Colours c = OpenCPNColours();
-  const wxColour bar = Mix(c.back, c.text, 0.15);
-  const wxColour text = Readable(c.text, bar);
+  const wxColour bar = c.bar, text = c.text;
   SetBackgroundColour(bar);
   m_text->SetForegroundColour(text);
   SetStyle(this, "background-color: " + Css(bar) + ";");
@@ -543,32 +550,28 @@ void StyleControls(wxDialog* dialog) {
   const int box = 2 * (h * 7 / 10);  // check boxes and radio buttons
   const Colours c = OpenCPNColours();
   const wxString back = Css(c.back), field = Css(c.field), text = Css(c.text);
-  const wxString handle = Css(Mix(c.back, c.text, 0.4));
   const wxString grey = Css(Mix(c.back, c.text, 0.5));
   const wxString line = "border: 1px solid " + grey + ";";
   wxString css;
   css << "QWidget { background-color: " << back << "; color: " << text << "; }"
       << "QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit, QPushButton {"
-      << " background-color: " << field << "; color: "
-      << Css(Readable(c.text, c.field)) << "; " << line
+      << " background-color: " << field << "; color: " << text << "; " << line
       << " selection-background-color: #0078d7;"
       << " selection-color: #ffffff; }"
       << "QPushButton { border-radius: " << h / 4 << "px; }"
-      << "QPushButton:pressed { background-color: " << handle << "; }"
-      << "QPushButton:disabled { color: " << grey << "; }"
+      << "QPushButton:pressed { background-color: "
+      << Css(Mix(c.field, c.text, 0.25)) << "; }"
       << "QComboBox, QAbstractItemView { background-color: " << field
-      << "; color: " << Css(Readable(c.text, c.field)) << "; " << line
+      << "; color: " << text << "; " << line
       << " selection-background-color: #0078d7;"
       << " selection-color: #ffffff; }"
       << "QComboBox { min-height: " << h * 8 / 5 << "px; }"
       << "QComboBox::drop-down { width: " << h * 8 / 5 << "px; }"
       << "QAbstractItemView::item { min-height: " << h * 8 / 5 << "px; }"
-      << "QTabBar::tab { background-color: "
-      << Css(Mix(c.back, c.text, 0.12)) << "; color: " << text
-      << "; " << line << " padding: " << h / 4 << "px " << h / 2
+      << "QTabBar::tab { background-color: " << Css(c.tab)
+      << "; color: " << text << "; " << line << " padding: " << h / 4 << "px " << h / 2
       << "px; min-height: " << h << "px; }"
-      << "QTabBar::tab:selected { background-color: " << field << "; color: "
-      << Css(Readable(c.text, c.field)) << "; }"
+      << "QTabBar::tab:selected { background-color: " << back << "; }"
       // The arrows beside tabs that do not fit
       << "QTabBar::scroller { width: " << 2 * h << "px; }";
   css << ScrollBarCss(c.back, Mix(c.back, c.text, 0.4))
@@ -586,7 +589,13 @@ void StyleControls(wxDialog* dialog) {
       << ", stop:1 " << field << "); }"
       << "QAbstractSpinBox { min-height: " << h * 8 / 5 << "px; }"
       << "QPushButton { padding: " << h / 8 << "px " << h / 2
-      << "px; min-height: " << h << "px; }";
+      << "px; min-height: " << h << "px; }"
+      // What cannot be used now
+      << "QPushButton:disabled, QAbstractSpinBox:disabled, QComboBox:disabled,"
+      << " QLineEdit:disabled, QCheckBox:disabled, QRadioButton:disabled"
+      << " { color: " << grey << "; }"
+      << "QCheckBox::indicator:disabled, QRadioButton::indicator:disabled"
+      << " { border-color: " << grey << "; }";
   PaintPanels(dialog);
   SetStyle(dialog, css);
 }
@@ -839,7 +848,7 @@ void TouchList::OnPaintRows(wxPaintEvent&) {
                     wxIMAGELIST_DRAW_TRANSPARENT);
       x += w + gap;
     }
-    dc.SetTextForeground(selected ? *wxWHITE : Readable(c.text, c.field));
+    dc.SetTextForeground(selected ? *wxWHITE : c.text);
     dc.DrawText(item.text, x, y + (height - LineHeight()) / 2);
   }
 }

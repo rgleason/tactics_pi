@@ -37,6 +37,7 @@
 #include <typeinfo>
 #include <vector>
 #include "tactics_pi.h"
+#include "dim_dialog.h"
 #include "N2KParser.h"
 #include "icons.h"
 #include "wx/jsonreader.h"
@@ -4039,6 +4040,17 @@ static int IconPixels(wxWindow *window, int size)
 #endif
 }
 
+// An icon for a button. On Windows it must tell for which scale it is, or wxWidgets
+// takes it for a small one and enlarges it again.
+static wxBitmap ButtonIcon(wxWindow *window, const wxString& file, int size, const wxBitmap& other)
+{
+    wxBitmap icon = SvgIcon(file, IconPixels(window, size), other);
+#ifdef __WXMSW__
+    icon.SetScaleFactor(window->GetDPIScaleFactor());
+#endif
+    return icon;
+}
+
 // A page of the preferences, which scrolls when it does not fit
 #ifdef OWN_TITLE_ROW
 typedef android_dialog::ScrolledPage PrefsPage;
@@ -4156,7 +4168,6 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer01->Add(itemBoxSizer01, 1, wxEXPAND | wxTOP | wxLEFT, border_size);
 
     const int icon32 = IconPixels(this, 32), icon20 = IconPixels(this, 20);
-    const int iconButton = IconPixels(this, 20);
     wxImageList *imglist1 = new wxImageList(icon32, icon32, true, 1);
     imglist1->Add(SvgIcon("tactics_pi.svg", icon32, *_img_tactics_pi));
 
@@ -4173,12 +4184,12 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxBoxSizer *itemBoxSizer02 = new wxBoxSizer(wxHORIZONTAL);
     itemBoxSizer01->Add(itemBoxSizer02);
 
-    m_pButtonAddTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, SvgIcon("plus.svg", iconButton, *_img_plus),
+    m_pButtonAddTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, ButtonIcon(this, "plus.svg", 20, *_img_plus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonAddTactics, 0, wxALIGN_CENTER, 2);
     m_pButtonAddTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
         wxCommandEventHandler(TacticsPreferencesDialog::OnTacticsAdd), NULL, this);
-    m_pButtonDeleteTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, SvgIcon("minus.svg", iconButton, *_img_minus),
+    m_pButtonDeleteTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, ButtonIcon(this, "minus.svg", 20, *_img_minus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonDeleteTactics, 0, wxALIGN_CENTER, 2);
     m_pButtonDeleteTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
@@ -4780,6 +4791,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     android_dialog::SetUpDialog(this, { prefsPage1, prefsPage2, prefsPage3 });
 #else
     FitDialog(this, itemNotebook);
+    DimDialog(this);
 #endif
 
     // Start with the window from which the preferences were opened, or the first
@@ -5118,6 +5130,7 @@ wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
     Fit();
     m_pListCtrlInstruments->SetMinSize(FromDIP(wxSize(120, 80)));
     SetMinSize(ClientToWindowSize(GetSizer()->CalcMin()));
+    DimDialog(this);
 #endif
 }
 

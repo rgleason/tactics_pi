@@ -210,6 +210,8 @@ struct Colours {
   wxColour back;   // of the dialog
   wxColour field;  // of boxes and buttons
   wxColour text;
+  wxColour bar;    // header bar
+  wxColour tab;    // tab that is not shown
 };
 Colours OpenCPNColours();
 
