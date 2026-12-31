@@ -5,6 +5,7 @@
 #ifdef OWN_TITLE_ROW
 
 #include <cmath>
+#include <set>
 
 #include <wx/notebook.h>
 #include <wx/pickerbase.h>
@@ -46,6 +47,14 @@ struct DragHandler {
   std::function<void()> end;
 };
 
+class FingerDrag;
+
+// All that exist now, for ReleaseTouch()
+std::set<FingerDrag*>& Drags() {
+  static std::set<FingerDrag*> drags;
+  return drags;
+}
+
 #ifdef __OCPN__ANDROID__
 // Watches Qt's mouse events, which Qt also makes from touches. The wx mouse
 // and gesture events are not reliable on Android: a label consumes the
@@ -57,7 +66,9 @@ public:
     window->GetHandle()->installEventFilter(this);
     // Or a finger that moves a little starts a pan, and the rest is lost
     window->GetHandle()->ungrabGesture(Qt::PanGesture);
+    Drags().insert(this);
   }
+  ~FingerDrag() override { Drags().erase(this); }
 
 protected:
   bool eventFilter(QObject*, QEvent* event) override {
@@ -97,7 +108,9 @@ public:
     window->Bind(wxEVT_LEFT_UP, &FingerDrag::OnMouse, this);
     window->Bind(wxEVT_MOUSE_CAPTURE_LOST,
                  [this](wxMouseCaptureLostEvent&) { m_active = false; });
+    Drags().insert(this);
   }
+  ~FingerDrag() override { Drags().erase(this); }
 
 private:
   void OnMouse(wxMouseEvent& event) {
@@ -277,6 +290,10 @@ void PlaceOnScreen(wxWindow* window, wxRect rect) {
 
 wxWindow* NewResizeGrip(wxWindow* parent, const Frame& frame) {
   return new ResizeGrip(parent, frame);
+}
+
+void ReleaseTouch() {
+  while (!Drags().empty()) delete *Drags().begin();
 }
 
 TitleRow::TitleRow(wxWindow* parent, const wxString& caption,

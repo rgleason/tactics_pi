@@ -748,6 +748,9 @@ bool tactics_pi::DeInit(void)
         DeletePlugInRoute(m_pRoute->m_GUID);
     }
     m_avgWindUpdTimer.Stop();
+#ifdef OWN_TITLE_ROW
+    android_dialog::ReleaseTouch();
+#endif
     return true;
 }
 //*********************************************************************************

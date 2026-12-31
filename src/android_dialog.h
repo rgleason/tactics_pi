@@ -69,6 +69,12 @@ wxWindow* NewResizeGrip(wxWindow* parent, const Frame& frame);
 // Keeps the window from taking drags that are meant for the header bar
 void IgnorePan(wxWindow* window);
 
+// Call at the end of DeInit(), after the windows were deleted. Android's
+// wxWidgets deletes the Qt part of a window only later, when OpenCPN has
+// unloaded the plugin already. What the plugin has added to it to follow a
+// finger must be gone by then, or OpenCPN crashes.
+void ReleaseTouch();
+
 // Puts a header bar above the dialog's contents and a resize corner below
 // them. changed: the user has finished moving or resizing the dialog.
 TitleRow* AddTitleRow(wxDialog* dialog,
