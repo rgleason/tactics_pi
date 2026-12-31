@@ -26,7 +26,6 @@
  */
 
 #include "gps.h"
-#include "wx28compat.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -63,7 +62,7 @@ TacticsInstrument_GPS::TacticsInstrument_GPS( wxWindow *parent, wxWindowID id, w
 
 wxSize TacticsInstrument_GPS::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       if( orient == wxHORIZONTAL ) {
@@ -107,7 +106,7 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
 
       GetGlobalColor(_T("DASHB"), &cb);
       dc->SetTextBackground(cb);
-      dc->SetBackgroundMode(wxSOLID);
+      dc->SetBackgroundMode(wxBRUSHSTYLE_SOLID);
 
       wxColour cl;
       GetGlobalColor(_T("DASHL"), &cl);
@@ -135,7 +134,7 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
       tdc.SetBackground( cb );
       tdc.SetTextForeground( cl );
       tdc.SetTextBackground(cb);
-      tdc.SetBackgroundMode(wxSOLID);
+      tdc.SetBackgroundMode(wxBRUSHSTYLE_SOLID);
       tdc.SetFont(*g_pFontSmall );
 
         tdc.Clear();
@@ -157,7 +156,7 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
       tdc.SelectObject( wxNullBitmap );
 
 
-      dc->SetBackgroundMode(wxTRANSPARENT);
+      dc->SetBackgroundMode(wxBRUSHSTYLE_TRANSPARENT);
 
       dc->DrawLine(3, 100, size.x-3, 100);
       dc->DrawLine(3, 140, size.x-3, 140);
@@ -220,7 +219,7 @@ void TacticsInstrument_GPS::DrawForeground( wxGCDC* dc )
     wxColor cf;
     GetInkColour(&cf);
     dc->SetTextForeground( cf );
-    dc->SetBackgroundMode( wxSOLID );
+    dc->SetBackgroundMode(wxBRUSHSTYLE_SOLID);
 
     wxColour cb;
     GetGlobalColor( _T("DASHB"), &cb );
@@ -247,7 +246,7 @@ void TacticsInstrument_GPS::DrawForeground( wxGCDC* dc )
 
             tdc.SetFont(*g_pFontSmall );
             tdc.SetTextForeground( cf );
-            tdc.SetBackgroundMode( wxSOLID );
+            tdc.SetBackgroundMode(wxBRUSHSTYLE_SOLID);
             tdc.SetTextBackground( cl );
 
             tdc.DrawText( label, 0, 0 );

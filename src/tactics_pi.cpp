@@ -588,8 +588,7 @@ int tactics_pi::Init(void)
     g_pFontSmall = new wxFont(8, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
 
     m_pauimgr = GetFrameAuiManager();
-    m_pauimgr->Connect(wxEVT_AUI_PANE_CLOSE, wxAuiManagerEventHandler(tactics_pi::OnPaneClose),
-        NULL, this);
+    m_pauimgr->Bind(wxEVT_AUI_PANE_CLOSE, &tactics_pi::OnPaneClose, this);
 
     //    Get a pointer to the opencpn configuration object
     m_pconfig = GetOCPNConfigObject();
@@ -691,7 +690,7 @@ void tactics_pi::LateInit(void) {
     Bind(EVT_N2K_130310, &tactics_pi::HandleN2K_130310, this);
 
     //we process data 1/s ...
-    m_avgWindUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(tactics_pi::OnAvgWindUpdTimer), NULL, this);
+    m_avgWindUpdTimer.Bind(wxEVT_TIMER, &tactics_pi::OnAvgWindUpdTimer, this);
     m_avgWindUpdTimer.Start(1000, wxTIMER_CONTINUOUS);
 
     m_bLateInitDone = true;
@@ -4156,8 +4155,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
   wxDialog(parent, id, commonName + " " + versionName + _(" preferences"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxMAXIMIZE_BOX | wxMINIMIZE_BOX | wxRESIZE_BORDER)
   //wxDialog(parent, id, _("Tactics preferences"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxMAXIMIZE_BOX | wxMINIMIZE_BOX | wxRESIZE_BORDER)
 {
-    Connect(wxEVT_CLOSE_WINDOW, wxCloseEventHandler(TacticsPreferencesDialog::OnCloseDialog),
-        NULL, this);
+    Bind(wxEVT_CLOSE_WINDOW, &TacticsPreferencesDialog::OnCloseDialog, this);
 
     m_pconfig = GetOCPNConfigObject();
     // Copy original config
@@ -4194,10 +4192,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
         wxSize(icon32 + icon32 / 2, IconPixels(this, 200)), wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL);
     m_pListCtrlTacticss->AssignImageList(imglist1, wxIMAGE_LIST_SMALL);
     m_pListCtrlTacticss->InsertColumn(0, _T(""));
-    m_pListCtrlTacticss->Connect(wxEVT_COMMAND_LIST_ITEM_SELECTED,
-        wxListEventHandler(TacticsPreferencesDialog::OnTacticsSelected), NULL, this);
-    m_pListCtrlTacticss->Connect(wxEVT_COMMAND_LIST_ITEM_DESELECTED,
-        wxListEventHandler(TacticsPreferencesDialog::OnTacticsSelected), NULL, this);
+    m_pListCtrlTacticss->Bind(wxEVT_LIST_ITEM_SELECTED, &TacticsPreferencesDialog::OnTacticsSelected, this);
+    m_pListCtrlTacticss->Bind(wxEVT_LIST_ITEM_DESELECTED, &TacticsPreferencesDialog::OnTacticsSelected, this);
     itemBoxSizer01->Add(m_pListCtrlTacticss, 1, wxEXPAND, 0);
 
     wxBoxSizer *itemBoxSizer02 = new wxBoxSizer(wxHORIZONTAL);
@@ -4206,13 +4202,11 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_pButtonAddTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, ButtonIcon(this, "plus.svg", BUTTON_ICON, *_img_plus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonAddTactics, 0, wxALIGN_CENTER, 2);
-    m_pButtonAddTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnTacticsAdd), NULL, this);
+    m_pButtonAddTactics->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnTacticsAdd, this);
     m_pButtonDeleteTactics = new wxBitmapButton(itemPanelNotebook01, wxID_ANY, ButtonIcon(this, "minus.svg", BUTTON_ICON, *_img_minus),
         wxDefaultPosition, wxDefaultSize);
     itemBoxSizer02->Add(m_pButtonDeleteTactics, 0, wxALIGN_CENTER, 2);
-    m_pButtonDeleteTactics->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnTacticsDelete), NULL, this);
+    m_pButtonDeleteTactics->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnTacticsDelete, this);
 
     m_pPanelTactics = new wxPanel(itemPanelNotebook01, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, wxBORDER_SUNKEN);
@@ -4262,42 +4256,35 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemStaticBoxSizer03->Add(m_pListCtrlInstruments, 1, wxEXPAND | wxALL, border_size);
     m_pListCtrlInstruments->AssignImageList(imglist, wxIMAGE_LIST_SMALL);
     m_pListCtrlInstruments->InsertColumn(0, _("Instruments"));
-    m_pListCtrlInstruments->Connect(wxEVT_COMMAND_LIST_ITEM_SELECTED,
-        wxListEventHandler(TacticsPreferencesDialog::OnInstrumentSelected), NULL, this);
-    m_pListCtrlInstruments->Connect(wxEVT_COMMAND_LIST_ITEM_DESELECTED,
-        wxListEventHandler(TacticsPreferencesDialog::OnInstrumentSelected), NULL, this);
+    m_pListCtrlInstruments->Bind(wxEVT_LIST_ITEM_SELECTED, &TacticsPreferencesDialog::OnInstrumentSelected, this);
+    m_pListCtrlInstruments->Bind(wxEVT_LIST_ITEM_DESELECTED, &TacticsPreferencesDialog::OnInstrumentSelected, this);
 
     wxBoxSizer* itemBoxSizer04 = new wxBoxSizer(wxVERTICAL);
     itemStaticBoxSizer03->Add(itemBoxSizer04, 0, wxALIGN_TOP | wxALL, border_size);
     m_pButtonAdd = new wxButton(m_pPanelTactics, wxID_ANY, _("Add"), wxDefaultPosition,
         wxDefaultSize);
     itemBoxSizer04->Add(m_pButtonAdd, 0, wxEXPAND | wxALL, border_size);
-    m_pButtonAdd->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnInstrumentAdd), NULL, this);
+    m_pButtonAdd->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentAdd, this);
 
     /* TODO  Instrument Properties
     m_pButtonEdit = new wxButton( m_pPanelTactics, wxID_ANY, _("Edit"), wxDefaultPosition,
     wxDefaultSize );
     itemBoxSizer04->Add( m_pButtonEdit, 0, wxEXPAND | wxALL, border_size );
-    m_pButtonEdit->Connect( wxEVT_COMMAND_BUTTON_CLICKED,
-    wxCommandEventHandler(TacticsPreferencesDialog::OnInstrumentEdit), NULL, this );
+    m_pButtonEdit->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentEdit, this);
     */
     m_pButtonDelete = new wxButton(m_pPanelTactics, wxID_ANY, _("Delete"), wxDefaultPosition,
         wxDefaultSize);
     itemBoxSizer04->Add(m_pButtonDelete, 0, wxEXPAND | wxALL, border_size);
-    m_pButtonDelete->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnInstrumentDelete), NULL, this);
-    itemBoxSizer04->AddSpacer(10);
+    m_pButtonDelete->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentDelete, this);
+    itemBoxSizer04->AddSpacer(IconPixels(this, 10));
     m_pButtonUp = new wxButton(m_pPanelTactics, wxID_ANY, _("Up"), wxDefaultPosition,
         wxDefaultSize);
     itemBoxSizer04->Add(m_pButtonUp, 0, wxEXPAND | wxALL, border_size);
-    m_pButtonUp->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnInstrumentUp), NULL, this);
+    m_pButtonUp->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentUp, this);
     m_pButtonDown = new wxButton(m_pPanelTactics, wxID_ANY, _("Down"), wxDefaultPosition,
         wxDefaultSize);
     itemBoxSizer04->Add(m_pButtonDown, 0, wxEXPAND | wxALL, border_size);
-    m_pButtonDown->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
-        wxCommandEventHandler(TacticsPreferencesDialog::OnInstrumentDown), NULL, this);
+    m_pButtonDown->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentDown, this);
 
 //Preferences  Appearance Tab
 
@@ -4503,7 +4490,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ButtonFixedLeeway->SetValue(g_bUseFixedLeeway);
     m_ButtonFixedLeeway->SetToolTip(_("Dual purpose !\nIf Radiobutton is NOT set, then it's used to limit Leeway to a max value.\n If Radiobutton is set, then it fixes Leeway to this constant value."));
 
-    m_ButtonFixedLeeway->Connect(wxEVT_COMMAND_RADIOBUTTON_SELECTED, wxCommandEventHandler(TacticsPreferencesDialog::OnManualHeelUpdate), NULL, this);
+    m_ButtonFixedLeeway->Bind(wxEVT_RADIOBUTTON, &TacticsPreferencesDialog::OnManualHeelUpdate, this);
 
     m_fixedLeeway = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 30, g_dfixedLeeway, 0.01);
     itemFlexGridSizer06->Add(m_fixedLeeway, 0, wxALIGN_LEFT, 0);
@@ -4514,7 +4501,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ButtonHeelInput->SetValue(g_bManHeelInput);
     m_ButtonHeelInput->SetToolTip(_("If no heel sensor is available, you can create a manual 'heel polar' here.\nJust read/enter the data from a mechanical heel sensor (e.g. on compass).\nUse True Wind Speed & Angle only !\nTake care: motoring w/o sails&heel will show wrong current data !!!"));
 
-    m_ButtonHeelInput->Connect(wxEVT_COMMAND_RADIOBUTTON_SELECTED, wxCommandEventHandler(TacticsPreferencesDialog::OnManualHeelUpdate), NULL, this);
+    m_ButtonHeelInput->Bind(wxEVT_RADIOBUTTON, &TacticsPreferencesDialog::OnManualHeelUpdate, this);
 
     wxStaticText* itemStaticText23c = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(itemStaticText23c, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
@@ -4633,7 +4620,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_AlphaCurrDir = new wxSlider(itemPanelNotebook03, wxID_ANY, ialphaCurrDir, 2, 800, wxDefaultPosition, wxSize(200, 20));
     itemFlexGridSizer08->Add(m_AlphaCurrDir, 1, wxALL | wxEXPAND, 2);
     m_AlphaCurrDir->SetValue(ialphaCurrDir);
-    m_AlphaCurrDir->Connect(wxEVT_COMMAND_SLIDER_UPDATED, wxCommandEventHandler(TacticsPreferencesDialog::OnAlphaCurrDirSliderUpdated), NULL, this);
+    m_AlphaCurrDir->Bind(wxEVT_SLIDER, &TacticsPreferencesDialog::OnAlphaCurrDirSliderUpdated, this);
     */
     //--------------------
     m_CurrentOnChart = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Display Current on Chart (OpenGL)"));
@@ -4659,7 +4646,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_CorrectAWwithHeel->SetValue(g_bCorrectAWwithHeel);
     m_CorrectAWwithHeel->SetToolTip(_("Use with care, this is normally done by the instruments themselves as soon as you have an integrated, original equipment heel sensor"));
 
-    m_CorrectAWwithHeel->Connect(wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::OnAWSAWACorrectionUpdated), NULL, this);
+    m_CorrectAWwithHeel->Bind(wxEVT_CHECKBOX, &TacticsPreferencesDialog::OnAWSAWACorrectionUpdated, this);
     //--------------------
     m_ForceTrueWindCalculation = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Force True Wind Calculation"));
     itemFlexGridSizer10->Add(m_ForceTrueWindCalculation, 0, wxEXPAND, 5);
@@ -4693,7 +4680,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
     m_buttonLoadPolar = new wxButton(itemPanelNotebook03, wxID_ANY, _("Load"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer09->Add(m_buttonLoadPolar, 0, wxALIGN_LEFT | wxALL, 5);
-    m_buttonLoadPolar->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::SelectPolarFile), NULL, this);
+    m_buttonLoadPolar->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::SelectPolarFile, this);
 
     m_ShowPolarOnChart = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Show Polar on Chart (OpenGL)"));
     itemFlexGridSizer09->Add(m_ShowPolarOnChart, 0, wxEXPAND, 5);
@@ -4763,7 +4750,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
     wxStaticText* itemStaticText31 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Data Separator :"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizerFileExp->Add(itemStaticText31, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_pDataExportSeparator = new wxTextCtrl(itemPanelNotebook03, wxID_ANY, g_sDataExportSeparator, wxDefaultPosition, wxSize(30, -1), wxTE_LEFT);
+    m_pDataExportSeparator = new wxTextCtrl(itemPanelNotebook03, wxID_ANY, g_sDataExportSeparator, wxDefaultPosition, wxSize(IconPixels(this, 30), -1), wxTE_LEFT);
     itemFlexGridSizerFileExp->Add(m_pDataExportSeparator, 0, wxALL, border_size);
     m_pDataExportSeparator->SetToolTip(_("Sets the separator for the data exports of BaroHistory, PolarPerformance and WindHistory;"));
 
@@ -4771,7 +4758,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     //****************************************************************************************************
     //    m_buttonPrefsApply = new wxButton(itemPanelNotebook03, wxID_ANY, _("Apply"), wxDefaultPosition, wxDefaultSize, 0);
     //    itemFlexGridSizer09->Add(m_buttonPrefsApply, 0, wxALIGN_RIGHT | wxALL, 5);
-    //    m_buttonPrefsApply->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::ApplyPrefs), NULL, this);
+    //    m_buttonPrefsApply->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::ApplyPrefs, this);
 
     // Not CreateStdDialogButtonSizer: that has the buttons in place already, and
     // another Realize() would add them twice
@@ -4781,18 +4768,18 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     DialogButtonSizer->AddButton(new wxButton(this, wxID_CANCEL));
     m_buttonPrefsApply = new wxButton(this, wxID_APPLY);
     DialogButtonSizer->AddButton(m_buttonPrefsApply);
-    m_buttonPrefsApply->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::ApplyPrefs), NULL, this);
+    m_buttonPrefsApply->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::ApplyPrefs, this);
     DialogButtonSizer->Realize();
     buttonOK->SetDefault();
 
     itemBoxSizerMainPanel->Add(DialogButtonSizer, 0, wxALIGN_RIGHT | wxALL, 5);
     //  m_buttonPrefOK = new wxButton;
     //  m_buttonPrefOK = DialogButtonSizer->GetAffirmativeButton();
-    //    m_buttonPrefOK->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(tactics_pi::SaveConfig), NULL, this);
+    //    m_buttonPrefOK->Bind(wxEVT_BUTTON, &tactics_pi::SaveConfig, this);
     //wxButton *GetAffirmativeButton() const { return m_buttonAffirmative; }
     /*   m_buttonPrefsApply = new wxButton(itemBoxSizerMainPanel, wxID_ANY, _("Apply"), wxDefaultPosition, wxDefaultSize, 0);
     DialogButtonSizer->AddButton(m_buttonPrefsApply);
-    m_buttonPrefsApply->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsPreferencesDialog::SelectPolarFile), NULL, this);
+    m_buttonPrefsApply->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::SelectPolarFile, this);
     DialogButtonSizer->Realize();*/
     curSel = -1;
     for (size_t i = 0; i < m_Config.GetCount(); i++) {
@@ -4866,7 +4853,13 @@ void TacticsPreferencesDialog::OnCloseDialog(wxCloseEvent& event)
 }
 void TacticsPreferencesDialog::SelectPolarFile(wxCommandEvent& event)
 {
+#ifdef __OCPN__ANDROID__
     wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Select a Polar-File"), _T(""));
+#else
+    // Of this dialog, or it could open behind it
+    wxFileDialog fdlg(this, _("Select a Polar-File"), wxEmptyString, wxEmptyString,
+        wxFileSelectorDefaultWildcardStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+#endif
     if (fdlg.ShowModal() == wxID_CANCEL) return;
     if (!BoatPolar->loadPolar(fdlg.GetPath())) {   // sets g_path_to_PolarFile
         wxMessageBox(_("The polar file cannot be read."), _("Select a Polar-File"), wxOK | wxICON_EXCLAMATION, this);
@@ -5193,7 +5186,7 @@ TacticsWindow::TacticsWindow(wxWindow *pparent, wxWindowID id, wxAuiManager *aui
 #else
     SetSizer(itemBoxSizer);
 #endif
-    Connect(wxEVT_SIZE, wxSizeEventHandler(TacticsWindow::OnSize), NULL, this);
+    Bind(wxEVT_SIZE, &TacticsWindow::OnSize, this);
 #if wxCHECK_VERSION(3, 1, 3) && !defined(OWN_TITLE_ROW)
     // Moved to a screen with another scale
     Bind(wxEVT_DPI_CHANGED, [this](wxDPIChangedEvent& event) {
@@ -5207,10 +5200,8 @@ TacticsWindow::TacticsWindow(wxWindow *pparent, wxWindowID id, wxAuiManager *aui
         });
     });
 #endif
-    Connect(wxEVT_CONTEXT_MENU, wxContextMenuEventHandler(TacticsWindow::OnContextMenu), NULL,
-        this);
-    Connect(wxEVT_COMMAND_MENU_SELECTED,
-        wxCommandEventHandler(TacticsWindow::OnContextMenuSelect), NULL, this);
+    Bind(wxEVT_CONTEXT_MENU, &TacticsWindow::OnContextMenu, this);
+    Bind(wxEVT_MENU, &TacticsWindow::OnContextMenuSelect, this);
 }
 
 TacticsWindow::~TacticsWindow()

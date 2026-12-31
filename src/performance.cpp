@@ -97,7 +97,7 @@ TacticsInstrument_PerformanceSingle::TacticsInstrument_PerformanceSingle(wxWindo
 ************************************************************************************/
 wxSize TacticsInstrument_PerformanceSingle::GetSize(int orient, wxSize hint)
 {
-	wxClientDC dc(this);
+	MeasureDC dc(this);
 	int w;
 	dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
 	dc.GetTextExtent(_T("000"), &w, &m_DataHeight, 0, 0, g_pFontData);
@@ -1314,7 +1314,7 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_STW | OCPN_DBP_STC_TWA | OCPN_
   m_DrawAreaRect = GetClientRect();
   m_DrawAreaRect.SetHeight(m_WindowRect.height - m_TopLineHeight - m_TitleHeight);
   m_PolarPerfUpdTimer.Start(1000, wxTIMER_CONTINUOUS);
-  m_PolarPerfUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(TacticsInstrument_PolarPerformance::OnPolarPerfUpdTimer), NULL, this);
+  m_PolarPerfUpdTimer.Bind(wxEVT_TIMER, &TacticsInstrument_PolarPerformance::OnPolarPerfUpdTimer, this);
 
   //data export
   m_isExporting = false;
@@ -1323,7 +1323,7 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_STW | OCPN_DBP_STC_TWA | OCPN_
   pos.x = pos.y = 0;
   m_LogButton = new wxButton(this, wxID_ANY, _T(">"), pos, wxDefaultSize, wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
   m_LogButton->SetToolTip(_("'>' starts data export and creates a new or appends to an existing file,\n'X' stops data export"));
-  m_LogButton->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_PolarPerformance::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Bind(wxEVT_BUTTON, &TacticsInstrument_PolarPerformance::OnLogDataButtonPressed, this);
   m_pconfig = GetOCPNConfigObject();
   if (LoadConfig() == false) {
     m_exportInterval = 5;
@@ -1370,7 +1370,7 @@ TacticsInstrument_PolarPerformance::~TacticsInstrument_PolarPerformance(void) {
   if (m_isExporting)
     m_ostreamlogfile.Close();
   m_PolarPerfUpdTimer.Stop();
-  m_LogButton->Disconnect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_PolarPerformance::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Unbind(wxEVT_BUTTON, &TacticsInstrument_PolarPerformance::OnLogDataButtonPressed, this);
   //output of temp lookup table
   //writeTempFile(m_polarfile); //TR 20.08.2019 : temp. for Polar Creation Tests
 
@@ -1378,7 +1378,7 @@ TacticsInstrument_PolarPerformance::~TacticsInstrument_PolarPerformance(void) {
 
 wxSize TacticsInstrument_PolarPerformance::GetSize(int orient, wxSize hint)
 {
-  wxClientDC dc(this);
+  MeasureDC dc(this);
   int w;
   dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
   m_TopLineHeight = Px(CHART_TOP_LINE);

@@ -27,7 +27,6 @@
  */
 
 #include "dial.h"
-#include "wx28compat.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -79,7 +78,7 @@ TacticsInstrument_Dial::TacticsInstrument_Dial( wxWindow *parent, wxWindowID id,
 
 wxSize TacticsInstrument_Dial::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       if( orient == wxHORIZONTAL ) {

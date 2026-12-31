@@ -26,7 +26,6 @@
  */
 
 #include "depth.h"
-#include "wx28compat.h"
 extern int g_iDashDepthUnit;
 
 
@@ -58,7 +57,7 @@ TacticsInstrument_Depth::TacticsInstrument_Depth( wxWindow *parent, wxWindowID i
 
 wxSize TacticsInstrument_Depth::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       if( orient == wxHORIZONTAL ) {

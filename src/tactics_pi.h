@@ -123,14 +123,8 @@ class TacticsInstrumentContainer
             int                     m_cap_flag;
 };
 
-//    Dynamic arrays of pointers need explicit macros in wx261
-#ifdef __WX261
 WX_DEFINE_ARRAY_PTR(TacticsWindowContainer *, wxArrayOfTactics);
 WX_DEFINE_ARRAY_PTR(TacticsInstrumentContainer *, wxArrayOfInstrument);
-#else
-WX_DEFINE_ARRAY(TacticsWindowContainer *, wxArrayOfTactics);
-WX_DEFINE_ARRAY(TacticsInstrumentContainer *, wxArrayOfInstrument);
-#endif
 
 //----------------------------------------------------------------------------------------------------------
 //    The PlugIn Class Definition

@@ -563,7 +563,7 @@ void PaintPanels(wxWindow* window) {
     if (child->IsTopLevel()) continue;
     QWidget* widget = static_cast<QWidget*>(child->GetHandle());
     if (widget && wxDynamicCast(child, wxPanel) &&
-        child->GetBackgroundStyle() != wxBG_STYLE_CUSTOM)
+        child->GetBackgroundStyle() != wxBG_STYLE_PAINT)
       widget->setAttribute(Qt::WA_StyledBackground, true);
     PaintPanels(child);
   }
@@ -673,7 +673,7 @@ public:
       std::function<void(int)> scroll)
       : wxPanel(parent, wxID_ANY), m_vertical(vertical), m_position(position),
         m_all(1), m_shown(1), m_start(0) {
-    SetBackgroundStyle(wxBG_STYLE_CUSTOM);
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
     Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&) {});
     Bind(wxEVT_PAINT, &Bar::OnPaint, this);
     DragHandler handler;
@@ -824,7 +824,7 @@ TouchList::TouchList(wxWindow* parent, wxWindowID id, const wxPoint&,
       m_sorted((style & wxLC_SORT_ASCENDING) != 0) {
   if (id != wxID_ANY) SetId(id);
   m_rows = new wxPanel(Contents(), wxID_ANY);
-  m_rows->SetBackgroundStyle(wxBG_STYLE_CUSTOM);
+  m_rows->SetBackgroundStyle(wxBG_STYLE_PAINT);
   m_rows->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&) {});
   m_rows->Bind(wxEVT_PAINT, &TouchList::OnPaintRows, this);
   IgnorePan(m_rows);
@@ -859,7 +859,7 @@ void TouchList::OnPaintRows(wxPaintEvent&) {
   dc.DrawRectangle(0, 0, size.x, size.y);
   const wxFont* font = GetOCPNScaledFont_PlugIn("Dialog", 0);
   if (font && font->IsOk()) dc.SetFont(*font);
-  dc.SetBackgroundMode(wxTRANSPARENT);
+  dc.SetBackgroundMode(wxBRUSHSTYLE_TRANSPARENT);
   // Only the rows that can be seen
   const int top = GetOffset().y, bottom = top + GetViewSize().y;
   for (int i = wxMax(0, top / height);

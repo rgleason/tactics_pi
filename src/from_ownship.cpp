@@ -93,7 +93,7 @@ void TacticsInstrument_FromOwnship::SetData(int st, double data, wxString unit)
 
 wxSize TacticsInstrument_FromOwnship::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       dc.GetTextExtent(_T("000.00 NMi"), &w, &m_DataHeight, 0, 0, g_pFontData);

@@ -80,6 +80,13 @@ extern wxFont *g_pFontData;
 extern wxFont *g_pFontLabel;
 extern wxFont *g_pFontSmall;
 
+// For the size of texts, outside of a paint event
+#if wxCHECK_VERSION(3, 3, 0)
+typedef wxInfoDC MeasureDC;
+#else
+typedef wxClientDC MeasureDC;
+#endif
+
 // The fonts and the scale for the instruments of one window (Android)
 struct InstrumentLook {
       wxFont title, data, label, small_;

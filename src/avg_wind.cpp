@@ -26,7 +26,6 @@
 */
 
 #include "avg_wind.h"
-#include "wx28compat.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -193,13 +192,13 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_TWD)
   m_AvgTimeSlider->SetLineSize(2);
   m_AvgTimeSlider->SetTickFreq(2);
   m_AvgTimeSlider->SetValue(m_AvgTime/60);
-  m_AvgTimeSlider->Connect(wxEVT_COMMAND_SLIDER_UPDATED, wxCommandEventHandler(TacticsInstrument_AvgWindDir::OnAvgTimeSliderUpdated), NULL, this);
+  m_AvgTimeSlider->Bind(wxEVT_SLIDER, &TacticsInstrument_AvgWindDir::OnAvgTimeSliderUpdated, this);
   int w=0;
   m_AvgTimeSlider->GetSize(&w, &m_SliderHeight);
 
 //we process data 1/s ...
   m_avgWindUpdTimer.Start(1000, wxTIMER_CONTINUOUS);
-  m_avgWindUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(TacticsInstrument_AvgWindDir::OnAvgWindUpdTimer), NULL, this);
+  m_avgWindUpdTimer.Bind(wxEVT_TIMER, &TacticsInstrument_AvgWindDir::OnAvgWindUpdTimer, this);
   
 
 }
@@ -224,7 +223,7 @@ void TacticsInstrument_AvgWindDir::OnAvgTimeSliderUpdated(wxCommandEvent& event)
 
 wxSize TacticsInstrument_AvgWindDir::GetSize(int orient, wxSize hint)
 {
-  wxClientDC dc(this);
+  MeasureDC dc(this);
   int w;
   dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
   m_TopLineHeight = Px(30);

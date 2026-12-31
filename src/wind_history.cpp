@@ -26,7 +26,6 @@
 */
 #include <wx/fileconf.h>
 #include "wind_history.h"
-#include "wx28compat.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -91,14 +90,14 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_TWD | OCPN_DBP_STC_TWS)
   m_DrawAreaRect = GetClientRect();
   m_DrawAreaRect.SetHeight(m_WindowRect.height - m_TopLineHeight - m_TitleHeight);
   m_WindHistUpdTimer.Start(1000, wxTIMER_CONTINUOUS);
-  m_WindHistUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(TacticsInstrument_WindDirHistory::OnWindHistUpdTimer), NULL, this);
+  m_WindHistUpdTimer.Bind(wxEVT_TIMER, &TacticsInstrument_WindDirHistory::OnWindHistUpdTimer, this);
   //data export
   m_isExporting = false;
   wxPoint pos;
   pos.x = pos.y = 0;
   m_LogButton = new wxButton(this, wxID_ANY, _T(">"), pos, wxDefaultSize,  wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
   m_LogButton->SetToolTip(_("'>' starts data export and creates a new or appends to an existing file,\n'X' stops data export"));
-  m_LogButton->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_WindDirHistory::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Bind(wxEVT_BUTTON, &TacticsInstrument_WindDirHistory::OnLogDataButtonPressed, this);
   m_pconfig = GetOCPNConfigObject();
   if (LoadConfig() == false) {
     m_exportInterval = 5;
@@ -117,14 +116,14 @@ TacticsInstrument(parent, id, title, OCPN_DBP_STC_TWD | OCPN_DBP_STC_TWS)
   if (m_exportInterval == 20) btn20Sec->Check(true);
   if (m_exportInterval == 60) btn60Sec->Check(true);
 
-//m_pExportmenu->Connect(wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler(TacticsInstrument_WindDirHistory::OnContextMenuSelect), NULL, this); 
+//m_pExportmenu->Bind(wxEVT_CHOICE, &TacticsInstrument_WindDirHistory::OnContextMenuSelect, this); 
 
 }
 TacticsInstrument_WindDirHistory::~TacticsInstrument_WindDirHistory(void) {
   if(m_isExporting)
      m_ostreamlogfile.Close();
   m_WindHistUpdTimer.Stop();
-  m_LogButton->Disconnect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_WindDirHistory::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Unbind(wxEVT_BUTTON, &TacticsInstrument_WindDirHistory::OnLogDataButtonPressed, this);
 
 }
 /*void TacticsInstrument_WindDirHistory::OnContextMenuSelect(wxCommandEvent& event) {
@@ -199,7 +198,7 @@ void TacticsInstrument_WindDirHistory::OnWindHistUpdTimer(wxTimerEvent & event)
 
 wxSize TacticsInstrument_WindDirHistory::GetSize(int orient, wxSize hint)
 {
-  wxClientDC dc(this);
+  MeasureDC dc(this);
   int w;
   dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
   m_TopLineHeight = Px(CHART_TOP_LINE);

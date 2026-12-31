@@ -33,7 +33,6 @@
 #endif //precompiled headers
 
 #include "instrument.h"
-#include "wx28compat.h"
 #include "android_dialog.h"
 #include <cmath>
 
@@ -169,14 +168,14 @@ TacticsInstrument::TacticsInstrument(wxWindow *pparent, wxWindowID id, wxString 
       m_look = NULL;
       m_menuButton = false;
 
-      SetBackgroundStyle( wxBG_STYLE_CUSTOM );
+      SetBackgroundStyle( wxBG_STYLE_PAINT );
       SetDrawSoloInPane(false);
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int width;
       dc.GetTextExtent(m_title, &width, &m_TitleHeight, 0, 0, g_pFontTitle);
 
-      Connect(wxEVT_ERASE_BACKGROUND, wxEraseEventHandler(TacticsInstrument::OnEraseBackground));
-      Connect(wxEVT_PAINT, wxPaintEventHandler(TacticsInstrument::OnPaint));
+      Bind(wxEVT_ERASE_BACKGROUND, &TacticsInstrument::OnEraseBackground, this);
+      Bind(wxEVT_PAINT, &TacticsInstrument::OnPaint, this);
       
       //  On OSX, there is an orphan mouse event that comes from the automatic
       //  exEVT_CONTEXT_MENU synthesis on the main wxWindow mouse handler.
@@ -187,7 +186,7 @@ TacticsInstrument::TacticsInstrument(wxWindow *pparent, wxWindowID id, wxString 
       //  See: http://trac.wxwidgets.org/ticket/15417
       
 #ifdef __WXOSX__
-      Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(TacticsInstrument::MouseEvent), NULL, this);
+      Bind(wxEVT_RIGHT_DOWN, &TacticsInstrument::MouseEvent, this);
 #endif      
 }
 
@@ -215,7 +214,7 @@ int TacticsInstrument::ShowMenuButton()
             menu.SetEventObject(this);
             GetParent()->GetEventHandler()->AddPendingEvent(menu);
       });
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int width;
       dc.GetTextExtent(m_title, &width, &m_TitleHeight, 0, 0, g_pFontTitle);
       return (m_drawSoloInPane ? 0 : width + Px(10)) + MenuButtonWidth();
@@ -366,7 +365,7 @@ TacticsInstrument_Single::TacticsInstrument_Single(wxWindow *pparent, wxWindowID
 
 wxSize TacticsInstrument_Single::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       dc.GetTextExtent(_T("000"), &w, &m_DataHeight, 0, 0, g_pFontData);
@@ -468,7 +467,7 @@ TacticsInstrument_Position::TacticsInstrument_Position(wxWindow *pparent, wxWind
 
 wxSize TacticsInstrument_Position::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       dc.GetTextExtent(_T("000  00.0000 W"), &w, &m_DataHeight, 0, 0, g_pFontData);

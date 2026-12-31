@@ -28,7 +28,6 @@
 
 #include <wx/fileconf.h>
 #include "baro_history.h"
-#include "wx28compat.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -83,7 +82,7 @@ TacticsInstrument_BaroHistory::TacticsInstrument_BaroHistory(wxWindow *parent, w
   m_DrawAreaRect.SetHeight(m_WindowRect.height - m_TopLineHeight - m_TitleHeight);
   m_BaroHistUpdTimer.Start(1000, wxTIMER_CONTINUOUS); //start with 1/s, on full exportinterval set to 5 sec
   m_TimerSynched = false;
-  m_BaroHistUpdTimer.Connect(wxEVT_TIMER, wxTimerEventHandler(TacticsInstrument_BaroHistory::OnBaroHistUpdTimer), NULL, this);
+  m_BaroHistUpdTimer.Bind(wxEVT_TIMER, &TacticsInstrument_BaroHistory::OnBaroHistUpdTimer, this);
 
   //data export
   m_isExporting = false;
@@ -91,7 +90,7 @@ TacticsInstrument_BaroHistory::TacticsInstrument_BaroHistory(wxWindow *parent, w
   pos.x = pos.y = 0;
   m_LogButton = new wxButton(this, wxID_ANY, _T(">"), pos, wxDefaultSize, wxBU_TOP | wxBU_EXACTFIT | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE);
   m_LogButton->SetToolTip(_("'>' starts data export and creates a new or appends to an existing file,\n'X' stops data export"));
-  m_LogButton->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_BaroHistory::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Bind(wxEVT_BUTTON, &TacticsInstrument_BaroHistory::OnLogDataButtonPressed, this);
   m_pconfig = GetOCPNConfigObject();
   if (LoadConfig() == false) {
     m_exportInterval = 10;
@@ -112,12 +111,12 @@ TacticsInstrument_BaroHistory::~TacticsInstrument_BaroHistory(void) {
   if (m_isExporting)
     m_ostreamlogfile.Close();
   m_BaroHistUpdTimer.Stop();
-  m_LogButton->Disconnect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(TacticsInstrument_BaroHistory::OnLogDataButtonPressed), NULL, this);
+  m_LogButton->Unbind(wxEVT_BUTTON, &TacticsInstrument_BaroHistory::OnLogDataButtonPressed, this);
 
 }
 wxSize TacticsInstrument_BaroHistory::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
   m_TopLineHeight = Px(CHART_TOP_LINE);

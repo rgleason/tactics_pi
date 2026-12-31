@@ -47,7 +47,7 @@ TacticsInstrument_Clock::TacticsInstrument_Clock( wxWindow *parent, wxWindowID i
 
 wxSize TacticsInstrument_Clock::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       dc.GetTextExtent(_T("00:00:00 UTC"), &w, &m_DataHeight, 0, 0, g_pFontData);
@@ -82,7 +82,7 @@ TacticsInstrument_Moon::TacticsInstrument_Moon( wxWindow *parent, wxWindowID id,
 
 wxSize TacticsInstrument_Moon::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
 
@@ -246,7 +246,7 @@ TacticsInstrument_Sun::TacticsInstrument_Sun( wxWindow *parent, wxWindowID id, w
 
 wxSize TacticsInstrument_Sun::GetSize( int orient, wxSize hint )
 {
-      wxClientDC dc(this);
+      MeasureDC dc(this);
       int w;
       dc.GetTextExtent(m_title, &w, &m_TitleHeight, 0, 0, g_pFontTitle);
       dc.GetTextExtent(_T("00:00:00 UTC"), &w, &m_DataHeight, 0, 0, g_pFontData);
