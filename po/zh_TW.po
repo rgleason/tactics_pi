@@ -382,20 +382,20 @@ msgid "Fonts"
 msgstr "字型"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "標題:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "資料:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "標籤:"
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
-msgstr "小字體:"
+msgid "Dial Numbers:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"

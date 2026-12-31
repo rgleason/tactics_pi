@@ -386,20 +386,20 @@ msgid "Fonts"
 msgstr "Caratteri"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "Titolo:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "Dati:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "Etichetta:"
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
-msgstr "Piccolo:"
+msgid "Dial Numbers:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"

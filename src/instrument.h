@@ -189,8 +189,10 @@ public:
       void MouseEvent( wxMouseEvent &event );
       void SetLook(InstrumentLook *look) { m_look = look; }
       // Shows a menu button at the top right. It opens the same menu as a right
-      // click. Returns the width that the title and the button need.
-      int ShowMenuButton();
+      // click.
+      void ShowMenuButton();
+      // The width that the title and this button need; 0 without the button
+      int MenuTitleWidth();
       bool DrawsSoloInPane() const { return m_drawSoloInPane; }
       
       int               instrumentTypeId;

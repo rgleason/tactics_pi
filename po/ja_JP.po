@@ -382,19 +382,19 @@ msgid "Fonts"
 msgstr "フォント"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "タイトル:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "データ:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "ラベル："
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
+msgid "Dial Numbers:"
 msgstr ""
 
 #: src/tactics_pi.cpp:4220

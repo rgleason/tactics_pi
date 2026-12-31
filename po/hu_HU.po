@@ -382,20 +382,20 @@ msgid "Fonts"
 msgstr "Betűtípusok"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "Cím:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "Adat:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "Címke:"
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
-msgstr "Kicsi:"
+msgid "Dial Numbers:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"

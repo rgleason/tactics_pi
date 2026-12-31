@@ -175,6 +175,22 @@ private:
   wxChoice* m_style;
 };
 
+// A radio button that is made of a check box. Those have the size that they are
+// given, but Android's radio buttons stay too small for a finger.
+class RadioChoice : public wxCheckBox {
+public:
+  // wxRB_GROUP starts a new group
+  RadioChoice(wxWindow* parent, wxWindowID id, const wxString& label,
+              const wxPoint& pos = wxDefaultPosition,
+              const wxSize& size = wxDefaultSize, long style = 0);
+  void SetValue(bool chosen);
+
+private:
+  void ClearOthers();
+
+  bool m_first;
+};
+
 // Call at the end of a dialog's constructor: header bar, resize corner, text,
 // controls and colours, as large as the contents need and the screen allows.
 // sized: called when the controls have their least sizes, to change some of them.
@@ -211,6 +227,14 @@ int ScrollBarWidth();
 
 // Calls the function when the window is tapped
 void OnTap(wxWindow* window, std::function<void()> tapped);
+
+// Calls pressed when a finger comes down on the window, and released when it leaves.
+// moved: the finger was dragged meanwhile.
+void OnPress(wxWindow* window, std::function<void()> pressed,
+             std::function<void(bool moved)> released);
+
+// Shows the keyboard with numbers for this text box
+void UseNumberKeyboard(wxWindow* window);
 
 // Paints the window now. A Refresh() has to wait on Android for as long as there
 // are other events, such as those of a fast stream of NMEA sentences.

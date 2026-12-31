@@ -384,20 +384,20 @@ msgid "Fonts"
 msgstr "Шрифты"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "Заголовок:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "Данные:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "Подпись:"
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
-msgstr "Мелкий текст:"
+msgid "Dial Numbers:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"

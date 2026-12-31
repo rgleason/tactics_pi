@@ -382,20 +382,20 @@ msgid "Fonts"
 msgstr "Kirjasimet"
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
-msgstr "Otsikko:"
+msgid "Instrument Title:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
-msgstr "Tiedot:"
+msgid "Digital Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
-msgstr "Kuvaus:"
+msgid "Analog Data:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
-msgstr "Pieni:"
+msgid "Dial Numbers:"
+msgstr ""
 
 #: src/tactics_pi.cpp:4220
 msgid "Units, Ranges, Formats"

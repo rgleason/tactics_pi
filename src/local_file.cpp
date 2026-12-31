@@ -6,6 +6,7 @@
 
 #include <wx/wx.h>
 #include <wx/file.h>
+#include <wx/filedlg.h>
 #include <wx/filename.h>
 
 #include "ocpn_plugin.h"
@@ -66,8 +67,9 @@ wxString ContentPath(const wxString& address)
 }
 
 #ifdef __OCPN__ANDROID__
-// Asks Android to open the file, and reads it
-static bool ReadContent(const wxString& address, std::string *bytes)
+// Asks Android to open the file: "r" to read it, "wa" to add to it. Returns the file
+// descriptor, or -1.
+static int OpenContent(const wxString& address, const char *how)
 {
     QAndroidJniEnvironment env;
     // True if the last call has failed. Java must not be called again before the
@@ -79,24 +81,29 @@ static bool ReadContent(const wxString& address, std::string *bytes)
     };
     const QAndroidJniObject activity = QAndroidJniObject::callStaticObjectMethod(
         "org/qtproject/qt5/android/QtNative", "activity", "()Landroid/app/Activity;");
-    if (failed() || !activity.isValid()) return false;
+    if (failed() || !activity.isValid()) return -1;
     const QAndroidJniObject resolver = activity.callObjectMethod(
         "getContentResolver", "()Landroid/content/ContentResolver;");
-    if (failed() || !resolver.isValid()) return false;
+    if (failed() || !resolver.isValid()) return -1;
     const QAndroidJniObject text =
         QAndroidJniObject::fromString(QString::fromUtf8(address.utf8_str().data()));
     const QAndroidJniObject uri = QAndroidJniObject::callStaticObjectMethod(
         "android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;",
         text.object<jstring>());
-    if (failed() || !uri.isValid()) return false;
-    const QAndroidJniObject mode = QAndroidJniObject::fromString("r");
+    if (failed() || !uri.isValid()) return -1;
+    const QAndroidJniObject mode = QAndroidJniObject::fromString(how);
     const QAndroidJniObject opened = resolver.callObjectMethod("openFileDescriptor",
         "(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;",
         uri.object(), mode.object<jstring>());
-    if (failed() || !opened.isValid()) return false;
+    if (failed() || !opened.isValid()) return -1;
     const int file = opened.callMethod<jint>("detachFd");
-    if (failed() || file < 0) return false;
+    return failed() ? -1 : file;
+}
 
+static bool ReadContent(const wxString& address, std::string *bytes)
+{
+    const int file = OpenContent(address, "r");
+    if (file < 0) return false;
     char buffer[4096];
     ssize_t count;
     while ((count = read(file, buffer, sizeof buffer)) > 0) bytes->append(buffer, count);
@@ -130,4 +137,54 @@ wxString LocalFile(const wxString& path)
 #else
     return wxEmptyString;
 #endif
+}
+
+bool OpenToAppend(const wxString& path, wxFile *file, bool *empty)
+{
+    wxString local = path;
+    const wxString address = ContentAddress(path);
+    file->Close();
+    if (!address.IsEmpty()) {
+#ifdef __OCPN__ANDROID__
+        // Not every app that keeps files knows how to add to one
+        int opened = OpenContent(address, "wa");
+        if (opened < 0) opened = OpenContent(address, "rw");
+        if (opened >= 0) {
+            *empty = lseek(opened, 0, SEEK_END) <= 0;
+            file->Attach(opened);
+            return true;
+        }
+#endif
+        local = ContentPath(address);
+    }
+    if (local.IsEmpty() || !file->Open(local, wxFile::write_append)) return false;
+    *empty = file->Length() <= 0;
+    return true;
+}
+
+bool ChooseExportFile(wxString *path, wxFile *file, bool *empty)
+{
+    const wxString title = _("Choose a new or existing file");
+    const wxString address = ContentAddress(*path);
+    wxFileDialog dialog(GetOCPNCanvasWindow(), title, wxEmptyString,
+        address.IsEmpty() ? *path : ContentName(address), "*.*", wxFD_SAVE);
+    if (dialog.ShowModal() != wxID_OK) return false;
+    const wxString chosen = dialog.GetPath();
+    if (!OpenToAppend(chosen, file, empty)) {
+        wxLogMessage("tactics_pi: cannot write the export file %s", chosen);
+        wxMessageBox(_("The file cannot be written."), title, wxOK | wxICON_EXCLAMATION,
+            GetOCPNCanvasWindow());
+        return false;
+    }
+    wxLogMessage("tactics_pi: export to %s", chosen);
+    *path = chosen;
+    return true;
+}
+
+bool ExportIsDue(const wxDateTime& now, int interval, long *last)
+{
+    const long current = (long)(now.GetTicks() / wxMax(interval, 1));
+    if (current == *last) return false;
+    *last = current;
+    return true;
 }

@@ -37,11 +37,11 @@
 
 #include "version.h"
 
+#include <functional>
 #include <wx/notebook.h>
 #include <wx/fileconf.h>
 #include <wx/listctrl.h>
 #include <wx/imaglist.h>
-#include <wx/spinctrl.h>
 #include <wx/aui/aui.h>
 #include <wx/fontpicker.h>
 #include <wx/glcanvas.h>
@@ -67,14 +67,17 @@
 #include "avg_wind.h"
 #include "polarcompass.h"
 #include "android_dialog.h"
+#include "number_field.h"
 
 // Android's own controls for these cannot be used well with a finger
 #ifdef OWN_TITLE_ROW
 typedef android_dialog::FontChoice FontPicker;
 typedef android_dialog::TouchList NameList;
+typedef android_dialog::RadioChoice RadioButton;
 #else
 typedef wxFontPickerCtrl FontPicker;
 typedef wxListCtrl NameList;
+typedef wxRadioButton RadioButton;
 #endif
 
 class TacticsWindow;
@@ -216,6 +219,10 @@ private:
       void SendUtcTimeToAllInstruments( wxDateTime value );
       void OnAvgWindUpdTimer(wxTimerEvent & event);
       wxTimer m_avgWindUpdTimer;
+      wxTimer m_lateInitTimer;      // Android: does LateInit() if OpenCPN does not
+      void LogOverlay();
+      int m_loggedOverlay = -1, m_overlayLogs = 0;
+      double m_overlayScale = 1.0;  // screen pixels for one of the desktop
       static const char    *s_common_name;
       wxFileConfig         *m_pconfig;
       wxAuiManager         *m_pauimgr;
@@ -344,60 +351,61 @@ public:
       void ApplyPrefs(wxCommandEvent& event);
 	  void SaveTacticsConfig();
 
+      std::function<void()>       m_OnApply;   // shows the changes in the windows
       wxArrayOfTactics            m_Config;
       FontPicker                   *m_pFontPickerTitle;
       FontPicker                   *m_pFontPickerData;
       FontPicker                   *m_pFontPickerLabel;
       FontPicker                   *m_pFontPickerSmall;
-      wxSpinCtrl                   *m_pSpinSpeedMax;
-      wxSpinCtrl                   *m_pSpinCOGDamp;
-      wxSpinCtrl                   *m_pSpinSOGDamp;
+      NumberField                   *m_pSpinSpeedMax;
+      NumberField                   *m_pSpinCOGDamp;
+      NumberField                   *m_pSpinSOGDamp;
       wxChoice                     *m_pChoiceSpeedUnit;
       wxChoice                     *m_pChoiceDepthUnit;
       wxChoice                     *m_pChoiceDistanceUnit;
       wxChoice                     *m_pChoiceWindSpeedUnit;
 
-      wxSpinCtrlDouble             *m_alphaDeltCoG; //TR
-      wxSpinCtrlDouble             *m_alphaLaylineDampFactor;//TR
-      wxSpinCtrl                   *m_minLayLineWidth;//TR
-	  wxSpinCtrl                   *m_maxLayLineWidth;//TR
-      wxSpinCtrlDouble             *m_LeewayFactor;//TR
-      wxSpinCtrl           *m_AlphaCurrDir; //TR
-      wxSpinCtrlDouble             *m_fixedLeeway;//TR
+      NumberField             *m_alphaDeltCoG; //TR
+      NumberField             *m_alphaLaylineDampFactor;//TR
+      NumberField                   *m_minLayLineWidth;//TR
+	  NumberField                   *m_maxLayLineWidth;//TR
+      NumberField             *m_LeewayFactor;//TR
+      NumberField           *m_AlphaCurrDir; //TR
+      NumberField             *m_fixedLeeway;//TR
       //wxSlider                     *m_AlphaCurrDir; //TR
 	  wxButton                     *m_buttonLoadPolar;//TR
       wxButton                     *m_buttonPrefsApply;//TR
        //wxButton                     *m_buttonPrefOK;//TR
 	  wxTextCtrl                   *m_pTextCtrlPolar; //TR
-      wxSpinCtrlDouble             *m_pLaylineLength; //TR
-      wxSpinCtrlDouble             *m_heel5_45;
-      wxSpinCtrlDouble             *m_heel5_90;
-      wxSpinCtrlDouble             *m_heel5_135;
-      wxSpinCtrlDouble             *m_heel10_45;
-      wxSpinCtrlDouble             *m_heel10_90;
-      wxSpinCtrlDouble             *m_heel10_135;
-      wxSpinCtrlDouble             *m_heel15_45;
-      wxSpinCtrlDouble             *m_heel15_90;
-      wxSpinCtrlDouble             *m_heel15_135;
-      wxSpinCtrlDouble             *m_heel20_45;
-      wxSpinCtrlDouble             *m_heel20_90;
-      wxSpinCtrlDouble             *m_heel20_135;
-      wxSpinCtrlDouble             *m_heel25_45;
-      wxSpinCtrlDouble             *m_heel25_90;
-      wxSpinCtrlDouble             *m_heel25_135;
+      NumberField             *m_pLaylineLength; //TR
+      NumberField             *m_heel5_45;
+      NumberField             *m_heel5_90;
+      NumberField             *m_heel5_135;
+      NumberField             *m_heel10_45;
+      NumberField             *m_heel10_90;
+      NumberField             *m_heel10_135;
+      NumberField             *m_heel15_45;
+      NumberField             *m_heel15_90;
+      NumberField             *m_heel15_135;
+      NumberField             *m_heel20_45;
+      NumberField             *m_heel20_90;
+      NumberField             *m_heel20_135;
+      NumberField             *m_heel25_45;
+      NumberField             *m_heel25_90;
+      NumberField             *m_heel25_135;
 	  wxTextCtrl                   *m_UseHeelSensor;
 	  wxCheckBox                   *m_CurrentOnChart;
-	  wxRadioButton                *m_ButtonLeewayFactor;
-	  wxRadioButton                *m_ButtonFixedLeeway;
-	  wxRadioButton                *m_ButtonHeelInput;
-	  wxRadioButton                *m_ButtonUseHeelSensor;
+	  RadioButton                *m_ButtonLeewayFactor;
+	  RadioButton                *m_ButtonFixedLeeway;
+	  RadioButton                *m_ButtonHeelInput;
+	  RadioButton                *m_ButtonUseHeelSensor;
       wxCheckBox                   *m_CorrectSTWwithLeeway;
       wxCheckBox                   *m_CorrectAWwithHeel;
       wxCheckBox                   *m_ForceTrueWindCalculation;
       wxCheckBox                   *m_UseSOGforTWCalc;
       wxCheckBox                   *m_ShowWindbarbOnChart;
       wxCheckBox                   *m_ShowPolarOnChart;
-      wxRadioButton                *m_ButtonExpNKE;
+      RadioButton                *m_ButtonExpNKE;
       wxCheckBox                   *m_ExpPerfData01;
       wxCheckBox                   *m_ExpPerfData02;
       wxCheckBox                   *m_ExpPerfData03;
@@ -470,8 +478,9 @@ public:
     void OnContextMenu( wxContextMenuEvent& evt );
     void ShowMenu();
     void RefreshInstruments();
+    void FontsChanged();
 #ifndef OWN_TITLE_ROW
-    void FitPane();
+    void FitPane(const wxSize& least = wxSize(0, 0));
 #endif
     void OnContextMenuSelect( wxCommandEvent& evt );
     bool isInstrumentListEqual( const wxArrayInt& list );
@@ -495,7 +504,6 @@ private:
 #ifndef OWN_TITLE_ROW
       void FitInstruments();
 #endif
-      int m_nMenuWidth;   // of the title with the menu button
 #ifdef OWN_TITLE_ROW
       void AddFrame();
       void MakeLook( double zoom );

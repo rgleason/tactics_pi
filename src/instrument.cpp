@@ -202,7 +202,7 @@ void TacticsInstrument::MouseEvent( wxMouseEvent &event )
     }
 }
 
-int TacticsInstrument::ShowMenuButton()
+void TacticsInstrument::ShowMenuButton()
 {
       m_menuButton = true;
       Bind(wxEVT_LEFT_UP, [this](wxMouseEvent &event) {
@@ -214,6 +214,11 @@ int TacticsInstrument::ShowMenuButton()
             menu.SetEventObject(this);
             GetParent()->GetEventHandler()->AddPendingEvent(menu);
       });
+}
+
+int TacticsInstrument::MenuTitleWidth()
+{
+      if (!m_menuButton) return 0;
       MeasureDC dc(this);
       int width;
       dc.GetTextExtent(m_title, &width, &m_TitleHeight, 0, 0, g_pFontTitle);

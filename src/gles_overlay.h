@@ -25,6 +25,7 @@ static GLenum s_mode = GL_LINES;
 static bool s_inBegin = false;
 static bool s_stipple = false;
 static float s_dash = 4;                  // pixels drawn, then pixels skipped
+static float s_scale = 1;                 // screen pixels for one of the desktop
 static float s_width = 0, s_height = 0;   // of the chart canvas
 
 /* Cut a line to the canvas. Laylines can end far outside of it, and dashes
@@ -124,8 +125,10 @@ static void Color(int r, int g, int b, int a)
 }
 
 /* Call before drawing an overlay */
-static void Start(int width, int height)
+static void Start(int width, int height, double scale)
 {
+    s_scale = scale;
+    s_dash = 4 * scale;
     s_width = width;
     s_height = height;
     s_stipple = false;
@@ -134,6 +137,8 @@ static void Start(int width, int height)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
+
+static void LineWidth(float width) { glLineWidth(width * s_scale); }
 
 /* Call after drawing an overlay */
 static void Finish()
@@ -150,6 +155,7 @@ static void Finish()
 #define glBegin(mode) gles_overlay::Begin(mode)
 #define glEnd() gles_overlay::End()
 #define glVertex2d(x, y) gles_overlay::Vertex(x, y)
+#define glLineWidth(width) gles_overlay::LineWidth(width)
 #define glColor4ub(r, g, b, a) gles_overlay::Color(r, g, b, a)
 
 #endif  // __OCPN__ANDROID__

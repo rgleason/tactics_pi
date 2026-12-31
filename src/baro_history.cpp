@@ -28,6 +28,7 @@
 
 #include <wx/fileconf.h>
 #include "baro_history.h"
+#include "local_file.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -144,7 +145,6 @@ void TacticsInstrument_BaroHistory::OnBaroHistUpdTimer(wxTimerEvent & event)
     else  //do nothing and return ...
       return;
   }
-  wxDateTime localTimeNow = wxDateTime::Now().GetTm();
 
   if (m_Press > 0.0) {
     m_IsRunning = true;
@@ -174,8 +174,7 @@ void TacticsInstrument_BaroHistory::OnBaroHistUpdTimer(wxTimerEvent & event)
     //get the overall max min pressure
     m_TotalMaxPress = wxMax(m_Press, m_TotalMaxPress);
     m_TotalMinPress = wxMin(m_Press, m_TotalMinPress);
-    if (localTimeNow.GetSecond() % m_exportInterval == 0)
-      ExportData();
+    ExportData();
   }
 }
 void TacticsInstrument_BaroHistory::Draw(wxGCDC* dc)
@@ -410,15 +409,10 @@ void TacticsInstrument_BaroHistory::OnLogDataButtonPressed(wxCommandEvent& event
     if (btn20Sec->IsChecked()) m_exportInterval = 20;
     if (btn60Sec->IsChecked()) m_exportInterval = 60;
 
-    wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Choose a new or existing file"), wxT(""), m_logfile, wxT("*.*"), wxFD_SAVE);
-    if (fdlg.ShowModal() != wxID_OK) {
-      return;
-    }
-    m_logfile.Clear();
-    m_logfile = fdlg.GetPath();
-    bool exists = m_ostreamlogfile.Exists(m_logfile);
-    m_ostreamlogfile.Open(m_logfile, wxFile::write_append);
-    if (!exists) {
+    bool empty;
+    if (!ChooseExportFile(&m_logfile, &m_ostreamlogfile, &empty)) return;
+    m_lastExport = -1;
+    if (empty) {
       wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _T("");
       wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _T("");
 
@@ -472,16 +466,8 @@ void TacticsInstrument_BaroHistory::ExportData(void)
 {
   if (m_isExporting == true) {
     wxDateTime localTime(m_ArrayRecTime[BARO_RECORD_COUNT - 1]);
-/*    if (m_TimerSynched ==false) {
-      
-      if (localTime.GetSecond() % m_exportInterval == 0) {//remember the second of the first run
-        m_BaroHistUpdTimer.Stop();
-        m_BaroHistUpdTimer.Start(5000, wxTIMER_CONTINUOUS);
-        m_TimerSynched = true;
-      }
-    }
-    if (localTime.GetSecond() % m_exportInterval == 0) { */
-        wxString str_utc, ticks;
+    if (ExportIsDue(localTime, m_exportInterval, &m_lastExport)) {
+      wxString str_utc, ticks;
       if (g_bDataExportUTC) {
         wxDateTime utc = localTime.ToUTC();
         str_utc = wxString::Format(_T("%sZ%s"), utc.FormatISOCombined('T'), g_sDataExportSeparator);
@@ -496,6 +482,6 @@ void TacticsInstrument_BaroHistory::ExportData(void)
         ticks = _T("");
       wxString str = wxString::Format(_T("%s%s%s%s%s%s%4.1f\n"), ticks, str_utc, localTime.FormatDate(), g_sDataExportSeparator, localTime.FormatTime(), g_sDataExportSeparator, m_Press);
       m_ostreamlogfile.Write(str);
-    //}
+    }
   }
 }

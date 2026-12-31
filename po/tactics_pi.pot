@@ -382,19 +382,19 @@ msgid "Fonts"
 msgstr ""
 
 #: src/tactics_pi.cpp:4193
-msgid "Title:"
+msgid "Instrument Title:"
 msgstr ""
 
 #: src/tactics_pi.cpp:4199
-msgid "Data:"
+msgid "Digital Data:"
 msgstr ""
 
 #: src/tactics_pi.cpp:4205
-msgid "Label:"
+msgid "Analog Data:"
 msgstr ""
 
 #: src/tactics_pi.cpp:4211
-msgid "Small:"
+msgid "Dial Numbers:"
 msgstr ""
 
 #: src/tactics_pi.cpp:4220
@@ -892,4 +892,12 @@ msgstr ""
 
 #: src/android_dialog.cpp:947
 msgid "Bold italic"
+msgstr ""
+
+#: src/local_file.cpp
+msgid "The file cannot be written."
+msgstr ""
+
+#: src/tactics_pi.cpp
+msgid "Instrument Cluster"
 msgstr ""

@@ -9,10 +9,10 @@
 
 #include <wx/notebook.h>
 #include <wx/pickerbase.h>
-#include <wx/spinctrl.h>
 #include <wx/tokenzr.h>
 
 #include "ocpn_plugin.h"
+#include "number_field.h"
 
 #ifdef __OCPN__ANDROID__
 // Not QMouseEvent or QTouchEvent: the Qt of the Android builds lacks headers
@@ -524,6 +524,71 @@ void OnTap(wxWindow* window, std::function<void()> tapped) {
   new FingerDrag(window, handler);
 }
 
+void OnPress(wxWindow* window, std::function<void()> pressed,
+             std::function<void(bool moved)> released) {
+  auto moved = std::make_shared<bool>(false);
+  const int slop = LineHeight();
+  DragHandler handler;
+  handler.start = [moved, pressed](const wxPoint&) {
+    *moved = false;
+    pressed();
+  };
+  handler.drag = [moved, slop](const wxPoint& by) {
+    if (abs(by.x) > slop || abs(by.y) > slop) *moved = true;
+  };
+  handler.end = [moved, released]() { released(*moved); };
+  new FingerDrag(window, handler);
+}
+
+void UseNumberKeyboard(wxWindow* window) {
+#ifdef __OCPN__ANDROID__
+  if (QWidget* widget = static_cast<QWidget*>(window->GetHandle()))
+    widget->setInputMethodHints(Qt::ImhFormattedNumbersOnly);
+#else
+  wxUnusedVar(window);
+#endif
+}
+
+RadioChoice::RadioChoice(wxWindow* parent, wxWindowID id, const wxString& label,
+                         const wxPoint& pos, const wxSize& size, long style)
+    : wxCheckBox(parent, id, label, pos, size),
+      m_first((style & wxRB_GROUP) != 0) {
+  Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+    // The chosen one stays chosen when it is tapped again
+    if (!IsChecked()) {
+      wxCheckBox::SetValue(true);
+      return;
+    }
+    ClearOthers();
+    wxCommandEvent chosen(wxEVT_RADIOBUTTON, GetId());
+    chosen.SetEventObject(this);
+    chosen.SetInt(1);
+    ProcessWindowEvent(chosen);
+  });
+}
+
+void RadioChoice::SetValue(bool chosen) {
+  wxCheckBox::SetValue(chosen);
+  if (chosen) ClearOthers();
+}
+
+void RadioChoice::ClearOthers() {
+  std::vector<RadioChoice*> group;
+  bool mine = false;
+  for (wxWindow* child : GetParent()->GetChildren()) {
+    RadioChoice* choice = dynamic_cast<RadioChoice*>(child);
+    if (!choice) continue;
+    if (choice->m_first) {
+      if (mine) break;
+      group.clear();
+    }
+    group.push_back(choice);
+    if (choice == this) mine = true;
+  }
+  for (RadioChoice* choice : group)
+    if (choice != this) choice->wxCheckBox::SetValue(false);
+}
+
 void RepaintNow(wxWindow* window) {
 #ifdef __OCPN__ANDROID__
   if (window->GetHandle()) window->GetHandle()->repaint();
@@ -570,6 +635,15 @@ void PaintPanels(wxWindow* window) {
 #else
   wxUnusedVar(window);
 #endif
+}
+
+// Round, with a dot
+void StyleRadioChoices(wxWindow* window, const wxString& css) {
+  for (wxWindow* child : window->GetChildren()) {
+    if (child->IsTopLevel()) continue;
+    if (dynamic_cast<RadioChoice*>(child)) SetStyle(child, css);
+    StyleRadioChoices(child, css);
+  }
 }
 
 }  // namespace
@@ -629,6 +703,14 @@ void StyleControls(wxDialog* dialog) {
       << " { border-color: " << grey << "; }";
   PaintPanels(dialog);
   SetStyle(dialog, css);
+  wxString radio;
+  radio << "QCheckBox::indicator { border-radius: "
+        << box / 2 + wxMax(1, h / 12) << "px; }"
+        << "QCheckBox::indicator:checked { background-color:"
+        << " qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,"
+        << " stop:0 #0078d7, stop:0.55 #0078d7, stop:0.6 " << field
+        << ", stop:1 " << field << "); }";
+  StyleRadioChoices(dialog, radio);
 }
 
 void StylePane(wxWindow* window, const wxColour& back, const wxColour& text,
@@ -1042,15 +1124,12 @@ void SetTouchSizes(wxWindow* window) {
       size.IncTo(wxSize(8 * h / 5, 8 * h / 5));
     } else if (wxDynamicCast(child, wxButton)) {
       size = TouchSize(child->GetLabel());
-    } else if (wxSpinCtrl* spin = wxDynamicCast(child, wxSpinCtrl)) {
-      // As narrow as the largest number and the arrows allow
-      size = TouchSize(wxString::Format("%d", spin->GetMax())) +
-             wxSize(2 * h, 0);
-    } else if (wxSpinCtrlDouble* real =
-                   wxDynamicCast(child, wxSpinCtrlDouble)) {
-      size = TouchSize(wxString::Format("%.*f", (int)real->GetDigits(),
-                                        real->GetMax())) +
-             wxSize(2 * h, 0);
+    } else if (NumberField* number = dynamic_cast<NumberField*>(child)) {
+      // As narrow as the largest number allows, and arrows like that of a choice
+      // list, see StyleControls
+      const wxSize text = TouchSize(number->LargestText());
+      number->SetPartSizes(wxSize(text.x - h / 2, text.y), 8 * h / 5);
+      continue;
     } else if (wxDynamicCast(child, wxTextCtrl)) {
       size = TouchSize("000000000000");
     } else if (dynamic_cast<wxPickerBase*>(child)) {
@@ -1079,9 +1158,7 @@ void SetTouchSizes(wxWindow* window) {
     }
     if (size == wxDefaultSize) continue;
     // Not less than the control itself asks for: it knows its real font
-    if (!wxDynamicCast(child, wxTextCtrl) &&
-        !wxDynamicCast(child, wxSpinCtrl) &&
-        !wxDynamicCast(child, wxSpinCtrlDouble)) {
+    if (!wxDynamicCast(child, wxTextCtrl)) {
       child->SetMinSize(wxDefaultSize);
       child->InvalidateBestSize();
       size.IncTo(child->GetBestSize());
@@ -1097,6 +1174,7 @@ void SetTouchSizes(wxWindow* window) {
 void DragLabels(ScrolledPage* page, wxWindow* window) {
   for (wxWindow* child : window->GetChildren()) {
     if (dynamic_cast<ScrolledPage*>(child)) continue;  // has its own
+    if (dynamic_cast<NumberField*>(child)) continue;   // its arrows are held
     if (wxDynamicCast(child, wxStaticText) || wxDynamicCast(child, wxStaticBox) ||
         wxDynamicCast(child, wxPanel))
       page->DragToScroll(child);

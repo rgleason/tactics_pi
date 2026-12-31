@@ -642,6 +642,17 @@ int tactics_pi::Init(void)
     int miid = AddCanvasContextMenuItem(pmi, this);
     SetCanvasContextMenuItemViz(miid, true);
 
+#ifdef __OCPN__ANDROID__
+    // Without LateInit() there is nothing on the chart, no average wind and no
+    // calculated data. OpenCPN has started completely when this timer comes.
+    m_lateInitTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+        if (m_bLateInitDone) return;
+        wxLogMessage("tactics_pi: LateInit() was not called, doing it now");
+        LateInit();
+    });
+    m_lateInitTimer.StartOnce(15000);
+#endif
+
     return (WANTS_CURSOR_LATLON |
         WANTS_TOOLBAR_CALLBACK |
         INSTALLS_TOOLBAR_TOOL |
@@ -658,6 +669,7 @@ int tactics_pi::Init(void)
 }
 
 void tactics_pi::LateInit(void) {
+    if (m_bLateInitDone) return;
     // Not in Init(): instruments need OpenCPN's waypoint manager
     // Heading   PGN 127250
     NMEA2000Id id_127250(127250);
@@ -704,6 +716,8 @@ void tactics_pi::OnAvgWindUpdTimer(wxTimerEvent & event)
 }
 bool tactics_pi::DeInit(void)
 {
+    m_lateInitTimer.Stop();
+    m_bLateInitDone = false;
     Unbind(EVT_N2K_127250, &tactics_pi::HandleN2K_127250, this);
     Unbind(EVT_N2K_127257, &tactics_pi::HandleN2K_127257, this);
     Unbind(EVT_N2K_128259, &tactics_pi::HandleN2K_128259, this);
@@ -1000,18 +1014,40 @@ void tactics_pi::SendSentenceToAllInstruments(int st, double value, wxString uni
     CalculatePerformanceData();
     //ExportPerformanceData();
 }
+// Tells in the log what the chart overlay has to draw, each time that changes: from
+// a tablet the log is all there is to find out why something is missing
+void tactics_pi::LogOverlay()
+{
+    const bool items[] = {m_bLateInitDone, m_bLaylinesIsVisible, m_bDisplayCurrentOnChart,
+        m_bShowWindbarbOnChart, m_bShowPolarOnChart, !wxIsNaN(mlat) && !wxIsNaN(mlon),
+        !wxIsNaN(mTWD), !wxIsNaN(mTWS), !wxIsNaN(mTWA), !wxIsNaN(mCOG), !wxIsNaN(mHdt),
+        !wxIsNaN(mStW), !wxIsNaN(m_CurrentDirection), m_pMark != NULL};
+    int state = 0;
+    for (size_t i = 0; i < WXSIZEOF(items); i++) state |= items[i] << i;
+    if (state == m_loggedOverlay || m_overlayLogs >= 40) return;
+    m_loggedOverlay = state;
+    m_overlayLogs++;
+    wxLogMessage("tactics_pi: overlay: LateInit %d, show laylines %d current %d windbarb %d "
+        "polar %d; have position %d TWD %d TWS %d TWA %d COG %d heading %d STW %d "
+        "current %d mark %d", items[0], items[1], items[2], items[3], items[4], items[5],
+        items[6], items[7], items[8], items[9], items[10], items[11], items[12], items[13]);
+}
 /*********************************************************************************
 Draw the OpenGL overlay
 Called by Plugin Manager on main system process cycle
 **********************************************************************************/
 bool tactics_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
 {
+#ifdef __OCPN__ANDROID__
+    LogOverlay();
+#endif
     b_tactics_dc_message_shown = false; // show message box if RenderOverlay() is called again
     // OpenCPN can draw the chart before LateInit(); draw nothing until then (#68)
     if (!m_bLateInitDone) return false;
     if (m_bLaylinesIsVisible || m_bDisplayCurrentOnChart || m_bShowWindbarbOnChart || m_bShowPolarOnChart){
 #ifdef __OCPN__ANDROID__
-        gles_overlay::Start(vp->pix_width, vp->pix_height);
+        m_overlayScale = wxMax(1.0, android_dialog::ScreenScale());
+        gles_overlay::Start(vp->pix_width, vp->pix_height, m_overlayScale);
         DoRenderLaylineGLOverlay(pcontext, vp);
         DoRenderCurrentGLOverlay(pcontext, vp);
         gles_overlay::Finish();
@@ -1914,7 +1950,7 @@ void tactics_pi::DoRenderCurrentGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort
         wxPoint boat;
         GetCanvasPixLL(vp, &boat, mlat, mlon);
 
-        double m_radius = 100;
+        double m_radius = 100 * m_overlayScale;
         wxRealPoint currpoints[7];
         double currval = m_CurrentDirection;
         double rotate = vp->rotation;
@@ -2022,8 +2058,8 @@ void tactics_pi::DrawWindBarb(wxPoint pp, PlugIn_ViewPort *vp)
       double rotate = vp->rotation;
       rad_angle = ((mTWD - 90.) * M_PI / 180) + rotate;
 
-      shaft_x = cos(rad_angle) * 90;
-      shaft_y = sin(rad_angle) * 90;
+      shaft_x = cos(rad_angle) * 90 * m_overlayScale;
+      shaft_y = sin(rad_angle) * 90 * m_overlayScale;
 
       barb_0_x = pp.x + .6 * shaft_x;
       barb_0_y = (pp.y + .6 * shaft_y);
@@ -2036,16 +2072,16 @@ void tactics_pi::DrawWindBarb(wxPoint pp, PlugIn_ViewPort *vp)
       barb_4_x = pp.x + shaft_x;
       barb_4_y = (pp.y + shaft_y);
 
-      barb_length_0_x = cos(rad_angle + M_PI / 4) * barb_length[p] * 3;
-      barb_length_0_y = sin(rad_angle + M_PI / 4) * barb_length[p] * 3;
-      barb_length_1_x = cos(rad_angle + M_PI / 4) * barb_length[p + 1] * 3;
-      barb_length_1_y = sin(rad_angle + M_PI / 4) * barb_length[p + 1] * 3;
-      barb_length_2_x = cos(rad_angle + M_PI / 4) * barb_length[p + 2] * 3;
-      barb_length_2_y = sin(rad_angle + M_PI / 4) * barb_length[p + 2] * 3;
-      barb_length_3_x = cos(rad_angle + M_PI / 4) * barb_length[p + 3] * 3;
-      barb_length_3_y = sin(rad_angle + M_PI / 4) * barb_length[p + 3] * 3;
-      barb_length_4_x = cos(rad_angle + M_PI / 4) * barb_length[p + 4] * 3;
-      barb_length_4_y = sin(rad_angle + M_PI / 4) * barb_length[p + 4] * 3;
+      barb_length_0_x = cos(rad_angle + M_PI / 4) * barb_length[p] * 3 * m_overlayScale;
+      barb_length_0_y = sin(rad_angle + M_PI / 4) * barb_length[p] * 3 * m_overlayScale;
+      barb_length_1_x = cos(rad_angle + M_PI / 4) * barb_length[p + 1] * 3 * m_overlayScale;
+      barb_length_1_y = sin(rad_angle + M_PI / 4) * barb_length[p + 1] * 3 * m_overlayScale;
+      barb_length_2_x = cos(rad_angle + M_PI / 4) * barb_length[p + 2] * 3 * m_overlayScale;
+      barb_length_2_y = sin(rad_angle + M_PI / 4) * barb_length[p + 2] * 3 * m_overlayScale;
+      barb_length_3_x = cos(rad_angle + M_PI / 4) * barb_length[p + 3] * 3 * m_overlayScale;
+      barb_length_3_y = sin(rad_angle + M_PI / 4) * barb_length[p + 3] * 3 * m_overlayScale;
+      barb_length_4_x = cos(rad_angle + M_PI / 4) * barb_length[p + 4] * 3 * m_overlayScale;
+      barb_length_4_y = sin(rad_angle + M_PI / 4) * barb_length[p + 4] * 3 * m_overlayScale;
 
       glLineWidth(2);
       glBegin(GL_LINES);
@@ -2082,6 +2118,7 @@ void tactics_pi::DrawPolar(PlugIn_ViewPort *vp, wxPoint pp, double PolarAngle)
         glColor4ub(0, 0, 255, 192); // red, green, blue,  alpha (byte values)
         double polval[STEPS];
         double max = 0;
+        const double radius = 81 * m_overlayScale;
         double rotate = vp->rotation;
         int i;
         if (mTWS > 0){
@@ -2103,7 +2140,7 @@ void tactics_pi::DrawPolar(PlugIn_ViewPort *vp, wxPoint pp, double PolarAngle)
             double rad, anglevalue;
             for (i = 0; i < STEPS; i++){
                 anglevalue = deg2rad(PolarAngle + i * 2) + deg2rad(0. - ANGLE_OFFSET); //i*2 : draw in 2° steps
-                rad = 81 * polval[i] / max;
+                rad = radius * polval[i] / max;
                 currpoints[i].x = pp.x + (rad * cos(anglevalue));
                 currpoints[i].y = pp.y + (rad * sin(anglevalue));
             }
@@ -2128,28 +2165,28 @@ void tactics_pi::DrawPolar(PlugIn_ViewPort *vp, wxPoint pp, double PolarAngle)
             glEnd();
             //draw Target-VMG Angles now
             if (!wxIsNaN(vmg_up.TargetAngle)){
-                rad = 81 * BoatPolar->GetPolarSpeed(vmg_up.TargetAngle, mTWS) / max;
+                rad = radius * BoatPolar->GetPolarSpeed(vmg_up.TargetAngle, mTWS) / max;
                 DrawTargetAngle(vp, pp, PolarAngle + vmg_up.TargetAngle, _T("BLUE3"), 1, rad);
                 DrawTargetAngle(vp, pp, PolarAngle - vmg_up.TargetAngle, _T("BLUE3"), 1, rad);
             }
             if (!wxIsNaN(vmg_dn.TargetAngle)){
-                rad = 81 * BoatPolar->GetPolarSpeed(vmg_dn.TargetAngle, mTWS) / max;
+                rad = radius * BoatPolar->GetPolarSpeed(vmg_dn.TargetAngle, mTWS) / max;
                 DrawTargetAngle(vp, pp, PolarAngle + vmg_dn.TargetAngle, _T("BLUE3"), 1, rad);
                 DrawTargetAngle(vp, pp, PolarAngle - vmg_dn.TargetAngle, _T("BLUE3"), 1, rad);
             }
             if (!wxIsNaN(CmGMax.TargetAngle)){
-                rad = 81 * BoatPolar->GetPolarSpeed(CmGMax.TargetAngle, mTWS) / max;
+                rad = radius * BoatPolar->GetPolarSpeed(CmGMax.TargetAngle, mTWS) / max;
                 DrawTargetAngle(vp, pp, PolarAngle + CmGMax.TargetAngle, _T("URED"), 2, rad);
             }
             if (!wxIsNaN(CmGMin.TargetAngle)){
-                rad = 81 * BoatPolar->GetPolarSpeed(CmGMin.TargetAngle, mTWS) / max;
+                rad = radius * BoatPolar->GetPolarSpeed(CmGMin.TargetAngle, mTWS) / max;
                 DrawTargetAngle(vp, pp, PolarAngle + CmGMin.TargetAngle, _T("URED"), 1, rad);
             }
             //Hdt line
             if (!wxIsNaN(mHdt)){
                 wxPoint hdt;
                 anglevalue = deg2rad(mHdt) + deg2rad(0. - ANGLE_OFFSET) + rotate;
-                rad = 81 * 1.1;
+                rad = radius * 1.1;
                 hdt.x = pp.x + (rad * cos(anglevalue));
                 hdt.y = pp.y + (rad * sin(anglevalue));
                 glColor4ub(0, 0, 255, 255); // red, green, blue,  alpha (byte values)
@@ -2218,24 +2255,33 @@ void tactics_pi::DrawTargetAngle(PlugIn_ViewPort *vp, wxPoint pp, double Angle, 
     //}
     //  }
 }
+static void RefreshCharts()
+{
+    for (int i = 0; i < GetCanvasCount(); i++)
+        if (wxWindow *canvas = GetCanvasByIndex(i)) RequestRefresh(canvas);
+}
 /*********************************************************************************
 Toggle Layline Render overlay
 **********************************************************************************/
 void tactics_pi::ToggleLaylineRender(wxWindow* parent)
 {
-    m_bLaylinesIsVisible = m_bLaylinesIsVisible ? false : true;
+    m_bLaylinesIsVisible = !m_bLaylinesIsVisible;
+    RefreshCharts();
 }
 void tactics_pi::ToggleCurrentRender(wxWindow* parent)
 {
-    m_bDisplayCurrentOnChart = m_bDisplayCurrentOnChart ? false : true;
+    m_bDisplayCurrentOnChart = !m_bDisplayCurrentOnChart;
+    RefreshCharts();
 }
 void tactics_pi::TogglePolarRender(wxWindow* parent)
 {
-    m_bShowPolarOnChart = m_bShowPolarOnChart ? false : true;
+    m_bShowPolarOnChart = !m_bShowPolarOnChart;
+    RefreshCharts();
 }
 void tactics_pi::ToggleWindbarbRender(wxWindow* parent)
 {
-    m_bShowWindbarbOnChart = m_bShowWindbarbOnChart ? false : true;
+    m_bShowWindbarbOnChart = !m_bShowWindbarbOnChart;
+    RefreshCharts();
 }
 
 /*********************************************************************************
@@ -3469,19 +3515,43 @@ void tactics_pi::ShowPreferencesDialog(wxWindow* parent)
       GetNameVersion()
     );
 
-    if (dialog->ShowModal() == wxID_OK) {
-        delete g_pFontTitle;
-        g_pFontTitle = new wxFont(dialog->m_pFontPickerTitle->GetSelectedFont());
-        delete g_pFontData;
-        g_pFontData = new wxFont(dialog->m_pFontPickerData->GetSelectedFont());
-        delete g_pFontLabel;
-        g_pFontLabel = new wxFont(dialog->m_pFontPickerLabel->GetSelectedFont());
-        delete g_pFontSmall;
-        g_pFontSmall = new wxFont(dialog->m_pFontPickerSmall->GetSelectedFont());
+    bool current = g_bDisplayCurrentOnChart, windbarb = g_bShowWindbarbOnChart, polar = g_bShowPolarOnChart;
+    // For OK and Apply: shows the new settings at once
+    dialog->m_OnApply = [&]() {
+        dialog->SaveTacticsConfig();
+        // These are the defaults for the next start. One that was changed here is wanted
+        // now too; the others stay as they are set in the menu.
+        auto show = [](bool wanted, bool& last, bool& shown) {
+            if (wanted != last) shown = last = wanted;
+        };
+        show(g_bDisplayCurrentOnChart, current, m_bDisplayCurrentOnChart);
+        show(g_bShowWindbarbOnChart, windbarb, m_bShowWindbarbOnChart);
+        show(g_bShowPolarOnChart, polar, m_bShowPolarOnChart);
+        RefreshCharts();
 
+        bool changed = false;
+        auto take = [&changed](wxFont*& font, FontPicker* picker) {
+            const wxFont selected = picker->GetSelectedFont();
+            if (*font == selected) return;
+            *font = selected;
+            changed = true;
+        };
+        take(g_pFontTitle, dialog->m_pFontPickerTitle);
+        take(g_pFontData, dialog->m_pFontPickerData);
+        take(g_pFontLabel, dialog->m_pFontPickerLabel);
+        take(g_pFontSmall, dialog->m_pFontPickerSmall);
+        if (!changed) return;
+        // The instruments keep heights that they have measured with the old fonts
+        for (size_t i = 0; i < m_ArrayOfTacticsWindow.GetCount(); i++)
+            if (TacticsWindow *window = m_ArrayOfTacticsWindow.Item(i)->m_pTacticsWindow)
+                window->FontsChanged();
+        m_pauimgr->Update();
+    };
+
+    if (dialog->ShowModal() == wxID_OK) {
         // OnClose should handle that for us normally but it doesn't seems to do so
         // We must save changes first
-        dialog->SaveTacticsConfig();
+        dialog->m_OnApply();
         m_ArrayOfTacticsWindow.Clear();
         m_ArrayOfTacticsWindow = dialog->m_Config;
 
@@ -4087,17 +4157,6 @@ static FontPicker *NewFontPicker(wxWindow *parent, const wxFont& font)
 #endif
 }
 
-// Not wider than its largest number needs
-static wxSpinCtrl *NewNumber(wxWindow *parent, int least, int most, int value)
-{
-    wxSpinCtrl *spin = new wxSpinCtrl(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
-        wxSP_ARROW_KEYS, least, most, value);
-#if (defined(__WXMSW__) || defined(__WXGTK3__)) && wxCHECK_VERSION(3, 1, 3) && !defined(OWN_TITLE_ROW)
-    spin->SetMinSize(spin->GetSizeFromTextSize(spin->GetTextExtent(wxString::Format(_T("%d0"), most))));
-#endif
-    return spin;
-}
-
 // Gives the controls the same width: that of the first one, or of the widest one
 static void SameWidth(const std::vector<wxWindow*>& controls, bool first = false)
 {
@@ -4215,7 +4274,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxBoxSizer* itemBoxSizer03 = new wxBoxSizer(wxVERTICAL);
     m_pPanelTactics->SetSizer(itemBoxSizer03);
 
-    wxStaticBox* itemStaticBox02 = new wxStaticBox(m_pPanelTactics, wxID_ANY, _("Tactics"));
+    wxStaticBox* itemStaticBox02 = new wxStaticBox(m_pPanelTactics, wxID_ANY, _("Instrument Cluster"));
     wxStaticBoxSizer* itemStaticBoxSizer02 = new wxStaticBoxSizer(itemStaticBox02, wxVERTICAL);
     itemBoxSizer03->Add(itemStaticBoxSizer02, 0, wxEXPAND | wxALL, border_size);
     wxFlexGridSizer *itemFlexGridSizer = new wxFlexGridSizer(2);
@@ -4253,7 +4312,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
     m_pListCtrlInstruments = new NameList(m_pPanelTactics, wxID_ANY, wxDefaultPosition,
         wxSize(IconPixels(this, 160), IconPixels(this, 200)), wxLC_REPORT | wxLC_NO_HEADER | wxLC_SINGLE_SEL);
-    itemStaticBoxSizer03->Add(m_pListCtrlInstruments, 1, wxEXPAND | wxALL, border_size);
+    // Not all of the room: the names are not that long
+    itemStaticBoxSizer03->Add(m_pListCtrlInstruments, 3, wxEXPAND | wxALL, border_size);
     m_pListCtrlInstruments->AssignImageList(imglist, wxIMAGE_LIST_SMALL);
     m_pListCtrlInstruments->InsertColumn(0, _("Instruments"));
     m_pListCtrlInstruments->Bind(wxEVT_LIST_ITEM_SELECTED, &TacticsPreferencesDialog::OnInstrumentSelected, this);
@@ -4284,6 +4344,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_pButtonDown = new wxButton(m_pPanelTactics, wxID_ANY, _("Down"), wxDefaultPosition,
         wxDefaultSize);
     itemBoxSizer04->Add(m_pButtonDown, 0, wxEXPAND | wxALL, border_size);
+    itemStaticBoxSizer03->AddStretchSpacer(1);
     m_pButtonDown->Bind(wxEVT_BUTTON, &TacticsPreferencesDialog::OnInstrumentDown, this);
 
 //Preferences  Appearance Tab
@@ -4300,22 +4361,22 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxFlexGridSizer *itemFlexGridSizer03 = new wxFlexGridSizer(2);
     itemFlexGridSizer03->AddGrowableCol(1);
     itemStaticBoxSizer01->Add(itemFlexGridSizer03, 1, wxEXPAND | wxALL, 0);
-    wxStaticText* itemStaticText04 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Title:"),
+    wxStaticText* itemStaticText04 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Instrument Title:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer03->Add(itemStaticText04, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pFontPickerTitle = NewFontPicker(itemPanelNotebook02, *g_pFontTitle);
     itemFlexGridSizer03->Add(m_pFontPickerTitle, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    wxStaticText* itemStaticText05 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Data:"),
+    wxStaticText* itemStaticText05 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Digital Data:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer03->Add(itemStaticText05, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pFontPickerData = NewFontPicker(itemPanelNotebook02, *g_pFontData);
     itemFlexGridSizer03->Add(m_pFontPickerData, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    wxStaticText* itemStaticText06 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Label:"),
+    wxStaticText* itemStaticText06 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Analog Data:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer03->Add(itemStaticText06, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pFontPickerLabel = NewFontPicker(itemPanelNotebook02, *g_pFontLabel);
     itemFlexGridSizer03->Add(m_pFontPickerLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    wxStaticText* itemStaticText07 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Small:"),
+    wxStaticText* itemStaticText07 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Dial Numbers:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer03->Add(itemStaticText07, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pFontPickerSmall = NewFontPicker(itemPanelNotebook02, *g_pFontSmall);
@@ -4332,19 +4393,19 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxStaticText* itemStaticText08 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Speedometer max value:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer04->Add(itemStaticText08, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_pSpinSpeedMax = NewNumber(itemPanelNotebook02, 10, 100, g_iDashSpeedMax);
+    m_pSpinSpeedMax = new NumberField(itemPanelNotebook02, 10, 100, g_iDashSpeedMax);
     itemFlexGridSizer04->Add(m_pSpinSpeedMax, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //iir filter for sog, cog
     wxStaticText* itemStaticText10 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("SOG Damping Factor:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer04->Add(itemStaticText10, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_pSpinSOGDamp = NewNumber(itemPanelNotebook02, 0, 100, g_iDashSOGDamp);
+    m_pSpinSOGDamp = new NumberField(itemPanelNotebook02, 0, 100, g_iDashSOGDamp);
     itemFlexGridSizer04->Add(m_pSpinSOGDamp, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
 
     wxStaticText* itemStaticText11 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("COG Damping Factor:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer04->Add(itemStaticText11, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_pSpinCOGDamp = NewNumber(itemPanelNotebook02, 0, 100, g_iDashCOGDamp);
+    m_pSpinCOGDamp = new NumberField(itemPanelNotebook02, 0, 100, g_iDashCOGDamp);
     itemFlexGridSizer04->Add(m_pSpinCOGDamp, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //iir filter end
     wxStaticText* itemStaticText09 = new wxStaticText(itemPanelNotebook02, wxID_ANY, _("Boat speed units:"),
@@ -4410,12 +4471,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
       wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText18->SetToolTip(_("The layline damping factor determines how fast the  laylines react on your course changes, i.e. your COG changes.\n Low values mean high damping."));
     itemFlexGridSizer05->Add(itemStaticText18, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_alphaLaylineDampFactor = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0.025, 1, g_dalphaLaylinedDampFactor, 0.001);
-    itemFlexGridSizer05->Add(m_alphaLaylineDampFactor, 0, wxALIGN_LEFT, 0);
-    // Android starts with 2 digits, and would make 0.025 0.03
-    m_alphaLaylineDampFactor->SetDigits(3);
-    m_alphaLaylineDampFactor->SetRange(0.025, 1);
-    m_alphaLaylineDampFactor->SetValue(g_dalphaLaylinedDampFactor);
+    m_alphaLaylineDampFactor = new NumberField(itemPanelNotebook03, 0.025, 1, g_dalphaLaylinedDampFactor, 0.001, 3);
+    itemFlexGridSizer05->Add(m_alphaLaylineDampFactor, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_alphaLaylineDampFactor->SetToolTip(_("The layline damping factor determines how fast the  laylines react on your course changes, i.e. your COG changes.\n Low values mean high damping."));
 
     //--------------------
@@ -4423,12 +4480,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
         wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText20->SetToolTip(_("The width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the COG range where you're sailing to.\n Low values mean high damping."));
     itemFlexGridSizer05->Add(itemStaticText20, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_alphaDeltCoG = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0.025, 1, g_dalphaDeltCoG, 0.001);
-    itemFlexGridSizer05->Add(m_alphaDeltCoG, 0, wxALIGN_LEFT, 0);
-    // Android starts with 2 digits, and would make 0.025 0.03
-    m_alphaDeltCoG->SetDigits(3);
-    m_alphaDeltCoG->SetRange(0.025, 1);
-    m_alphaDeltCoG->SetValue(g_dalphaDeltCoG);
+    m_alphaDeltCoG = new NumberField(itemPanelNotebook03, 0.025, 1, g_dalphaDeltCoG, 0.001, 3);
+    itemFlexGridSizer05->Add(m_alphaDeltCoG, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_alphaDeltCoG->SetToolTip(_("Width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the range where you're sailing to.\n Low values mean high damping."));
 
     //--------------------
@@ -4437,9 +4490,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemStaticText19->SetToolTip(_("Length of the boat laylines in [nm]"));
 
     itemFlexGridSizer05->Add(itemStaticText19, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_pLaylineLength = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0.0, 20.0, g_dLaylineLengthonChart, 0.1);
-    itemFlexGridSizer05->Add(m_pLaylineLength, 0, wxALIGN_LEFT | wxALL, 0);
-    m_pLaylineLength->SetValue(g_dLaylineLengthonChart);
+    m_pLaylineLength = new NumberField(itemPanelNotebook03, 0.0, 20.0, g_dLaylineLengthonChart, 0.1, 1);
+    itemFlexGridSizer05->Add(m_pLaylineLength, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pLaylineLength->SetToolTip(_("Length of the boat laylines in [nm]"));
     //--------------------
     // L: without it Android shows a wrong character before the degree sign
@@ -4447,18 +4499,18 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
         wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText21->SetToolTip(_("Min. width of boat laylines in degrees."));
     itemFlexGridSizer05->Add(itemStaticText21, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_minLayLineWidth = NewNumber(itemPanelNotebook03, 0, 20, g_iMinLaylineWidth);
+    m_minLayLineWidth = new NumberField(itemPanelNotebook03, 0, 20, g_iMinLaylineWidth);
     m_minLayLineWidth->SetToolTip(_("Min. width of boat laylines in degrees."));
-    itemFlexGridSizer05->Add(m_minLayLineWidth, 0, wxALIGN_LEFT | wxALL, 0);
+    itemFlexGridSizer05->Add(m_minLayLineWidth, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
 
     //--------------------
     wxStaticText* itemStaticText22 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _(L"Max. Layline Width [\u00B0]:"),
         wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText22->SetToolTip(_("Max. width of boat laylines in degrees."));
     itemFlexGridSizer05->Add(itemStaticText22, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_maxLayLineWidth = NewNumber(itemPanelNotebook03, 0, 30, g_iMaxLaylineWidth);
+    m_maxLayLineWidth = new NumberField(itemPanelNotebook03, 0, 30, g_iMaxLaylineWidth);
     m_maxLayLineWidth->SetToolTip(_("Max. width of boat laylines in degrees."));
-    itemFlexGridSizer05->Add(m_maxLayLineWidth, 0, wxALIGN_LEFT | wxALL, 0);
+    itemFlexGridSizer05->Add(m_maxLayLineWidth, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //****************************************************************************************************
     wxStaticBox* itemStaticBox06 = new wxStaticBox(itemPanelNotebook03, wxID_ANY, _("Leeway"));
     wxStaticBoxSizer* itemStaticBoxSizer06 = new wxStaticBoxSizer(itemStaticBox06, wxHORIZONTAL);
@@ -4472,31 +4524,29 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxStaticText* itemStaticText23a = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Boat's Leeway factor [0-20]:  "), wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText23a->SetToolTip(_(L"Leeway='Drift' of boat due to heel/wind influence\nLow values mean high performance of hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2;")); //²
     itemFlexGridSizer06->Add(itemStaticText23a, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_LeewayFactor = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 20, g_dLeewayFactor, 0.01);
+    m_LeewayFactor = new NumberField(itemPanelNotebook03, 0, 20, g_dLeewayFactor, 0.01, 2);
     m_LeewayFactor->SetToolTip(_(L"Leeway='Drift' of boat due to heel/wind influence\nLow values mean high performance of hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2;"));
 
-    itemFlexGridSizer06->Add(m_LeewayFactor, 0, wxALIGN_LEFT | wxALL, 0);
-    m_LeewayFactor->SetValue(g_dLeewayFactor);
+    itemFlexGridSizer06->Add(m_LeewayFactor, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_ButtonUseHeelSensor = new wxRadioButton(itemPanelNotebook03, wxID_ANY, _("Use Heel Sensor"), wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
+    m_ButtonUseHeelSensor = new RadioButton(itemPanelNotebook03, wxID_ANY, _("Use Heel Sensor"), wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
     itemFlexGridSizer06->Add(m_ButtonUseHeelSensor, 0, wxALL, 5);
     m_ButtonUseHeelSensor->SetValue(g_bUseHeelSensor);
     m_ButtonUseHeelSensor->SetToolTip(_("Use the internal heel sensor if available\nImportant for the correct calculation of the surface current."));
     wxStaticText* itemStaticText23b = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(itemStaticText23b, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_ButtonFixedLeeway = new wxRadioButton(itemPanelNotebook03, wxID_ANY, _(L"fixed/max Leeway [\u00B0]:"), wxDefaultPosition, wxDefaultSize, 0);
+    m_ButtonFixedLeeway = new RadioButton(itemPanelNotebook03, wxID_ANY, _(L"fixed/max Leeway [\u00B0]:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(m_ButtonFixedLeeway, 0, wxALL, 5);
     m_ButtonFixedLeeway->SetValue(g_bUseFixedLeeway);
     m_ButtonFixedLeeway->SetToolTip(_("Dual purpose !\nIf Radiobutton is NOT set, then it's used to limit Leeway to a max value.\n If Radiobutton is set, then it fixes Leeway to this constant value."));
 
     m_ButtonFixedLeeway->Bind(wxEVT_RADIOBUTTON, &TacticsPreferencesDialog::OnManualHeelUpdate, this);
 
-    m_fixedLeeway = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 30, g_dfixedLeeway, 0.01);
-    itemFlexGridSizer06->Add(m_fixedLeeway, 0, wxALIGN_LEFT, 0);
-    m_fixedLeeway->SetValue(g_dfixedLeeway);
+    m_fixedLeeway = new NumberField(itemPanelNotebook03, 0, 30, g_dfixedLeeway, 0.01, 2);
+    itemFlexGridSizer06->Add(m_fixedLeeway, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_ButtonHeelInput = new wxRadioButton(itemPanelNotebook03, wxID_ANY, _("manual Heel input:"), wxDefaultPosition, wxDefaultSize, 0);
+    m_ButtonHeelInput = new RadioButton(itemPanelNotebook03, wxID_ANY, _("manual Heel input:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(m_ButtonHeelInput, 0, wxALL, 5);
     m_ButtonHeelInput->SetValue(g_bManHeelInput);
     m_ButtonHeelInput->SetToolTip(_("If no heel sensor is available, you can create a manual 'heel polar' here.\nJust read/enter the data from a mechanical heel sensor (e.g. on compass).\nUse True Wind Speed & Angle only !\nTake care: motoring w/o sails&heel will show wrong current data !!!"));
@@ -4524,74 +4574,59 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     //--------------------
     wxStaticText* itemStaticText23ws5 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("5 kn"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer07->Add(itemStaticText23ws5, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_heel5_45 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[1][1], 0.1);
-    itemFlexGridSizer07->Add(m_heel5_45, 0, wxALIGN_LEFT, 0);
-    m_heel5_45->SetValue(g_dheel[1][1]);
+    m_heel5_45 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[1][1], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel5_45, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel5_90 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[1][2], 0.1);
-    itemFlexGridSizer07->Add(m_heel5_90, 0, wxALIGN_LEFT, 0);
-    m_heel5_90->SetValue(g_dheel[1][2]);
+    m_heel5_90 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[1][2], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel5_90, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel5_135 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[1][3], 0.1);
-    itemFlexGridSizer07->Add(m_heel5_135, 0, wxALIGN_LEFT, 0);
-    m_heel5_135->SetValue(g_dheel[1][3]);
+    m_heel5_135 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[1][3], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel5_135, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
     wxStaticText* itemStaticText23ws10 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("10 kn"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer07->Add(itemStaticText23ws10, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_heel10_45 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[2][1], 0.1);
-    itemFlexGridSizer07->Add(m_heel10_45, 0, wxALIGN_LEFT, 0);
-    m_heel10_45->SetValue(g_dheel[2][1]);
+    m_heel10_45 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[2][1], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel10_45, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel10_90 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[2][2], 0.1);
-    itemFlexGridSizer07->Add(m_heel10_90, 0, wxALIGN_LEFT, 0);
-    m_heel10_90->SetValue(g_dheel[2][2]);
+    m_heel10_90 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[2][2], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel10_90, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel10_135 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[2][3], 0.1);
-    itemFlexGridSizer07->Add(m_heel10_135, 0, wxALIGN_LEFT, 0);
-    m_heel10_135->SetValue(g_dheel[2][3]);
+    m_heel10_135 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[2][3], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel10_135, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
     wxStaticText* itemStaticText23ws15 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("15 kn"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer07->Add(itemStaticText23ws15, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
 
-    m_heel15_45 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[3][1], 0.1);
-    itemFlexGridSizer07->Add(m_heel15_45, 0, wxALIGN_LEFT, 0);
-    m_heel15_45->SetValue(g_dheel[3][1]);
+    m_heel15_45 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[3][1], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel15_45, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel15_90 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[3][2], 0.1);
-    itemFlexGridSizer07->Add(m_heel15_90, 0, wxALIGN_LEFT, 0);
-    m_heel15_90->SetValue(g_dheel[3][2]);
+    m_heel15_90 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[3][2], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel15_90, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel15_135 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[3][3], 0.1);
-    itemFlexGridSizer07->Add(m_heel15_135, 0, wxALIGN_LEFT, 0);
-    m_heel15_135->SetValue(g_dheel[3][3]);
+    m_heel15_135 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[3][3], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel15_135, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
     wxStaticText* itemStaticText23ws20 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("20 kn"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer07->Add(itemStaticText23ws20, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_heel20_45 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[4][1], 0.1);
-    itemFlexGridSizer07->Add(m_heel20_45, 0, wxALIGN_LEFT, 0);
-    m_heel20_45->SetValue(g_dheel[4][1]);
+    m_heel20_45 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[4][1], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel20_45, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel20_90 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[4][2], 0.1);
-    itemFlexGridSizer07->Add(m_heel20_90, 0, wxALIGN_LEFT, 0);
-    m_heel20_90->SetValue(g_dheel[4][2]);
+    m_heel20_90 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[4][2], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel20_90, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel20_135 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[4][3], 0.1);
-    itemFlexGridSizer07->Add(m_heel20_135, 0, wxALIGN_LEFT, 0);
-    m_heel20_135->SetValue(g_dheel[4][3]);
+    m_heel20_135 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[4][3], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel20_135, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
     wxStaticText* itemStaticText23ws25 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("25 kn"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer07->Add(itemStaticText23ws25, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_heel25_45 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[5][1], 0.1);
-    itemFlexGridSizer07->Add(m_heel25_45, 0, wxALIGN_LEFT, 0);
-    m_heel25_45->SetValue(g_dheel[5][1]);
+    m_heel25_45 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[5][1], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel25_45, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel25_90 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[5][2], 0.1);
-    itemFlexGridSizer07->Add(m_heel25_90, 0, wxALIGN_LEFT, 0);
-    m_heel25_90->SetValue(g_dheel[5][2]);
+    m_heel25_90 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[5][2], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel25_90, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_heel25_135 = new wxSpinCtrlDouble(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS, 0, 60, g_dheel[5][3], 0.1);
-    itemFlexGridSizer07->Add(m_heel25_135, 0, wxALIGN_LEFT, 0);
-    m_heel25_135->SetValue(g_dheel[5][3]);
+    m_heel25_135 = new NumberField(itemPanelNotebook03, 0, 60, g_dheel[5][3], 0.1, 1);
+    itemFlexGridSizer07->Add(m_heel25_135, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
 
     //****************************************************************************************************
     wxStaticBox* itemStaticBox08 = new wxStaticBox(itemPanelNotebook03, wxID_ANY, _("Current"));
@@ -4612,9 +4647,8 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxStaticText* itemStaticText24 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Current damping factor [1-400]:  "), wxDefaultPosition, wxDefaultSize, 0);
     itemStaticText24->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, bearing compass and also the numerical instruments\nLow values mean high damping"));
     itemFlexGridSizer08->Add(itemStaticText24, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_AlphaCurrDir = new wxSpinCtrl(itemPanelNotebook03, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, -1), wxSP_ARROW_KEYS | wxSP_WRAP, 1, 400, g_dalpha_currdir * 1000);
-    itemFlexGridSizer08->Add(m_AlphaCurrDir, 0, wxALIGN_LEFT, 0);
-    m_AlphaCurrDir->SetValue(g_dalpha_currdir * 1000);
+    m_AlphaCurrDir = new NumberField(itemPanelNotebook03, 1, 400, wxRound(g_dalpha_currdir * 1000));
+    itemFlexGridSizer08->Add(m_AlphaCurrDir, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_AlphaCurrDir->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, bearing compass and also the numerical instruments\nLow values mean high damping"));
     /*    int ialphaCurrDir = g_dalpha_currdir*2000;wxBOTTOM | wxEXPAND | wxLEFT | wxRIGHT | wxTOP
     m_AlphaCurrDir = new wxSlider(itemPanelNotebook03, wxID_ANY, ialphaCurrDir, 2, 800, wxDefaultPosition, wxSize(200, 20));
@@ -4694,7 +4728,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizerExpData->AddGrowableCol(OPTION_COLUMNS - 1);
     itemStaticBoxSizerExpData->Add(itemFlexGridSizerExpData, 1, wxEXPAND | wxALL, 0);
     //-------------------- Radiobutton(s) for different instrument systems -----------
-    m_ButtonExpNKE = new wxRadioButton(itemPanelNotebook03, wxID_ANY, _("NKE format ($PNKEP)"), wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
+    m_ButtonExpNKE = new RadioButton(itemPanelNotebook03, wxID_ANY, _("NKE format ($PNKEP)"), wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
     itemFlexGridSizerExpData->Add(m_ButtonExpNKE, 0, wxALL, 5);
     m_ButtonExpNKE->SetValue(true); // fixed value for now
     m_ButtonExpNKE->SetToolTip(_("Currently only set up for NKE instruments. Exports a predefined set of up to 5 NMEA records which are 'known' by NKE instruments and can be displayed there.\nRead the manual how to set up the interface connection !"));
@@ -4791,7 +4825,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     //itemPanelNotebook03->SetSize(itemBoxSizer06->GetSize());
     auto alignValues = [this]() {
         SameWidth({ m_pChoiceOrientation, m_pTextCtrlCaption }, true);
-        SameWidth({ m_pSpinSpeedMax, m_pChoiceSpeedUnit, m_pChoiceDepthUnit, m_pChoiceDistanceUnit,
+        SameWidth({ m_pChoiceSpeedUnit, m_pChoiceDepthUnit, m_pChoiceDistanceUnit,
                     m_pChoiceWindSpeedUnit });
     };
 #ifdef OWN_TITLE_ROW
@@ -4874,14 +4908,13 @@ void TacticsPreferencesDialog::SelectPolarFile(wxCommandEvent& event)
 }
 void TacticsPreferencesDialog::ApplyPrefs(wxCommandEvent& event)
 {
-    //wxLogMessage("Apply");
-    SaveTacticsConfig();
+    if (m_OnApply) m_OnApply();
 }
 void TacticsPreferencesDialog::SaveTacticsConfig()
 {
-    g_iDashSpeedMax = m_pSpinSpeedMax->GetValue();
-    g_iDashCOGDamp = m_pSpinCOGDamp->GetValue();
-    g_iDashSOGDamp = m_pSpinSOGDamp->GetValue();
+    g_iDashSpeedMax = m_pSpinSpeedMax->GetInt();
+    g_iDashCOGDamp = m_pSpinCOGDamp->GetInt();
+    g_iDashSOGDamp = m_pSpinSOGDamp->GetInt();
     g_iDashSpeedUnit = m_pChoiceSpeedUnit->GetSelection() - 1;
     g_iDashDepthUnit = m_pChoiceDepthUnit->GetSelection() + 3;
     g_iDashDistanceUnit = m_pChoiceDistanceUnit->GetSelection() - 1;
@@ -4894,8 +4927,8 @@ void TacticsPreferencesDialog::SaveTacticsConfig()
     g_dalphaDeltCoG = m_alphaDeltCoG->GetValue();
     g_dalphaLaylinedDampFactor = m_alphaLaylineDampFactor->GetValue();
     g_dLaylineLengthonChart = m_pLaylineLength->GetValue();
-    g_iMinLaylineWidth = m_minLayLineWidth->GetValue();
-    g_iMaxLaylineWidth = m_maxLayLineWidth->GetValue();
+    g_iMinLaylineWidth = m_minLayLineWidth->GetInt();
+    g_iMaxLaylineWidth = m_maxLayLineWidth->GetInt();
     g_bDisplayCurrentOnChart = m_CurrentOnChart->GetValue();
     g_dheel[1][1] = m_heel5_45->GetValue();
     g_dheel[1][2] = m_heel5_90->GetValue();
@@ -5178,7 +5211,6 @@ TacticsWindow::TacticsWindow(wxWindow *pparent, wxWindowID id, wxAuiManager *aui
     m_plugin = plugin;
     m_Container = mycont;
 
-    m_nMenuWidth = 0;
     //wx2.9      itemBoxSizer = new wxWrapSizer( orient );
     itemBoxSizer = new wxBoxSizer(orient);
 #ifdef OWN_TITLE_ROW
@@ -5690,7 +5722,10 @@ void TacticsWindow::FitInstruments()
     const int orient = itemBoxSizer->GetOrientation();
     const bool vertical = orient == wxVERTICAL;
     // All as wide (or high) as the widest one: dials get higher with their width
-    int across = vertical ? m_nMenuWidth : 0;
+    int across = 0;
+    if (vertical)
+        for (size_t i = 0; i < m_ArrayOfInstrument.GetCount(); i++)
+            across = wxMax(across, m_ArrayOfInstrument.Item(i)->m_pInstrument->MenuTitleWidth());
     for (int pass = 0; pass < 2; pass++) {
         for (size_t i = 0; i < m_ArrayOfInstrument.GetCount(); i++) {
             TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
@@ -5705,18 +5740,41 @@ void TacticsWindow::FitInstruments()
 }
 #endif
 
+// Measures the instruments again and gives them the room that they need now
+void TacticsWindow::FontsChanged()
+{
+#ifdef OWN_TITLE_ROW
+    ApplyZoom();
+#else
+    // A window that the user has made larger keeps its size if that is enough
+    const wxSize size = GetClientSize(), least = GetMinSize();
+    const wxSize keep(size.x > least.x ? size.x : 0, size.y > least.y ? size.y : 0);
+    SetSizerOrientation(GetSizerOrientation());
+    FitPane(keep);
+    // FitInstruments() has made this window small. If its frame keeps its size, wxAUI
+    // does not lay it out again.
+    const wxAuiPaneInfo& pane = m_pauimgr->GetPane(this);
+    SetSize(pane.IsOk() && pane.frame ? pane.frame->GetClientSize() : size);
+    SizeInstruments();
+    Layout();
+#endif
+    Refresh();
+}
+
 #ifndef OWN_TITLE_ROW
-// Makes the window as large as the instruments need. For a window that floats
-// already, wxAUI takes the size with the caption and the borders.
-void TacticsWindow::FitPane()
+// Makes the window as large as the instruments need, and not smaller than least. For
+// a window that floats already, wxAUI takes the size with the caption and the borders.
+void TacticsWindow::FitPane(const wxSize& least)
 {
     wxAuiPaneInfo& pane = m_pauimgr->GetPane(this);
     if (!pane.IsOk()) return;
     const wxSize size = GetMinSize();
     wxSize outer = size;
+    outer.IncTo(least);
     if (pane.frame) {
-        outer += pane.frame->GetSize() - pane.frame->GetClientSize();
-        pane.frame->SetMinSize(outer);
+        const wxSize border = pane.frame->GetSize() - pane.frame->GetClientSize();
+        outer += border;
+        pane.frame->SetMinSize(size + border);
     }
     pane.MinSize(size).BestSize(size).FloatingSize(outer);
     // Not every version of wxAUI does this in Update()
@@ -6108,7 +6166,7 @@ void TacticsWindow::SetInstrumentList(wxArrayInt list)
         TacticsInstrument* inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
         if (!first || (first->DrawsSoloInPane() && !inst->DrawsSoloInPane())) first = inst;
     }
-    m_nMenuWidth = first ? first->ShowMenuButton() : 0;
+    if (first) first->ShowMenuButton();
     FitInstruments();
 #endif
 }
@@ -6467,11 +6525,21 @@ Set MARK Position
 **********************************************************************************/
 void tactics_pi::OnContextMenuItemCallback(int id)
 {
-    m_pMark = new PlugIn_Waypoint(g_dcur_lat, g_dcur_lon, _T("circle"), _T("Tactics temp. WP"), _T("TacticsWP"));
+    if (wxIsNaN(g_dcur_lat) || wxIsNaN(g_dcur_lon)) {
+        wxLogMessage("tactics_pi: no mark: the position of the cursor is not known");
+        return;
+    }
+    // OpenCPN does not add a second one with this GUID: the mark would stay where it is
+    wxString guid = _T("TacticsWP");
+    const bool moved = DeleteSingleWaypoint(guid);
+    m_pMark = new PlugIn_Waypoint(g_dcur_lat, g_dcur_lon, _T("circle"), _T("Tactics temp. WP"), guid);
     g_dmark_lat = m_pMark->m_lat;
     g_dmark_lon = m_pMark->m_lon;
-    AddSingleWaypoint(m_pMark, false);
+    const bool added = AddSingleWaypoint(m_pMark, false);
     m_pMark->m_CreateTime = wxDateTime::Now();
+    wxLogMessage("tactics_pi: mark at %.5f %.5f: %s%s", g_dmark_lat, g_dmark_lon,
+        added ? "added" : "NOT added", moved ? ", replaces the last one" : "");
+    RefreshCharts();
 }
 
 /*********************************************************************************

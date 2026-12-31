@@ -1886,15 +1886,10 @@ void TacticsInstrument_PolarPerformance::OnLogDataButtonPressed(wxCommandEvent& 
     if (btn20Sec->IsChecked()) m_exportInterval = 20;
     if (btn60Sec->IsChecked()) m_exportInterval = 60;
 
-    wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Choose a new or existing file"), wxT(""), m_logfile, wxT("*.*"), wxFD_SAVE);
-    if (fdlg.ShowModal() != wxID_OK) {
-      return;
-    }
-    m_logfile.Clear();
-    m_logfile = fdlg.GetPath();
-    bool exists = m_ostreamlogfile.Exists(m_logfile);
-    m_ostreamlogfile.Open(m_logfile, wxFile::write_append);
-    if (!exists) {
+    bool empty;
+    if (!ChooseExportFile(&m_logfile, &m_ostreamlogfile, &empty)) return;
+    m_lastExport = -1;
+    if (empty) {
       wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _T("");
       wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _T("");
       wxString str = wxString::Format(_T("%s%s%s%s%s%s%s%s%s%s%s%s%s\n"), str_ticks, str_utc, "Date", g_sDataExportSeparator, "local Time", g_sDataExportSeparator, "AvgTWA", g_sDataExportSeparator, "AvgTWS", g_sDataExportSeparator, "smoothed BoatSpd", g_sDataExportSeparator, "Percent");
@@ -1947,7 +1942,7 @@ bool TacticsInstrument_PolarPerformance::SaveConfig(void)
 void TacticsInstrument_PolarPerformance::ExportData(void) {
   if (m_isExporting == true) {
     wxDateTime localTime(m_ArrayRecTime[DATA_RECORD_COUNT - 1]);
-    if (localTime.GetSecond() % m_exportInterval == 0) {
+    if (ExportIsDue(localTime, m_exportInterval, &m_lastExport)) {
       wxString str_utc, ticks;
       if (g_bDataExportUTC) {
         wxDateTime utc = localTime.ToUTC();

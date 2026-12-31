@@ -26,6 +26,7 @@
 */
 #include <wx/fileconf.h>
 #include "wind_history.h"
+#include "local_file.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/wxprec.h>
@@ -703,15 +704,10 @@ void TacticsInstrument_WindDirHistory::OnLogDataButtonPressed(wxCommandEvent& ev
     if (btn20Sec->IsChecked()) m_exportInterval = 20;
     if (btn60Sec->IsChecked()) m_exportInterval = 60;
 
-    wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Choose a new or existing file"), wxT(""), m_logfile, wxT("*.*"), wxFD_SAVE);
-    if (fdlg.ShowModal() != wxID_OK) {
-      return;
-    }
-    m_logfile.Clear();
-    m_logfile = fdlg.GetPath();
-    bool exists = m_ostreamlogfile.Exists(m_logfile);
-    m_ostreamlogfile.Open(m_logfile, wxFile::write_append);
-    if (!exists) {
+    bool empty;
+    if (!ChooseExportFile(&m_logfile, &m_ostreamlogfile, &empty)) return;
+    m_lastExport = -1;
+    if (empty) {
       wxString str_ticks = g_bDataExportClockticks ? wxString::Format(_("ClockTicks%s"), g_sDataExportSeparator) : _T("");
       wxString str_utc = g_bDataExportUTC ? wxString::Format(_("UTC-ISO8601%s"), g_sDataExportSeparator) : _T("");
 
@@ -765,7 +761,7 @@ void TacticsInstrument_WindDirHistory::ExportData(void)
 {
   if (m_isExporting == true) {
     wxDateTime localTime(m_ArrayRecTime[WIND_RECORD_COUNT - 1]);
-    if (localTime.GetSecond() % m_exportInterval == 0) {
+    if (ExportIsDue(localTime, m_exportInterval, &m_lastExport)) {
       wxString str_utc, ticks;
       if (g_bDataExportUTC) {
         wxDateTime utc = localTime.ToUTC();
