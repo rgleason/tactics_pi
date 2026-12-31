@@ -100,9 +100,9 @@ TacticsInstrument_BaroHistory::TacticsInstrument_BaroHistory(wxWindow *parent, w
   m_pExportmenu = new wxMenu();
   // this is a dummy menu required by Windows as parent to item created
   //wxMenuItem *pmi = new wxMenuItem(m_pExportmenu, -1, _T("Data Export"));
-  btn10Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_10, _("Exportrate 10 Seconds"));
-  btn20Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_20, _("Exportrate 20 Seconds"));
-  btn60Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_60, _("Exportrate 60 Seconds"));
+  btn10Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_10, _("Export rate 10 Seconds"));
+  btn20Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_20, _("Export rate 20 Seconds"));
+  btn60Sec = m_pExportmenu->AppendRadioItem(ID_EXPORTRATE_60, _("Export rate 60 Seconds"));
 
   if (m_exportInterval == 10) btn10Sec->Check(true);
   if (m_exportInterval == 20) btn20Sec->Check(true);

@@ -2307,10 +2307,10 @@ bool tactics_pi::RenderOverlay(wxDC &dc, PlugIn_ViewPort *vp)
     if (b_tactics_dc_message_shown == false) {
         b_tactics_dc_message_shown = true;
 
-        wxString message(_("You have to turn on OpenGL to use chart overlay "));
+        wxString message(_("You have to turn on OpenGL to use the chart overlay"));
         wxMessageDialog dlg(GetOCPNCanvasWindow(), message, _T("tactics_pi message"), wxOK);
         dlg.ShowModal();
-        //wxMessageBox(_("You have to turn on OpenGL to use chart overlay "));
+        //wxMessageBox(_("You have to turn on OpenGL to use the chart overlay"));
     }
     return false;
 }
@@ -4280,7 +4280,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxFlexGridSizer *itemFlexGridSizer = new wxFlexGridSizer(2);
     itemFlexGridSizer->AddGrowableCol(1);
 
-    m_pCheckBoxIsVisible = new wxCheckBox(m_pPanelTactics, wxID_ANY, _("show this tactics"),
+    m_pCheckBoxIsVisible = new wxCheckBox(m_pPanelTactics, wxID_ANY, _("Show this instrument cluster"),
         wxDefaultPosition, wxDefaultSize, 0);
     // Not in the grid: its long text would move the values to the right
     itemStaticBoxSizer02->Add(m_pCheckBoxIsVisible, 0, wxEXPAND | wxALL, border_size);
@@ -4469,20 +4469,20 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     //---Layline damping factor -----------------
     wxStaticText* itemStaticText18 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Layline damping factor [0.025-0.99]:  "),
       wxDefaultPosition, wxDefaultSize, 0);
-    itemStaticText18->SetToolTip(_("The layline damping factor determines how fast the  laylines react on your course changes, i.e. your COG changes.\n Low values mean high damping."));
+    itemStaticText18->SetToolTip(_("The layline damping factor determines how fast the laylines react to your course changes, i.e. your COG changes.\nLow values mean high damping."));
     itemFlexGridSizer05->Add(itemStaticText18, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_alphaLaylineDampFactor = new NumberField(itemPanelNotebook03, 0.025, 1, g_dalphaLaylinedDampFactor, 0.001, 3);
     itemFlexGridSizer05->Add(m_alphaLaylineDampFactor, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_alphaLaylineDampFactor->SetToolTip(_("The layline damping factor determines how fast the  laylines react on your course changes, i.e. your COG changes.\n Low values mean high damping."));
+    m_alphaLaylineDampFactor->SetToolTip(_("The layline damping factor determines how fast the laylines react to your course changes, i.e. your COG changes.\nLow values mean high damping."));
 
     //--------------------
     wxStaticText* itemStaticText20 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Layline width damping factor [0.025-1]:  "),
         wxDefaultPosition, wxDefaultSize, 0);
-    itemStaticText20->SetToolTip(_("The width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the COG range where you're sailing to.\n Low values mean high damping."));
+    itemStaticText20->SetToolTip(_("The width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the COG range you are sailing in.\nLow values mean high damping."));
     itemFlexGridSizer05->Add(itemStaticText20, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_alphaDeltCoG = new NumberField(itemPanelNotebook03, 0.025, 1, g_dalphaDeltCoG, 0.001, 3);
     itemFlexGridSizer05->Add(m_alphaDeltCoG, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_alphaDeltCoG->SetToolTip(_("Width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the range where you're sailing to.\n Low values mean high damping."));
+    m_alphaDeltCoG->SetToolTip(_("The width of the boat laylines is based on the yawing of the boat (vertical axis), i.e. your COG changes.\nThe idea is to display the COG range you are sailing in.\nLow values mean high damping."));
 
     //--------------------
     wxStaticText* itemStaticText19 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Layline length on Chart [nm]:  "),
@@ -4522,10 +4522,10 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
 
     //--------------------
     wxStaticText* itemStaticText23a = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Boat's Leeway factor [0-20]:  "), wxDefaultPosition, wxDefaultSize, 0);
-    itemStaticText23a->SetToolTip(_(L"Leeway='Drift' of boat due to heel/wind influence\nLow values mean high performance of hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2;")); //²
+    itemStaticText23a->SetToolTip(_(L"Leeway = 'drift' of the boat due to heel and wind\nLow values mean a high-performance hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2")); //²
     itemFlexGridSizer06->Add(itemStaticText23a, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_LeewayFactor = new NumberField(itemPanelNotebook03, 0, 20, g_dLeewayFactor, 0.01, 2);
-    m_LeewayFactor->SetToolTip(_(L"Leeway='Drift' of boat due to heel/wind influence\nLow values mean high performance of hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2;"));
+    m_LeewayFactor->SetToolTip(_(L"Leeway = 'drift' of the boat due to heel and wind\nLow values mean a high-performance hull\nLeeway = (LeewayFactor * Heel) / STW\u00B2"));
 
     itemFlexGridSizer06->Add(m_LeewayFactor, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
@@ -4536,20 +4536,20 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     wxStaticText* itemStaticText23b = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(itemStaticText23b, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_ButtonFixedLeeway = new RadioButton(itemPanelNotebook03, wxID_ANY, _(L"fixed/max Leeway [\u00B0]:"), wxDefaultPosition, wxDefaultSize, 0);
+    m_ButtonFixedLeeway = new RadioButton(itemPanelNotebook03, wxID_ANY, _(L"Fixed/max leeway [\u00B0]:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(m_ButtonFixedLeeway, 0, wxALL, 5);
     m_ButtonFixedLeeway->SetValue(g_bUseFixedLeeway);
-    m_ButtonFixedLeeway->SetToolTip(_("Dual purpose !\nIf Radiobutton is NOT set, then it's used to limit Leeway to a max value.\n If Radiobutton is set, then it fixes Leeway to this constant value."));
+    m_ButtonFixedLeeway->SetToolTip(_("Dual purpose!\nIf the radio button is NOT selected, this limits the leeway to a maximum value.\nIf the radio button is selected, the leeway is fixed to this value."));
 
     m_ButtonFixedLeeway->Bind(wxEVT_RADIOBUTTON, &TacticsPreferencesDialog::OnManualHeelUpdate, this);
 
     m_fixedLeeway = new NumberField(itemPanelNotebook03, 0, 30, g_dfixedLeeway, 0.01, 2);
     itemFlexGridSizer06->Add(m_fixedLeeway, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     //--------------------
-    m_ButtonHeelInput = new RadioButton(itemPanelNotebook03, wxID_ANY, _("manual Heel input:"), wxDefaultPosition, wxDefaultSize, 0);
+    m_ButtonHeelInput = new RadioButton(itemPanelNotebook03, wxID_ANY, _("Manual heel input:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer06->Add(m_ButtonHeelInput, 0, wxALL, 5);
     m_ButtonHeelInput->SetValue(g_bManHeelInput);
-    m_ButtonHeelInput->SetToolTip(_("If no heel sensor is available, you can create a manual 'heel polar' here.\nJust read/enter the data from a mechanical heel sensor (e.g. on compass).\nUse True Wind Speed & Angle only !\nTake care: motoring w/o sails&heel will show wrong current data !!!"));
+    m_ButtonHeelInput->SetToolTip(_("If no heel sensor is available, you can create a manual 'heel polar' here.\nJust read the values from a mechanical heel sensor (e.g. on the compass) and enter them.\nUse True Wind Speed & Angle only!\nTake care: motoring without sails and heel will show wrong current data!"));
 
     m_ButtonHeelInput->Bind(wxEVT_RADIOBUTTON, &TacticsPreferencesDialog::OnManualHeelUpdate, this);
 
@@ -4645,11 +4645,11 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer08->Add(m_AlphaCurrDir, 0, wxBOTTOM | wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 0);
     m_AlphaCurrDir->SetValue(g_dalpha_currdir);*/
     wxStaticText* itemStaticText24 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Current damping factor [1-400]:  "), wxDefaultPosition, wxDefaultSize, 0);
-    itemStaticText24->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, bearing compass and also the numerical instruments\nLow values mean high damping"));
+    itemStaticText24->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, the bearing compass and also the numerical instruments\nLow values mean high damping"));
     itemFlexGridSizer08->Add(itemStaticText24, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_AlphaCurrDir = new NumberField(itemPanelNotebook03, 1, 400, wxRound(g_dalpha_currdir * 1000));
     itemFlexGridSizer08->Add(m_AlphaCurrDir, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
-    m_AlphaCurrDir->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, bearing compass and also the numerical instruments\nLow values mean high damping"));
+    m_AlphaCurrDir->SetToolTip(_("Stabilizes the surface current 'arrow' in the chart overlay, the bearing compass and also the numerical instruments\nLow values mean high damping"));
     /*    int ialphaCurrDir = g_dalpha_currdir*2000;wxBOTTOM | wxEXPAND | wxLEFT | wxRIGHT | wxTOP
     m_AlphaCurrDir = new wxSlider(itemPanelNotebook03, wxID_ANY, ialphaCurrDir, 2, 800, wxDefaultPosition, wxSize(200, 20));
     itemFlexGridSizer08->Add(m_AlphaCurrDir, 1, wxALL | wxEXPAND, 2);
@@ -4673,7 +4673,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_CorrectSTWwithLeeway = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Correct STW with Leeway"));
     itemFlexGridSizer10->Add(m_CorrectSTWwithLeeway, 0, wxEXPAND, 5);
     m_CorrectSTWwithLeeway->SetValue(g_bCorrectSTWwithLeeway);
-    m_CorrectSTWwithLeeway->SetToolTip(_("Apply a correction to your log speed throughout the plugin based on the calculated Leeway (via the heel sensor).\nOnly makes sense with a real heel sensor.\nMake sure your instruments do not already apply this correction !"));
+    m_CorrectSTWwithLeeway->SetToolTip(_("Apply a correction to your log speed throughout the plugin based on the calculated leeway (via the heel sensor).\nOnly makes sense with a real heel sensor.\nMake sure your instruments do not already apply this correction!"));
     //--------------------
     m_CorrectAWwithHeel = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Correct AWS/AWA with Heel"));
     itemFlexGridSizer10->Add(m_CorrectAWwithHeel, 0, wxEXPAND, 5);
@@ -4691,7 +4691,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_UseSOGforTWCalc = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Use SOG instead of STW for True Wind Calc."));
     itemFlexGridSizer10->Add(m_UseSOGforTWCalc, 0, wxEXPAND, 5);
     m_UseSOGforTWCalc->SetValue(g_bUseSOGforTWCalc);
-    m_UseSOGforTWCalc->SetToolTip(_("Recommended. As True Wind blows over the earth surface, we should calc. it with Speed Over Ground.\nEliminates the influence of currents."));
+    m_UseSOGforTWCalc->SetToolTip(_("Recommended. As the true wind blows over the earth's surface, it should be calculated with Speed Over Ground.\nEliminates the influence of currents."));
 
     m_ShowWindbarbOnChart = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Show Wind Barb on Chart (OpenGL)"));
     itemFlexGridSizer10->Add(m_ShowWindbarbOnChart, 0, wxEXPAND, 5);
@@ -4706,7 +4706,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizer09->AddGrowableCol(1);
     itemStaticBoxSizer09->Add(itemFlexGridSizer09, 1, wxEXPAND | wxALL, 0);
 
-    wxStaticText* itemStaticText30 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Polar :"), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* itemStaticText30 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Polar:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer09->Add(itemStaticText30, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
 
     m_pTextCtrlPolar = new wxTextCtrl(itemPanelNotebook03, wxID_ANY, g_path_to_PolarFile, wxDefaultPosition, wxDefaultSize);
@@ -4731,7 +4731,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ButtonExpNKE = new RadioButton(itemPanelNotebook03, wxID_ANY, _("NKE format ($PNKEP)"), wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
     itemFlexGridSizerExpData->Add(m_ButtonExpNKE, 0, wxALL, 5);
     m_ButtonExpNKE->SetValue(true); // fixed value for now
-    m_ButtonExpNKE->SetToolTip(_("Currently only set up for NKE instruments. Exports a predefined set of up to 5 NMEA records which are 'known' by NKE instruments and can be displayed there.\nRead the manual how to set up the interface connection !"));
+    m_ButtonExpNKE->SetToolTip(_("Currently only set up for NKE instruments. Exports a predefined set of up to 5 NMEA records which are 'known' by NKE instruments and can be displayed there.\nRead the manual on how to set up the interface connection!"));
 
     wxStaticText* itemStaticTextDummy = new wxStaticText(itemPanelNotebook03, wxID_ANY, _T(""), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizerExpData->Add(itemStaticTextDummy, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
@@ -4741,7 +4741,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     itemFlexGridSizerExpData->Add(m_ExpPerfData01, 0, wxEXPAND, 5);
     m_ExpPerfData01->SetValue(g_bExpPerfData01);
     //--------------------
-    m_ExpPerfData02 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("CoG on other Tack"));
+    m_ExpPerfData02 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("COG on other Tack"));
     itemFlexGridSizerExpData->Add(m_ExpPerfData02, 0, wxEXPAND, 5);
     m_ExpPerfData02->SetValue(g_bExpPerfData02);
     //--------------------
@@ -4751,7 +4751,7 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ExpPerfData03->SetValue(g_bExpPerfData03);
     //--------------------
     //    m_ExpPerfData04 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Diff. angle to Target-VMG/-CMG + corresp. gain"));
-    m_ExpPerfData04 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Diff. angle to Target-") + g_sVMGSynonym + _T("/-") + g_sCMGSynonym + _(" + corresp.gain"));
+    m_ExpPerfData04 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Diff. angle to Target-") + g_sVMGSynonym + _T("/-") + g_sCMGSynonym + _(" + corresp. gain"));
     itemFlexGridSizerExpData->Add(m_ExpPerfData04, 0, wxEXPAND, 5);
     m_ExpPerfData04->SetValue(g_bExpPerfData04);
     //--------------------
@@ -4780,13 +4780,13 @@ TacticsPreferencesDialog::TacticsPreferencesDialog(wxWindow *parent, wxWindowID 
     m_ExpFileData02 = new wxCheckBox(itemPanelNotebook03, wxID_ANY, _("Prepend UTC Timestamp"));
     itemFlexGridSizerFileExp->Add(m_ExpFileData02, 0, wxEXPAND, 5);
     m_ExpFileData02->SetValue(g_bDataExportUTC);
-    m_ExpFileData02->SetToolTip(_("Adds ISO8601 UTC-Date&Time to the data exports of BaroHistory, PolarPerformance and WindHistory"));
+    m_ExpFileData02->SetToolTip(_("Adds the ISO8601 UTC date and time to the data exports of BaroHistory, PolarPerformance and WindHistory"));
 
-    wxStaticText* itemStaticText31 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Data Separator :"), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* itemStaticText31 = new wxStaticText(itemPanelNotebook03, wxID_ANY, _("Data Separator:"), wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizerFileExp->Add(itemStaticText31, 0, wxALIGN_CENTER_VERTICAL | wxALL, border_size);
     m_pDataExportSeparator = new wxTextCtrl(itemPanelNotebook03, wxID_ANY, g_sDataExportSeparator, wxDefaultPosition, wxSize(IconPixels(this, 30), -1), wxTE_LEFT);
     itemFlexGridSizerFileExp->Add(m_pDataExportSeparator, 0, wxALL, border_size);
-    m_pDataExportSeparator->SetToolTip(_("Sets the separator for the data exports of BaroHistory, PolarPerformance and WindHistory;"));
+    m_pDataExportSeparator->SetToolTip(_("Sets the separator for the data exports of BaroHistory, PolarPerformance and WindHistory"));
 
     //****************************************************************************************************
     //****************************************************************************************************
@@ -4858,7 +4858,7 @@ void TacticsPreferencesDialog::OnAWSAWACorrectionUpdated(wxCommandEvent& event)
 { // check if heel is available
     //...
     if (!m_ButtonUseHeelSensor->GetValue()){
-        wxMessageBox(_("This option makes only sense with a real heel sensor."));
+        wxMessageBox(_("This option only makes sense with a real heel sensor."));
         m_CorrectAWwithHeel->SetValue(false);
     }
     else{
@@ -4888,15 +4888,15 @@ void TacticsPreferencesDialog::OnCloseDialog(wxCloseEvent& event)
 void TacticsPreferencesDialog::SelectPolarFile(wxCommandEvent& event)
 {
 #ifdef __OCPN__ANDROID__
-    wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Select a Polar-File"), _T(""));
+    wxFileDialog fdlg(GetOCPNCanvasWindow(), _("Select a polar file"), _T(""));
 #else
     // Of this dialog, or it could open behind it
-    wxFileDialog fdlg(this, _("Select a Polar-File"), wxEmptyString, wxEmptyString,
+    wxFileDialog fdlg(this, _("Select a polar file"), wxEmptyString, wxEmptyString,
         wxFileSelectorDefaultWildcardStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 #endif
     if (fdlg.ShowModal() == wxID_CANCEL) return;
     if (!BoatPolar->loadPolar(fdlg.GetPath())) {   // sets g_path_to_PolarFile
-        wxMessageBox(_("The polar file cannot be read."), _("Select a Polar-File"), wxOK | wxICON_EXCLAMATION, this);
+        wxMessageBox(_("The polar file cannot be read."), _("Select a polar file"), wxOK | wxICON_EXCLAMATION, this);
         return;
     }
     if (m_pTextCtrlPolar)  m_pTextCtrlPolar->SetValue(g_path_to_PolarFile);

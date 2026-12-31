@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: opencpn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:54-0700\n"
+"POT-Creation-Date: 2026-12-31 13:00-0500\n"
 "PO-Revision-Date: 2023-10-04 18:33\n"
 "Last-Translator: \n"
 "Language-Team: Indonesian\n"
@@ -17,50 +17,62 @@ msgstr ""
 "X-Crowdin-File: /plugins/Tactics_pi/po/tactics_pi.pot\n"
 "X-Crowdin-File-ID: 201\n"
 
-#: src/baro_history.cpp:93 src/performance.cpp:1313 src/wind_history.cpp:100
+#: src/android_dialog.cpp:1092
+msgid "Normal"
+msgstr ""
+
+#: src/android_dialog.cpp:1093
+msgid "Bold"
+msgstr ""
+
+#: src/android_dialog.cpp:1094
+msgid "Italic"
+msgstr ""
+
+#: src/android_dialog.cpp:1095
+msgid "Bold italic"
+msgstr ""
+
+#: src/baro_history.cpp:93 src/performance.cpp:1325 src/wind_history.cpp:100
 msgid ""
 "'>' starts data export and creates a new or appends to an existing file,\n"
 "'X' stops data export"
 msgstr ""
 
-#: src/baro_history.cpp:103 src/performance.cpp:1324 src/wind_history.cpp:110
-msgid "Exportrate 10 Seconds"
+#: src/baro_history.cpp:103 src/performance.cpp:1336 src/wind_history.cpp:110
+msgid "Export rate 10 Seconds"
 msgstr ""
 
-#: src/baro_history.cpp:104 src/performance.cpp:1325 src/wind_history.cpp:111
-msgid "Exportrate 20 Seconds"
+#: src/baro_history.cpp:104 src/performance.cpp:1337 src/wind_history.cpp:111
+msgid "Export rate 20 Seconds"
 msgstr ""
 
-#: src/baro_history.cpp:105 src/performance.cpp:1326 src/wind_history.cpp:112
-msgid "Exportrate 60 Seconds"
+#: src/baro_history.cpp:105 src/performance.cpp:1338 src/wind_history.cpp:112
+msgid "Export rate 60 Seconds"
 msgstr ""
 
-#: src/baro_history.cpp:336 src/performance.cpp:1765 src/wind_history.cpp:623
+#: src/baro_history.cpp:334 src/performance.cpp:1777 src/wind_history.cpp:623
 msgid "Max"
 msgstr "Maks"
 
-#: src/baro_history.cpp:337 src/performance.cpp:1766 src/wind_history.cpp:624
+#: src/baro_history.cpp:335 src/performance.cpp:1778 src/wind_history.cpp:624
 msgid "since"
 msgstr "sejak"
 
-#: src/baro_history.cpp:338
+#: src/baro_history.cpp:336
 msgid "Overall Max"
 msgstr "Keseluruhan Max"
 
-#: src/baro_history.cpp:339
+#: src/baro_history.cpp:337
 msgid "Min"
 msgstr "Min"
 
-#: src/baro_history.cpp:414 src/performance.cpp:1870 src/wind_history.cpp:707
-msgid "Choose a new or existing file"
-msgstr ""
-
-#: src/baro_history.cpp:423 src/performance.cpp:1879 src/wind_history.cpp:716
+#: src/baro_history.cpp:416 src/performance.cpp:1893 src/wind_history.cpp:711
 #, c-format
 msgid "ClockTicks%s"
 msgstr ""
 
-#: src/baro_history.cpp:424 src/performance.cpp:1880 src/wind_history.cpp:717
+#: src/baro_history.cpp:417 src/performance.cpp:1894 src/wind_history.cpp:712
 #, c-format
 msgid "UTC-ISO8601%s"
 msgstr ""
@@ -73,632 +85,633 @@ msgstr "R"
 msgid "L"
 msgstr "L"
 
-#: src/clock.cpp:126 src/dial.cpp:525 src/gps.cpp:142 src/wind.cpp:65
+#: src/clock.cpp:126 src/dial.cpp:524 src/gps.cpp:141 src/wind.cpp:65
 #: src/wind_history.cpp:479
 msgid "N"
 msgstr "N"
 
-#: src/dial.cpp:525 src/gps.cpp:146 src/wind.cpp:65 src/wind_history.cpp:491
+#: src/dial.cpp:524 src/gps.cpp:145 src/wind.cpp:65 src/wind_history.cpp:491
 msgid "E"
 msgstr "E"
 
-#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:485
+#: src/dial.cpp:524 src/wind.cpp:65 src/wind_history.cpp:485
 msgid "NE"
 msgstr "NE"
 
-#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:521
+#: src/dial.cpp:524 src/wind.cpp:65 src/wind_history.cpp:521
 msgid "NW"
 msgstr "NW"
 
-#: src/dial.cpp:525 src/gps.cpp:150 src/wind.cpp:65 src/wind_history.cpp:503
+#: src/dial.cpp:524 src/gps.cpp:149 src/wind.cpp:65 src/wind_history.cpp:503
 msgid "S"
 msgstr "S"
 
-#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:497
+#: src/dial.cpp:524 src/wind.cpp:65 src/wind_history.cpp:497
 msgid "SE"
 msgstr "SE"
 
-#: src/dial.cpp:525 src/wind.cpp:65 src/wind_history.cpp:509
+#: src/dial.cpp:524 src/wind.cpp:65 src/wind_history.cpp:509
 msgid "SW"
 msgstr "SW"
 
-#: src/dial.cpp:525 src/gps.cpp:154 src/wind.cpp:65 src/wind_history.cpp:515
+#: src/dial.cpp:524 src/gps.cpp:153 src/wind.cpp:65 src/wind_history.cpp:515
 msgid "W"
 msgstr "W"
 
-#: src/instrument.cpp:323
+#: src/instrument.cpp:425
 msgid " true"
 msgstr " benar"
 
-#: src/instrument.cpp:325
+#: src/instrument.cpp:427
 msgid " mag"
 msgstr " mag"
 
-#: src/performance.cpp:449
-msgid "tactics_pi: Select a Polar-File"
-msgstr "taktik_pi: Pilih Polar-File"
+#: src/local_file.cpp:167
+msgid "Choose a new or existing file"
+msgstr ""
 
-#: src/performance.cpp:517
+#: src/local_file.cpp:175
+msgid "The file cannot be written."
+msgstr ""
+
+#: src/performance.cpp:450
+msgid "tactics_pi: Select a polar file"
+msgstr "tactics_pi: Pilih berkas polar"
+
+#: src/performance.cpp:528
 msgid "Format in this file not recognised"
 msgstr "Format dalam file ini tidak dikenali"
 
-#: src/performance.cpp:1322 src/wind_history.cpp:108
-msgid "Exportrate 1 Second"
+#: src/performance.cpp:1334 src/wind_history.cpp:108
+msgid "Export rate 1 Second"
 msgstr ""
 
-#: src/performance.cpp:1323 src/wind_history.cpp:109
-msgid "Exportrate 5 Seconds"
+#: src/performance.cpp:1335 src/wind_history.cpp:109
+msgid "Export rate 5 Seconds"
 msgstr ""
 
-#: src/performance.cpp:1618
+#: src/performance.cpp:1630
 msgid "Polar data out of range"
 msgstr ""
 
-#: src/performance.cpp:1767
+#: src/performance.cpp:1779
 msgid "avg."
 msgstr ""
 
-#: src/tactics_pi.cpp:131 src/tactics_pi.cpp:623 src/tactics_pi.cpp:3759
-#: src/tactics_pi.cpp:3770 src/tactics_pi.cpp:4056 src/tactics_pi.cpp:4096
-#: src/tactics_pi.cpp:4873
+#: src/tactics_pi.cpp:134 src/tactics_pi.cpp:625 src/tactics_pi.cpp:3846
+#: src/tactics_pi.cpp:3857 src/tactics_pi.cpp:4241 src/tactics_pi.cpp:5037
 msgid "Tactics"
 msgstr "Taktik"
 
-#: src/tactics_pi.cpp:204
+#: src/tactics_pi.cpp:207
 msgid "Position"
 msgstr "Posisi"
 
-#: src/tactics_pi.cpp:206
+#: src/tactics_pi.cpp:209
 msgid "SOG"
 msgstr ""
 
-#: src/tactics_pi.cpp:208
+#: src/tactics_pi.cpp:211
 msgid "Speedometer"
 msgstr "Pengukur kecepatan"
 
-#: src/tactics_pi.cpp:210
+#: src/tactics_pi.cpp:213
 msgid "COG"
 msgstr "COG"
 
-#: src/tactics_pi.cpp:212
+#: src/tactics_pi.cpp:215
 msgid "Mag COG"
 msgstr ""
 
-#: src/tactics_pi.cpp:214
+#: src/tactics_pi.cpp:217
 msgid "GPS Compass"
 msgstr "Kompas GPS"
 
-#: src/tactics_pi.cpp:216
+#: src/tactics_pi.cpp:219
 msgid "True Compass"
-msgstr "Kompas yang benar"
+msgstr "Kompas Sejati"
 
-#: src/tactics_pi.cpp:218
+#: src/tactics_pi.cpp:221
 msgid "STW"
 msgstr ""
 
-#: src/tactics_pi.cpp:220
+#: src/tactics_pi.cpp:223
 msgid "True HDG"
 msgstr ""
 
-#: src/tactics_pi.cpp:222
+#: src/tactics_pi.cpp:225
 msgid "Mag HDG"
 msgstr ""
 
-#: src/tactics_pi.cpp:225
+#: src/tactics_pi.cpp:228
 msgid "App. Wind Angle & Speed"
-msgstr "Aplikasi. Sudut Angin & Kecepatan"
+msgstr "Sudut & Kecepatan Angin Semu"
 
-#: src/tactics_pi.cpp:227
+#: src/tactics_pi.cpp:230
 msgid "App & True Wind Angle"
-msgstr "Aplikasi & Sudut angin sebenarnya"
+msgstr "Sudut Angin Semu & Sejati"
 
-#: src/tactics_pi.cpp:229 src/tactics_pi.cpp:231
+#: src/tactics_pi.cpp:232 src/tactics_pi.cpp:234
 msgid "App. Wind Speed"
-msgstr "Aplikasi. Kecepatan angin"
+msgstr "Kecepatan Angin Semu"
 
-#: src/tactics_pi.cpp:233
+#: src/tactics_pi.cpp:236
 msgid "True Wind Angle & Speed"
 msgstr "Sudut Angin Benar & Kecepatan"
 
-#: src/tactics_pi.cpp:235 src/tactics_pi.cpp:237
+#: src/tactics_pi.cpp:238 src/tactics_pi.cpp:240
 msgid "Depth"
 msgstr "Kedalaman"
 
-#: src/tactics_pi.cpp:239 src/tactics_pi.cpp:241
+#: src/tactics_pi.cpp:242 src/tactics_pi.cpp:244
 msgid "Barometric pressure"
 msgstr "Tekanan barometrik"
 
-#: src/tactics_pi.cpp:243
+#: src/tactics_pi.cpp:246
 msgid "Water Temp."
-msgstr "Temp Air."
+msgstr "Suhu Air"
 
-#: src/tactics_pi.cpp:245
+#: src/tactics_pi.cpp:248
 msgid "Air Temp."
-msgstr "Udara temp."
+msgstr "Suhu Udara"
 
-#: src/tactics_pi.cpp:247
+#: src/tactics_pi.cpp:250
 msgid "App. Wind Angle"
-msgstr "Aplikasi. Sudut angin"
+msgstr "Sudut Angin Semu"
 
-#: src/tactics_pi.cpp:249
+#: src/tactics_pi.cpp:252
 msgid "True Wind Angle"
 msgstr "Sudut Angin Benar"
 
-#: src/tactics_pi.cpp:251
+#: src/tactics_pi.cpp:254
 msgid "True Wind Direction"
 msgstr "Arah Angin Benar"
 
-#: src/tactics_pi.cpp:253
+#: src/tactics_pi.cpp:256
 msgid "True Wind Speed"
 msgstr "Kecepatan Angin Benar"
 
-#: src/tactics_pi.cpp:255
+#: src/tactics_pi.cpp:258
 msgid "True Wind Dir. & Speed"
-msgstr "True Wind Dir. & Kecepatan"
+msgstr "Arah & Kecepatan Angin Sejati"
 
-#: src/tactics_pi.cpp:273
+#: src/tactics_pi.cpp:276
 msgid "Clock"
 msgstr "Jam"
 
-#: src/tactics_pi.cpp:275
+#: src/tactics_pi.cpp:278
 msgid "Sunrise/Sunset"
-msgstr "Matahari terbit Matahari terbenam"
+msgstr "Matahari terbit/terbenam"
 
-#: src/tactics_pi.cpp:279
+#: src/tactics_pi.cpp:282
 msgid "Wind history"
 msgstr "Sejarah angin"
 
-#: src/tactics_pi.cpp:281
+#: src/tactics_pi.cpp:284
 msgid "Barometric history"
 msgstr "Sejarah barometrik"
 
-#: src/tactics_pi.cpp:287
+#: src/tactics_pi.cpp:290
 msgid "TWA to Waypoint"
 msgstr "TWA ke Waypoint"
 
-#: src/tactics_pi.cpp:289
+#: src/tactics_pi.cpp:292
 msgid "From Ownship"
-msgstr "Dari Ownship"
+msgstr "Dari Kapal Sendiri"
 
-#: src/tactics_pi.cpp:291
+#: src/tactics_pi.cpp:294
 msgid "Pitch"
-msgstr "Nada"
+msgstr "Anggukan"
 
-#: src/tactics_pi.cpp:293 src/tactics_pi.cpp:4398
+#: src/tactics_pi.cpp:296 src/tactics_pi.cpp:4559
 msgid "Heel"
-msgstr "Hak"
+msgstr "Kemiringan"
 
-#: src/tactics_pi.cpp:295 src/tactics_pi.cpp:4352
+#: src/tactics_pi.cpp:298 src/tactics_pi.cpp:4515
 msgid "Leeway"
-msgstr "Kelonggaran"
+msgstr "Hanyutan"
 
-#: src/tactics_pi.cpp:297
+#: src/tactics_pi.cpp:300
 msgid "Current Direction"
-msgstr "Arah Terkini"
+msgstr "Arah Arus"
 
-#: src/tactics_pi.cpp:299
+#: src/tactics_pi.cpp:302
 msgid "Current Speed"
-msgstr "Kecepatan saat ini"
+msgstr "Kecepatan Arus"
 
-#: src/tactics_pi.cpp:301
+#: src/tactics_pi.cpp:304
 msgid "Bearing Compass"
-msgstr "Bantalan poros Kompas"
+msgstr "Kompas Baringan"
 
-#: src/tactics_pi.cpp:303
+#: src/tactics_pi.cpp:306
 msgid "Polar Speed"
 msgstr "Kecepatan Polar"
 
-#: src/tactics_pi.cpp:306 src/tactics_pi.cpp:315
+#: src/tactics_pi.cpp:309 src/tactics_pi.cpp:318
 msgid "Actual "
 msgstr ""
 
-#: src/tactics_pi.cpp:309 src/tactics_pi.cpp:312 src/tactics_pi.cpp:318
-#: src/tactics_pi.cpp:321
+#: src/tactics_pi.cpp:312 src/tactics_pi.cpp:315 src/tactics_pi.cpp:321
+#: src/tactics_pi.cpp:324
 msgid "Target "
 msgstr ""
 
-#: src/tactics_pi.cpp:312 src/tactics_pi.cpp:321
+#: src/tactics_pi.cpp:315 src/tactics_pi.cpp:324
 msgid "-Angle"
 msgstr ""
 
-#: src/tactics_pi.cpp:323
+#: src/tactics_pi.cpp:326
 msgid "Polar Performance"
-msgstr "Kinerja Kutub"
+msgstr "Kinerja Polar"
 
-#: src/tactics_pi.cpp:325
+#: src/tactics_pi.cpp:328
 msgid "Average Wind Direction"
 msgstr ""
 
-#: src/tactics_pi.cpp:327
+#: src/tactics_pi.cpp:330
 msgid "Polar Compass"
 msgstr "Kompas polar"
 
-#: src/tactics_pi.cpp:639
+#: src/tactics_pi.cpp:641
 msgid "Set Tactics Mark"
 msgstr ""
 
-#: src/tactics_pi.cpp:2256
-msgid "You have to turn on OpenGL to use chart overlay "
-msgstr "Anda harus mengaktifkan OpenGL menggunakan grafik overlay "
+#: src/tactics_pi.cpp:2310
+msgid "You have to turn on OpenGL to use the chart overlay"
+msgstr "Anda harus mengaktifkan OpenGL menggunakan grafik overlay"
 
-#: src/tactics_pi.cpp:2993 src/tactics_pi.cpp:3197
+#: src/tactics_pi.cpp:3047 src/tactics_pi.cpp:3251
 msgid "° Bow up"
 msgstr ""
 
-#: src/tactics_pi.cpp:2996 src/tactics_pi.cpp:3199
+#: src/tactics_pi.cpp:3050 src/tactics_pi.cpp:3253
 msgid "° Bow down"
 msgstr ""
 
-#: src/tactics_pi.cpp:4025
+#: src/tactics_pi.cpp:4214
 msgid " preferences"
 msgstr ""
 
-#: src/tactics_pi.cpp:4103
-msgid "show this tactics"
+#: src/tactics_pi.cpp:4277
+msgid "Instrument Cluster"
+msgstr ""
+
+#: src/tactics_pi.cpp:4283
+msgid "Show this instrument cluster"
 msgstr "tampilkan taktik"
 
-#: src/tactics_pi.cpp:4109
+#: src/tactics_pi.cpp:4289
 msgid "Caption:"
 msgstr "Keterangan:"
 
-#: src/tactics_pi.cpp:4117
+#: src/tactics_pi.cpp:4297
 msgid "Orientation:"
 msgstr "Orientasi:"
 
-#: src/tactics_pi.cpp:4121 src/tactics_pi.cpp:5261
+#: src/tactics_pi.cpp:4301 src/tactics_pi.cpp:5586
 msgid "Vertical"
 msgstr "Vertikal"
 
-#: src/tactics_pi.cpp:4122 src/tactics_pi.cpp:5263
+#: src/tactics_pi.cpp:4302 src/tactics_pi.cpp:5588
 msgid "Horizontal"
 msgstr "Horisontal"
 
-#: src/tactics_pi.cpp:4129 src/tactics_pi.cpp:4137 src/tactics_pi.cpp:4993
+#: src/tactics_pi.cpp:4309 src/tactics_pi.cpp:4318 src/tactics_pi.cpp:5163
 msgid "Instruments"
 msgstr "Instrumen"
 
-#: src/tactics_pi.cpp:4145
+#: src/tactics_pi.cpp:4324
 msgid "Add"
 msgstr "Tambah"
 
-#: src/tactics_pi.cpp:4158
+#: src/tactics_pi.cpp:4335
 msgid "Delete"
 msgstr "Hapus"
 
-#: src/tactics_pi.cpp:4164
+#: src/tactics_pi.cpp:4340
 msgid "Up"
 msgstr "Atas"
 
-#: src/tactics_pi.cpp:4169
+#: src/tactics_pi.cpp:4344
 msgid "Down"
 msgstr "Bawah"
 
-#: src/tactics_pi.cpp:4185
+#: src/tactics_pi.cpp:4356
 msgid "Appearance"
 msgstr "Penampilan"
 
-#: src/tactics_pi.cpp:4187
+#: src/tactics_pi.cpp:4358
 msgid "Fonts"
 msgstr "Huruf-huruf"
 
-#: src/tactics_pi.cpp:4193
+#: src/tactics_pi.cpp:4364
 msgid "Instrument Title:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4199
+#: src/tactics_pi.cpp:4369
 msgid "Digital Data:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4205
+#: src/tactics_pi.cpp:4374
 msgid "Analog Data:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4211
+#: src/tactics_pi.cpp:4379
 msgid "Dial Numbers:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4220
+#: src/tactics_pi.cpp:4387
 msgid "Units, Ranges, Formats"
 msgstr "Unit, Rentang, Format"
 
-#: src/tactics_pi.cpp:4226
+#: src/tactics_pi.cpp:4393
 msgid "Speedometer max value:"
 msgstr "Nilai maks. Speedometer:"
 
-#: src/tactics_pi.cpp:4232
+#: src/tactics_pi.cpp:4399
 msgid "SOG Damping Factor:"
-msgstr "Faktor Kecepatan Peredam Darah Tinggi:"
+msgstr "Faktor redaman SOG:"
 
-#: src/tactics_pi.cpp:4238
+#: src/tactics_pi.cpp:4405
 msgid "COG Damping Factor:"
-msgstr "COG Damping Factor:"
+msgstr "Faktor redaman COG:"
 
-#: src/tactics_pi.cpp:4244
+#: src/tactics_pi.cpp:4411
 msgid "Boat speed units:"
 msgstr "Unit kecepatan kapal:"
 
-#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4265
-msgid "Honor OpenCPN settings"
-msgstr "Kehormatan pengaturan OpenCPN"
-
-#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
+#: src/tactics_pi.cpp:4414 src/tactics_pi.cpp:4443
 msgid "Kts"
 msgstr "Kts"
 
-#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
+#: src/tactics_pi.cpp:4414 src/tactics_pi.cpp:4443
 msgid "km/h"
 msgstr "km/jam"
 
-#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
+#: src/tactics_pi.cpp:4414 src/tactics_pi.cpp:4443
 msgid "m/s"
 msgstr "m/dtk"
 
-#: src/tactics_pi.cpp:4247 src/tactics_pi.cpp:4274
+#: src/tactics_pi.cpp:4414 src/tactics_pi.cpp:4443
 msgid "mph"
 msgstr "mph"
 
-#: src/tactics_pi.cpp:4253
+#: src/tactics_pi.cpp:4417 src/tactics_pi.cpp:4436
+msgid "Honor OpenCPN settings"
+msgstr "Ikuti pengaturan OpenCPN"
+
+#: src/tactics_pi.cpp:4421
 msgid "Depth units:"
 msgstr "Unit Kedalaman:"
 
-#: src/tactics_pi.cpp:4256
+#: src/tactics_pi.cpp:4424
 msgid "Centimeters"
 msgstr "Sentimeter"
 
-#: src/tactics_pi.cpp:4256
+#: src/tactics_pi.cpp:4424
 msgid "Fathoms"
 msgstr ""
 
-#: src/tactics_pi.cpp:4256
+#: src/tactics_pi.cpp:4424
 msgid "Feet"
 msgstr "Kaki"
 
-#: src/tactics_pi.cpp:4256
+#: src/tactics_pi.cpp:4424
 msgid "Inches"
 msgstr "Inci"
 
-#: src/tactics_pi.cpp:4256 src/tactics_pi.cpp:4265
+#: src/tactics_pi.cpp:4424 src/tactics_pi.cpp:4433
 msgid "Meters"
 msgstr "Meter"
 
-#: src/tactics_pi.cpp:4262
+#: src/tactics_pi.cpp:4430
 msgid "Distance units:"
 msgstr "Unit jarak jauh:"
 
-#: src/tactics_pi.cpp:4265
+#: src/tactics_pi.cpp:4433
 msgid "Kilometers"
 msgstr "Kilometer"
 
-#: src/tactics_pi.cpp:4265
+#: src/tactics_pi.cpp:4433
 msgid "Nautical miles"
 msgstr "Mil laut"
 
-#: src/tactics_pi.cpp:4265
+#: src/tactics_pi.cpp:4433
 msgid "Statute miles"
 msgstr "Mil statute"
 
-#: src/tactics_pi.cpp:4271
+#: src/tactics_pi.cpp:4440
 msgid "Wind speed units:"
 msgstr "Unit kecepatan angin:"
 
-#: src/tactics_pi.cpp:4294
+#: src/tactics_pi.cpp:4459
 msgid "Performance Parameters"
 msgstr "Parameter Kinerja"
 
-#: src/tactics_pi.cpp:4296
+#: src/tactics_pi.cpp:4461
 msgid "Laylines"
 msgstr ""
 
-#: src/tactics_pi.cpp:4305
+#: src/tactics_pi.cpp:4470
 msgid "Layline damping factor [0.025-0.99]:  "
 msgstr ""
 
-#: src/tactics_pi.cpp:4307 src/tactics_pi.cpp:4312
+#: src/tactics_pi.cpp:4472 src/tactics_pi.cpp:4476
 msgid ""
-"The layline damping factor determines how fast the  laylines react on your "
+"The layline damping factor determines how fast the laylines react to your "
 "course changes, i.e. your COG changes.\n"
-" Low values mean high damping."
+"Low values mean high damping."
 msgstr ""
 
-#: src/tactics_pi.cpp:4315
+#: src/tactics_pi.cpp:4479
 msgid "Layline width damping factor [0.025-1]:  "
 msgstr "Layline lebar faktor redaman [0.025-1]:  "
 
-#: src/tactics_pi.cpp:4317
+#: src/tactics_pi.cpp:4481 src/tactics_pi.cpp:4485
 msgid ""
 "The width of the boat laylines is based on the yawing of the boat (vertical "
 "axis), i.e. your COG changes.\n"
-"The idea is to display the COG range where you're sailing to.\n"
-" Low values mean high damping."
+"The idea is to display the COG range you are sailing in.\n"
+"Low values mean high damping."
 msgstr ""
-"Lebar perahu laylines didasarkan pada menguapnya perahu (sumbu vertikal), "
-"yaitu roda PENGGERAK perubahan.\n"
-" idenya Itu adalah untuk menampilkan COG jarak di mana anda akan berlayar "
-"ke.\n"
-" nilai-nilai Rendah berarti redaman tinggi."
-
-#: src/tactics_pi.cpp:4322
-msgid ""
-"Width of the boat laylines is based on the yawing of the boat (vertical "
-"axis), i.e. your COG changes.\n"
-"The idea is to display the range where you're sailing to.\n"
-" Low values mean high damping."
-msgstr ""
-"Lebar kapal layangan didasarkan pada menguapnya perahu (sumbu vertikal), "
+"Lebar layline perahu didasarkan pada gerakan yaw perahu (sumbu vertikal), "
 "yaitu perubahan COG Anda.\n"
-" Idenya adalah untuk menampilkan berbagai mana Anda berlayar ke.\n"
-" Nilai rendah berarti redaman tinggi."
+"Tujuannya adalah menampilkan rentang COG tempat Anda berlayar.\n"
+"Nilai rendah berarti redaman tinggi."
 
-#: src/tactics_pi.cpp:4325
+#: src/tactics_pi.cpp:4488
 msgid "Layline length on Chart [nm]:  "
 msgstr "Panjang Layline pada Chart [nm]:  "
 
-#: src/tactics_pi.cpp:4327 src/tactics_pi.cpp:4333
+#: src/tactics_pi.cpp:4490 src/tactics_pi.cpp:4495
 msgid "Length of the boat laylines in [nm]"
 msgstr "Panjang perahu laylines di [nm]"
 
-#: src/tactics_pi.cpp:4335
+#: src/tactics_pi.cpp:4498
 msgid "Min. Layline Width [°]:"
 msgstr "Min. Lebar Layline [°]:"
 
-#: src/tactics_pi.cpp:4337 src/tactics_pi.cpp:4340
+#: src/tactics_pi.cpp:4500 src/tactics_pi.cpp:4503
 msgid "Min. width of boat laylines in degrees."
 msgstr "Min. lebar perahu laylines dalam derajat."
 
-#: src/tactics_pi.cpp:4344
+#: src/tactics_pi.cpp:4507
 msgid "Max. Layline Width [°]:"
-msgstr "Min. lebar layline [°]:"
+msgstr "Maks. lebar layline [°]:"
 
-#: src/tactics_pi.cpp:4346 src/tactics_pi.cpp:4349
+#: src/tactics_pi.cpp:4509 src/tactics_pi.cpp:4512
 msgid "Max. width of boat laylines in degrees."
 msgstr "Maks. lebar perahu laylines dalam derajat."
 
-#: src/tactics_pi.cpp:4361
+#: src/tactics_pi.cpp:4524
 msgid "Boat's Leeway factor [0-20]:  "
-msgstr "Faktor kursi perahu [0-20]:  "
+msgstr "Faktor hanyutan perahu [0-20]:  "
 
-#: src/tactics_pi.cpp:4362 src/tactics_pi.cpp:4365
+#: src/tactics_pi.cpp:4525 src/tactics_pi.cpp:4528
 msgid ""
-"Leeway='Drift' of boat due to heel/wind influence\n"
-"Low values mean high performance of hull\n"
-"Leeway = (LeewayFactor * Heel) / STW²;"
+"Leeway = 'drift' of the boat due to heel and wind\n"
+"Low values mean a high-performance hull\n"
+"Leeway = (LeewayFactor * Heel) / STW²"
 msgstr ""
-"Leeway='Drift' kapal karena pengaruh tumit/angin\n"
+"Leeway = 'hanyutan' kapal karena pengaruh kemiringan/angin\n"
 "Nilai rendah berarti kinerja lambung tinggi\n"
-"Leeway = (LeewayFactor * Heel) / STW²;"
+"Leeway = (LeewayFactor * Heel) / STW²"
 
-#: src/tactics_pi.cpp:4370
+#: src/tactics_pi.cpp:4532
 msgid "Use Heel Sensor"
-msgstr "Gunakan Heel Sensor"
+msgstr "Gunakan sensor kemiringan"
 
-#: src/tactics_pi.cpp:4373
+#: src/tactics_pi.cpp:4535
 msgid ""
 "Use the internal heel sensor if available\n"
 "Important for the correct calculation of the surface current."
 msgstr ""
-"Gunakan sensor heel internal jika tersedia\n"
-" Penting untuk perhitungan arus permukaan yang benar."
+"Gunakan sensor kemiringan internal jika tersedia\n"
+"Penting untuk perhitungan arus permukaan yang benar."
 
-#: src/tactics_pi.cpp:4377
-msgid "fixed/max Leeway [°]:"
+#: src/tactics_pi.cpp:4539
+msgid "Fixed/max leeway [°]:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4380
+#: src/tactics_pi.cpp:4542
 msgid ""
-"Dual purpose !\n"
-"If Radiobutton is NOT set, then it's used to limit Leeway to a max value.\n"
-" If Radiobutton is set, then it fixes Leeway to this constant value."
+"Dual purpose!\n"
+"If the radio button is NOT selected, this limits the leeway to a maximum "
+"value.\n"
+"If the radio button is selected, the leeway is fixed to this value."
 msgstr ""
 "Tujuan ganda !\n"
-" Jika Radiobutton TIDAK disetel, maka itu digunakan untuk membatasi Leeway ke "
+"Jika Radiobutton TIDAK disetel, maka itu digunakan untuk membatasi Leeway ke "
 "nilai maksimal.\n"
-" Jika Radiobutton diset, maka akan memperbaiki Leeway ke nilai konstan ini."
+"Jika Radiobutton diset, maka akan memperbaiki Leeway ke nilai konstan ini."
 
-#: src/tactics_pi.cpp:4388
-msgid "manual Heel input:"
-msgstr "masukan Heel manual:"
+#: src/tactics_pi.cpp:4549
+msgid "Manual heel input:"
+msgstr "Masukan kemiringan manual:"
 
-#: src/tactics_pi.cpp:4391
+#: src/tactics_pi.cpp:4552
 msgid ""
 "If no heel sensor is available, you can create a manual 'heel polar' here.\n"
-"Just read/enter the data from a mechanical heel sensor (e.g. on compass).\n"
-"Use True Wind Speed & Angle only !\n"
-"Take care: motoring w/o sails&heel will show wrong current data !!!"
+"Just read the values from a mechanical heel sensor (e.g. on the compass) and "
+"enter them.\n"
+"Use True Wind Speed & Angle only!\n"
+"Take care: motoring without sails and heel will show wrong current data!"
 msgstr ""
-"Jika tidak ada sensor heel yang ada, Anda bisa membuat manual 'heel polar' "
-"disini.\n"
-" Cukup baca / masukkan data dari sensor heel mekanis (misalnya di kompas).\n"
-" Gunakan True Wind Speed ​​& Angle only!\n"
-" Berhati-hatilah: motor w / o layar & tumit akan menunjukkan data yang "
-"salah !!!"
+"Jika tidak ada sensor kemiringan yang ada, Anda bisa membuat manual 'heel "
+"polar' disini.\n"
+"Cukup baca / masukkan data dari sensor kemiringan mekanis (misalnya di "
+"kompas).\n"
+"Gunakan True Wind Speed ​​& Angle saja!\n"
+"Berhati-hatilah: berlayar dengan mesin tanpa layar & kemiringan akan "
+"menunjukkan data arus yang salah !!!"
 
-#: src/tactics_pi.cpp:4405
+#: src/tactics_pi.cpp:4566
 msgid "TWS/TWA "
 msgstr "TWS/TWA "
 
-#: src/tactics_pi.cpp:4407
+#: src/tactics_pi.cpp:4568
 msgid " 45°"
 msgstr " 45°"
 
-#: src/tactics_pi.cpp:4409
+#: src/tactics_pi.cpp:4570
 msgid " 90°"
 msgstr " 90°"
 
-#: src/tactics_pi.cpp:4411
+#: src/tactics_pi.cpp:4572
 msgid "135°"
 msgstr "135°"
 
-#: src/tactics_pi.cpp:4414
+#: src/tactics_pi.cpp:4575
 msgid "5 kn"
 msgstr "5 kn"
 
-#: src/tactics_pi.cpp:4428
+#: src/tactics_pi.cpp:4586
 msgid "10 kn"
 msgstr "10 kn"
 
-#: src/tactics_pi.cpp:4442
+#: src/tactics_pi.cpp:4597
 msgid "15 kn"
 msgstr "15 kn"
 
-#: src/tactics_pi.cpp:4457
+#: src/tactics_pi.cpp:4609
 msgid "20 kn"
 msgstr "20 kn"
 
-#: src/tactics_pi.cpp:4471
+#: src/tactics_pi.cpp:4620
 msgid "25 kn"
-msgstr ""
+msgstr "25 kn"
 
-#: src/tactics_pi.cpp:4486
+#: src/tactics_pi.cpp:4632
 msgid "Current"
-msgstr "Terkini"
+msgstr "Arus"
 
-#: src/tactics_pi.cpp:4501
+#: src/tactics_pi.cpp:4647
 msgid "Current damping factor [1-400]:  "
-msgstr "Faktor redaman saat ini [1-400]:  "
+msgstr "Faktor redaman arus [1-400]:  "
 
-#: src/tactics_pi.cpp:4502 src/tactics_pi.cpp:4507
+#: src/tactics_pi.cpp:4648 src/tactics_pi.cpp:4652
 msgid ""
-"Stabilizes the surface current 'arrow' in the chart overlay, bearing compass "
-"and also the numerical instruments\n"
+"Stabilizes the surface current 'arrow' in the chart overlay, the bearing "
+"compass and also the numerical instruments\n"
 "Low values mean high damping"
 msgstr ""
-"Menstabilkan permukaan saat ini 'panah' dalam grafik overlay, bantalan kompas "
-"dan juga numerik instrumen\n"
-"Nilai-nilai rendah berarti redaman tinggi"
+"Menstabilkan 'panah' arus permukaan pada peta, kompas baringan dan juga "
+"instrumen numerik\n"
+"Nilai rendah berarti redaman tinggi"
 
-#: src/tactics_pi.cpp:4515
+#: src/tactics_pi.cpp:4660
 msgid "Display Current on Chart (OpenGL)"
-msgstr "Tampilan Terkini pada Bagan (OpenGL)"
+msgstr "Tampilkan arus pada peta (OpenGL)"
 
-#: src/tactics_pi.cpp:4518 src/tactics_pi.cpp:4554 src/tactics_pi.cpp:4577
+#: src/tactics_pi.cpp:4663 src/tactics_pi.cpp:4699 src/tactics_pi.cpp:4722
 msgid "The default on program startup"
-msgstr "Kegagalan ketika memulai program"
+msgstr "Pengaturan bawaan saat program dimulai"
 
-#: src/tactics_pi.cpp:4520
+#: src/tactics_pi.cpp:4665
 msgid "True Wind"
 msgstr "Angin sejati"
 
-#: src/tactics_pi.cpp:4528
+#: src/tactics_pi.cpp:4673
 msgid "Correct STW with Leeway"
-msgstr "Benar STW dengan kelonggaran"
+msgstr "Koreksi STW dengan hanyutan"
 
-#: src/tactics_pi.cpp:4531
+#: src/tactics_pi.cpp:4676
 msgid ""
 "Apply a correction to your log speed throughout the plugin based on the "
-"calculated Leeway (via the heel sensor).\n"
+"calculated leeway (via the heel sensor).\n"
 "Only makes sense with a real heel sensor.\n"
-"Make sure your instruments do not already apply this correction !"
+"Make sure your instruments do not already apply this correction!"
 msgstr ""
-"Menerapkan koreksi untuk log anda, kecepatan angin dan semua kecepatan "
-"berdasarkan hasil perhitungan Kelonggaran (melalui tumit sensor).\n"
-"Hanya akal dengan tumit sensor yang nyata.\n"
-"pastikan instrumen anda belum menerapkan koreksi ini !"
+"Menerapkan koreksi pada kecepatan log di seluruh plugin berdasarkan hanyutan "
+"yang dihitung (melalui sensor kemiringan).\n"
+"Hanya berguna dengan sensor kemiringan yang nyata.\n"
+"Pastikan instrumen Anda belum menerapkan koreksi ini!"
 
-#: src/tactics_pi.cpp:4533
+#: src/tactics_pi.cpp:4678
 msgid "Correct AWS/AWA with Heel"
-msgstr "Benar AWS/AWA dengan Heel"
+msgstr "Koreksi AWS/AWA dengan kemiringan"
 
-#: src/tactics_pi.cpp:4536
+#: src/tactics_pi.cpp:4681
 msgid ""
 "Use with care, this is normally done by the instruments themselves as soon as "
 "you have an integrated, original equipment heel sensor"
@@ -706,11 +719,11 @@ msgstr ""
 "Gunakan dengan hati-hati, hal ini biasanya dilakukan dengan alat-alat sendiri "
 "segera anda memiliki aplikasi yang terintegrasi, untuk sensor peralatan asli"
 
-#: src/tactics_pi.cpp:4540
+#: src/tactics_pi.cpp:4685
 msgid "Force True Wind Calculation"
-msgstr "Kekuatan angin perhitungan benar"
+msgstr "Paksa perhitungan angin sejati"
 
-#: src/tactics_pi.cpp:4543
+#: src/tactics_pi.cpp:4688
 msgid ""
 "Internally calculates True Wind data (TWS,TWA,TWD) and uses it within the "
 "whole plugin even if there is True Wind data available via NMEA."
@@ -719,172 +732,176 @@ msgstr ""
 "di dalam keseluruhan plugin meskipun ada data True Wind yang tersedia melalui "
 "NMEA."
 
-#: src/tactics_pi.cpp:4546
+#: src/tactics_pi.cpp:4691
 msgid "Use SOG instead of STW for True Wind Calc."
 msgstr "Gunakan SOG bukan STW untuk True Wind Calc."
 
-#: src/tactics_pi.cpp:4549
+#: src/tactics_pi.cpp:4694
 msgid ""
-"Recommended. As True Wind blows over the earth surface, we should calc. it "
-"with Speed Over Ground.\n"
+"Recommended. As the true wind blows over the earth's surface, it should be "
+"calculated with Speed Over Ground.\n"
 "Eliminates the influence of currents."
 msgstr ""
-"Direkomendasikan. Seperti true wind bertiup di atas permukaan bumi, kita "
-"harus calc. dengan Speed ​​Over Ground.\n"
-"Mengatur pengaruh arus."
+"Direkomendasikan. Karena angin sejati bertiup di atas permukaan bumi, "
+"sebaiknya dihitung dengan Speed Over Ground.\n"
+"Menghilangkan pengaruh arus."
 
-#: src/tactics_pi.cpp:4551
+#: src/tactics_pi.cpp:4696
 msgid "Show Wind Barb on Chart (OpenGL)"
-msgstr "Tampilan wind bard pada grafik (OpenGL)"
+msgstr "Tampilkan wind barb pada peta (OpenGL)"
 
-#: src/tactics_pi.cpp:4557
+#: src/tactics_pi.cpp:4702
 msgid "Polar"
-msgstr "Kutub"
+msgstr "Polar"
 
-#: src/tactics_pi.cpp:4564
-msgid "Polar :"
-msgstr "Kutub :"
+#: src/tactics_pi.cpp:4709
+msgid "Polar:"
+msgstr "Polar:"
 
-#: src/tactics_pi.cpp:4570
+#: src/tactics_pi.cpp:4715
 msgid "Load"
 msgstr "Memuat"
 
-#: src/tactics_pi.cpp:4574
+#: src/tactics_pi.cpp:4719
 msgid "Show Polar on Chart (OpenGL)"
-msgstr "Tampilan polar wind pada grafik (OpenGL)"
+msgstr "Tampilkan polar pada peta (OpenGL)"
 
-#: src/tactics_pi.cpp:4579
+#: src/tactics_pi.cpp:4724
 msgid "Export NMEA Performance Data"
 msgstr "Ekspor Data Kinerja NMEA"
 
-#: src/tactics_pi.cpp:4586
+#: src/tactics_pi.cpp:4731
 msgid "NKE format ($PNKEP)"
 msgstr "Format nke ($PNKEP)"
 
-#: src/tactics_pi.cpp:4589
+#: src/tactics_pi.cpp:4734
 msgid ""
 "Currently only set up for NKE instruments. Exports a predefined set of up to "
 "5 NMEA records which are 'known' by NKE instruments and can be displayed "
 "there.\n"
-"Read the manual how to set up the interface connection !"
+"Read the manual on how to set up the interface connection!"
 msgstr ""
 "Saat ini hanya disiapkan untuk instrumen NKE. Ekspor satu set standar sampai "
 "5 catatan NMEA yang 'diketahui' oleh instrumen NKE dan dapat ditampilkan di "
 "sana. \n"
-" Baca manual bagaimana cara mengatur koneksi antarmuka!"
+"Baca manual bagaimana cara mengatur koneksi antarmuka!"
 
-#: src/tactics_pi.cpp:4595
+#: src/tactics_pi.cpp:4740
 msgid "Target Polar Speed"
 msgstr "Kecepatan sasaran polar"
 
-#: src/tactics_pi.cpp:4599
-msgid "CoG on other Tack"
+#: src/tactics_pi.cpp:4744
+msgid "COG on other Tack"
 msgstr "CoG di Tack lain"
 
-#: src/tactics_pi.cpp:4604
+#: src/tactics_pi.cpp:4749
 msgid " angle + Perf. %"
 msgstr ""
 
-#: src/tactics_pi.cpp:4604
+#: src/tactics_pi.cpp:4749
 msgid "Target-"
 msgstr ""
 
-#: src/tactics_pi.cpp:4609
-msgid " + corresp.gain"
+#: src/tactics_pi.cpp:4754
+msgid " + corresp. gain"
 msgstr ""
 
-#: src/tactics_pi.cpp:4609
+#: src/tactics_pi.cpp:4754
 msgid "Diff. angle to Target-"
 msgstr ""
 
-#: src/tactics_pi.cpp:4613
+#: src/tactics_pi.cpp:4758
 msgid "Current Direction + Speed"
-msgstr "Arah sebenarnya + Kecepatan"
+msgstr "Arah + Kecepatan Arus"
 
-#: src/tactics_pi.cpp:4619
+#: src/tactics_pi.cpp:4764
 msgid "Export Data to File"
 msgstr ""
 
-#: src/tactics_pi.cpp:4629
+#: src/tactics_pi.cpp:4774
 msgid "Prepend Clockticks"
 msgstr ""
 
-#: src/tactics_pi.cpp:4632
+#: src/tactics_pi.cpp:4777
 msgid ""
 "Adds Clockticks to the data exports of BaroHistory, PolarPerformance and "
 "WindHistory"
 msgstr ""
 
-#: src/tactics_pi.cpp:4635
+#: src/tactics_pi.cpp:4780
 msgid "Prepend UTC Timestamp"
 msgstr ""
 
-#: src/tactics_pi.cpp:4638
+#: src/tactics_pi.cpp:4783
 msgid ""
-"Adds ISO8601 UTC-Date&Time to the data exports of BaroHistory, "
+"Adds the ISO8601 UTC date and time to the data exports of BaroHistory, "
 "PolarPerformance and WindHistory"
 msgstr ""
 
-#: src/tactics_pi.cpp:4640
-msgid "Data Separator :"
+#: src/tactics_pi.cpp:4785
+msgid "Data Separator:"
 msgstr ""
 
-#: src/tactics_pi.cpp:4644
+#: src/tactics_pi.cpp:4789
 msgid ""
 "Sets the separator for the data exports of BaroHistory, PolarPerformance and "
-"WindHistory;"
+"WindHistory"
 msgstr ""
 
-#: src/tactics_pi.cpp:4704
-msgid "This option makes only sense with a real heel sensor."
-msgstr "Pilihan ini hanya masuk akal dengan sensor hak yang nyata."
+#: src/tactics_pi.cpp:4861
+msgid "This option only makes sense with a real heel sensor."
+msgstr "Pilihan ini hanya masuk akal dengan sensor kemiringan yang nyata."
 
-#: src/tactics_pi.cpp:4710
+#: src/tactics_pi.cpp:4867
 msgid ""
 "Make sure your instruments do not internally correct AWS / AWA with heel.\n"
 "This may result in wrong wind data."
 msgstr ""
 "Pastikan instrumen Anda tidak mengoreksi AWS / AWA secara internal dengan "
-"tumit.\n"
+"kemiringan.\n"
 "Ini dapat menyebabkan data angin salah."
 
-#: src/tactics_pi.cpp:4718
+#: src/tactics_pi.cpp:4875
 msgid "This will also disable the AWA/AWS correction."
 msgstr "Ini juga akan menonaktifkan koreksi AWA/AWS."
 
-#: src/tactics_pi.cpp:4733
-msgid "Select a Polar-File"
+#: src/tactics_pi.cpp:4891 src/tactics_pi.cpp:4894 src/tactics_pi.cpp:4899
+msgid "Select a polar file"
 msgstr "Pilih polar-Berkas"
 
-#: src/tactics_pi.cpp:4975
+#: src/tactics_pi.cpp:4899
+msgid "The polar file cannot be read."
+msgstr ""
+
+#: src/tactics_pi.cpp:5144
 msgid "Add instrument"
 msgstr "Tambahkan instrumen"
 
-#: src/tactics_pi.cpp:4981
+#: src/tactics_pi.cpp:5150
 msgid "Select instrument to add:"
 msgstr "Pilih instrumen untuk ditambahkan:"
 
-#: src/tactics_pi.cpp:5258
+#: src/tactics_pi.cpp:5583
 msgid "Undock"
 msgstr ""
 
-#: src/tactics_pi.cpp:5270
+#: src/tactics_pi.cpp:5595
 msgid "Preferences..."
 msgstr "Preferensi..."
 
-#: src/tactics_pi.cpp:5272
+#: src/tactics_pi.cpp:5597
 msgid "Show Laylines"
 msgstr "Tampilkan Laylines"
 
-#: src/tactics_pi.cpp:5275
+#: src/tactics_pi.cpp:5600
 msgid "Show Current"
-msgstr "Tampilkan Sekarang"
+msgstr "Tampilkan Arus"
 
-#: src/tactics_pi.cpp:5278
+#: src/tactics_pi.cpp:5603
 msgid "Show Windbarb"
 msgstr "Tampilkan Windbarb"
 
-#: src/tactics_pi.cpp:5281
+#: src/tactics_pi.cpp:5606
 msgid "Show Polar"
 msgstr "Tampilkan Polar"
 
@@ -923,19 +940,3 @@ msgstr "NNW"
 #: src/wind_history.cpp:625
 msgid "Overall"
 msgstr "Secara keseluruhan"
-
-#: src/android_dialog.cpp:944
-msgid "Normal"
-msgstr ""
-
-#: src/android_dialog.cpp:945
-msgid "Bold"
-msgstr ""
-
-#: src/android_dialog.cpp:946
-msgid "Italic"
-msgstr ""
-
-#: src/android_dialog.cpp:947
-msgid "Bold italic"
-msgstr ""
