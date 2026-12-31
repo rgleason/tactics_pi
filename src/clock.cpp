@@ -130,14 +130,14 @@ void TacticsInstrument_Moon::Draw(wxGCDC* dc)
     GetInkColour(&cl2);
 
     dc->SetBrush(cl0);
-    dc->DrawCircle( x, y, m_radius );
+    DrawDisc(dc, x, y, m_radius );
     dc->SetBrush(cl1);
 
     switch ( m_phase ) {
     case 0:
         dc->SetPen( cl2 );
         dc->SetBrush( *wxTRANSPARENT_BRUSH );
-        dc->DrawCircle( x, y, m_radius );
+        DrawDisc(dc, x, y, m_radius );
     break;
     case 1:
         dc->DrawEllipticArc( x-m_radius, m_TitleHeight+5, m_radius*2, m_radius*2, startangle, startangle+180 );
@@ -154,7 +154,7 @@ void TacticsInstrument_Moon::Draw(wxGCDC* dc)
         dc->DrawEllipticArc( x-m_radius, m_TitleHeight+5, m_radius*2, m_radius*2, startangle, startangle+180 );
     break;
     case 4:
-        dc->DrawCircle( x, y, m_radius );
+        DrawDisc(dc, x, y, m_radius );
     break;
     case 5:
         dc->DrawEllipticArc( x-m_radius, m_TitleHeight+5, m_radius*2, m_radius*2, -startangle, 180-startangle );
@@ -171,7 +171,7 @@ void TacticsInstrument_Moon::Draw(wxGCDC* dc)
     }
     dc->SetPen( cl2 );
     dc->SetBrush( *wxTRANSPARENT_BRUSH );
-    dc->DrawCircle( x, y, m_radius );
+    DrawDisc(dc, x, y, m_radius );
 }
 
 void TacticsInstrument_Moon::SetUtcTime( wxDateTime data )

@@ -144,7 +144,7 @@ public:
 	void setValue(wxString s, int row, int col);
 	void reset();
 	//bool insert();
-	void loadPolar(wxString FilePath);        //fill the polar values from file in the lookup table
+	bool loadPolar(wxString FilePath);        //fill the polar values from file in the lookup table; false: cannot be read, the old values stay
 	void completePolar();    //complete the empty spots in the lookup table with simple average calculation
 	void CalculateLineAverages(int n, int min, int max);
 	void CalculateRowAverages(int i, int min, int max);

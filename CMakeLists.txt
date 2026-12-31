@@ -58,9 +58,9 @@ set(LONG_DESCRIPTION
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "0")
-set(VERSION_PATCH "108")
+set(VERSION_PATCH "109")
 set(VERSION_TWEAK "0")
-set(VERSION_DATE  "28/12/2026")#DD/MM/YYYY format
+set(VERSION_DATE  "31/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
 
 set(OCPN_API_VERSION_MAJOR "1")
@@ -187,6 +187,8 @@ SET(SRCS
     src/gles_overlay.h
     src/android_dialog.h
     src/android_dialog.cpp
+    src/local_file.h
+    src/local_file.cpp
     src/dim_dialog.h
     src/dim_dialog.cpp
     src/wind_history.cpp

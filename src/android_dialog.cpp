@@ -20,6 +20,7 @@
 #include <QtCore/QEvent>
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtGui/QFont>
 #include <QtWidgets/QWidget>
 #endif
 
@@ -469,6 +470,19 @@ void SetTextSize(wxWindow* window, int points) {
   window->SetFont(font);
   for (wxWindow* child : window->GetChildren())
     if (!child->IsTopLevel()) SetTextSize(child, points);
+}
+
+wxFont SizedFont(const wxFont& font, double points) {
+  points = wxMax(1.0, points);
+#ifdef __OCPN__ANDROID__
+  QFont sized = font.GetHandle();
+  sized.setPointSizeF(points);
+  return wxFont(sized);
+#else
+  wxFont sized = font;
+  sized.SetFractionalPointSize(points);
+  return sized;
+#endif
 }
 
 wxSize TextSize(const wxString& text) {
@@ -1023,8 +1037,9 @@ void SetTouchSizes(wxWindow* window) {
     if (dynamic_cast<TouchList*>(child)) continue;
     wxSize size = wxDefaultSize;
     if (wxDynamicCast(child, wxBitmapButton)) {
+      // Square, and as high as the choice lists
       size = child->GetBestSize();
-      size.IncTo(wxSize(2 * h, 2 * h));
+      size.IncTo(wxSize(8 * h / 5, 8 * h / 5));
     } else if (wxDynamicCast(child, wxButton)) {
       size = TouchSize(child->GetLabel());
     } else if (wxSpinCtrl* spin = wxDynamicCast(child, wxSpinCtrl)) {
@@ -1070,7 +1085,9 @@ void SetTouchSizes(wxWindow* window) {
       child->SetMinSize(wxDefaultSize);
       child->InvalidateBestSize();
       size.IncTo(child->GetBestSize());
-      if (wxDynamicCast(child, wxButton)) size.x += h / 2;
+      if (wxDynamicCast(child, wxButton) &&
+          !wxDynamicCast(child, wxBitmapButton))
+        size.x += h / 2;
     }
     child->SetMinSize(size);
   }
@@ -1089,11 +1106,13 @@ void DragLabels(ScrolledPage* page, wxWindow* window) {
 
 }  // namespace
 
-void SetUpDialog(wxDialog* dialog, const std::vector<ScrolledPage*>& pages) {
+void SetUpDialog(wxDialog* dialog, const std::vector<ScrolledPage*>& pages,
+                 std::function<void()> sized) {
   AddTitleRow(dialog);
   SetTextSize(dialog, DialogFontSize());
   StyleControls(dialog);
   SetTouchSizes(dialog);
+  Call(sized);
 
   // The size at which nothing needs to scroll, or what the screen has room for
   for (ScrolledPage* page : pages) {

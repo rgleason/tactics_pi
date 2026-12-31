@@ -409,7 +409,7 @@ msgid "Speedometer max value:"
 msgstr "Max. vaartindicatie log:"
 
 #: src/tactics_pi.cpp:4232
-msgid "Speed Over Ground Damping Factor:"
+msgid "SOG Damping Factor:"
 msgstr "Dempingsfactor voor GrV:"
 
 #: src/tactics_pi.cpp:4238

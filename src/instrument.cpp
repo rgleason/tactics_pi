@@ -80,6 +80,26 @@ wxBitmap TextBitmap(const wxWindow *window, int width, int height)
       return bitmap;
 }
 
+void DrawDisc(wxDC *dc, int x, int y, int radius)
+{
+#ifdef __OCPN__ANDROID__
+      const wxPen pen = dc->GetPen();
+      if (pen.GetStyle() != wxPENSTYLE_TRANSPARENT) {
+            // Without a border it uses the brush
+            dc->SetPen(*wxTRANSPARENT_PEN);
+            dc->DrawCircle(x, y, radius);
+            // Then the border, filled with a colour that cannot be seen
+            dc->SetPen(pen);
+            const wxColour back = dc->GetTextBackground();
+            dc->SetTextBackground(wxColour(255, 255, 255, 0));
+            dc->DrawCircle(x, y, radius);
+            dc->SetTextBackground(back);
+            return;
+      }
+#endif
+      dc->DrawCircle(x, y, radius);
+}
+
 static double Brightness(const wxColour& c)
 {
       return 0.05 + 0.2126 * pow(c.Red() / 255.0, 2.2)

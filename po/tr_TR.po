@@ -406,7 +406,7 @@ msgid "Speedometer max value:"
 msgstr "Hızölçerin en yüksek değeri:"
 
 #: src/tactics_pi.cpp:4232
-msgid "Speed Over Ground Damping Factor:"
+msgid "SOG Damping Factor:"
 msgstr "Zemin Üzerindeki Hız Sönümleme Faktörü:"
 
 #: src/tactics_pi.cpp:4238

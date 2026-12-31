@@ -406,7 +406,7 @@ msgid "Speedometer max value:"
 msgstr "Fartindikator maks verdi:"
 
 #: src/tactics_pi.cpp:4232
-msgid "Speed Over Ground Damping Factor:"
+msgid "SOG Damping Factor:"
 msgstr "SOG dempefaktor:"
 
 #: src/tactics_pi.cpp:4238

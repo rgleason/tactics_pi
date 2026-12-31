@@ -43,6 +43,7 @@
 #include "nmea0183.h"
 
 #include "performance.h"
+#include "local_file.h"
 #include <map>
 
 extern Polar* BoatPolar;
@@ -429,7 +430,7 @@ Parameter
 _T("")     : read from opencpn.ini file;
 _T("NULL") : just initialize array (to work w/o polar)
 ************************************************************************************/
-void Polar::loadPolar(wxString FilePath)
+bool Polar::loadPolar(wxString FilePath)
 {
 	wxString filePath = _T("NULL");
     wxString fname = _T("");
@@ -447,7 +448,7 @@ void Polar::loadPolar(wxString FilePath)
 		}
 		if (filePath == _T("NULL")) {
 			wxFileDialog fdlg(GetOCPNCanvasWindow(), _("tactics_pi: Select a Polar-File"), _T(""));
-			if (fdlg.ShowModal() == wxID_CANCEL) return;
+			if (fdlg.ShowModal() == wxID_CANCEL) return true;
 			filePath = fdlg.GetPath();
 			fname = fdlg.GetFilename();
 
@@ -457,6 +458,15 @@ void Polar::loadPolar(wxString FilePath)
 		filePath = FilePath;
         fname = filePath;
 	}
+
+    if (filePath != _T("NULL")) {
+      const wxString local = LocalFile(filePath);
+      if (local.IsEmpty() || !wxFileExists(local)) {
+        wxLogMessage(_T("tactics_pi: cannot read the polar file %s"), filePath);
+        return false;
+      }
+      filePath = local;
+    }
 
 	reset();
 
@@ -516,7 +526,7 @@ void Polar::loadPolar(wxString FilePath)
 
           if (sep == -1){
             wxMessageBox(_("Format in this file not recognised"));
-            return;
+            return true;
           }
 
           first = false;
@@ -606,6 +616,7 @@ void Polar::loadPolar(wxString FilePath)
 		outstream.Close();
 	}
 	//wxMessageBox(_T("Polar ") + fname + _T(" loaded"));
+	return true;
 }
 /***********************************************************************************
 

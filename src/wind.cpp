@@ -192,7 +192,7 @@ void TacticsInstrument_AppTrueWindAngle::DrawForeground(wxGCDC* dc)
 	brush1.SetStyle(wxBRUSHSTYLE_SOLID);
 	brush1.SetColour(cl);
 	dc->SetBrush(brush1);
-	dc->DrawCircle(m_cx, m_cy, m_radius / 8);
+	DrawDisc(dc, m_cx, m_cy, m_radius / 8);
 
 	/*True Wind*/
     if (!wxIsNaN(m_ExtraValueTrue)){  //m_ExtraValueTrue = True Wind Angle; we have a watchdog for TWS; if TWS becomes NAN, TWA must be NAN as well

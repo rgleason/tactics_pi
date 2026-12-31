@@ -177,8 +177,10 @@ private:
 
 // Call at the end of a dialog's constructor: header bar, resize corner, text,
 // controls and colours, as large as the contents need and the screen allows.
+// sized: called when the controls have their least sizes, to change some of them.
 void SetUpDialog(wxDialog* dialog, const std::vector<ScrolledPage*>& pages =
-                                       std::vector<ScrolledPage*>());
+                                       std::vector<ScrolledPage*>(),
+                 std::function<void()> sized = std::function<void()>());
 
 // The face of OpenCPN's dialog font. A font without a face gets an empty name
 // on Android, and then Qt takes one that can be very thin.
@@ -190,6 +192,9 @@ wxColour InstrumentInk();
 
 // How much larger than on a desktop screen things must be drawn here
 double ScreenScale();
+
+// The font with this size, which need not be a whole number of points
+wxFont SizedFont(const wxFont& font, double points);
 
 // Size of a text in OpenCPN's dialog font. Measured with that font itself, as
 // Android's wxWidgets can use the smaller system font for a window's own.

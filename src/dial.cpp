@@ -193,7 +193,7 @@ void TacticsInstrument_Dial::DrawFrame( wxGCDC* dc )
       GetInkColour(&cl);
       pen.SetColour(cl);
       dc->SetPen(pen);
-      dc->DrawCircle(m_cx, m_cy, m_radius);
+      DrawDisc(dc, m_cx, m_cy, m_radius);
     }
 }
 
@@ -478,7 +478,7 @@ void TacticsInstrument_Dial::DrawForeground(wxGCDC* dc)
       brush1.SetStyle(wxBRUSHSTYLE_SOLID);
       brush1.SetColour(cl);
       dc->SetBrush(brush1);
-      dc->DrawCircle(m_cx, m_cy, m_radius / 8);
+      DrawDisc(dc, m_cx, m_cy, m_radius / 8);
 
       dc->SetPen(*wxTRANSPARENT_PEN);
 

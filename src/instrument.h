@@ -102,6 +102,11 @@ private:
 // one for a screen without scaling, and fonts would get too small in it.
 wxBitmap TextBitmap(const wxWindow *window, int width, int height);
 
+// A circle with the pen and the brush of the DC. Android's wxWidgets fills a circle
+// that has a border with the text background colour, whatever the brush is, and so
+// hides the numbers of a dial.
+void DrawDisc(wxDC *dc, int x, int y, int radius);
+
 // Colour of the texts and lines: black by day, and a light grey at dusk and night,
 // as OpenCPN's colours are hard to read
 void GetInkColour(wxColour *colour);

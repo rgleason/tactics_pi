@@ -410,7 +410,7 @@ msgid "Speedometer max value:"
 msgstr "Log max. Wert:"
 
 #: src/tactics_pi.cpp:4232
-msgid "Speed Over Ground Damping Factor:"
+msgid "SOG Damping Factor:"
 msgstr "FüG Dämpfungsfaktor:"
 
 #: src/tactics_pi.cpp:4238

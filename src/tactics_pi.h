@@ -505,6 +505,9 @@ private:
 #ifdef OWN_TITLE_ROW
       void AddFrame();
       void MakeLook( double zoom );
+      double TextZoom( double zoom ) const;
+      double SmallestZoom() const;
+      void CountDials( int *dials, int *others ) const;
       wxSize MeasureInstruments( bool apply );
       wxSize GetFrameSize() const;
       wxRect GetScreenRect() const;

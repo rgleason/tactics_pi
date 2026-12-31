@@ -122,7 +122,7 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
       pen.SetWidth(1);
       dc->SetPen(pen);
 
-      dc->DrawCircle(m_cx, m_cy, m_radius);
+      DrawDisc(dc, m_cx, m_cy, m_radius);
 
       dc->SetFont(*g_pFontSmall);
 
@@ -164,8 +164,8 @@ void TacticsInstrument_GPS::DrawFrame(wxGCDC* dc)
 
       pen.SetStyle(wxPENSTYLE_DOT);
       dc->SetPen(pen);
-      dc->DrawCircle(m_cx, m_cy, m_radius * sin(deg2rad(45)));
-      dc->DrawCircle(m_cx, m_cy, m_radius * sin(deg2rad(20)));
+      DrawDisc(dc, m_cx, m_cy, m_radius * sin(deg2rad(45)));
+      DrawDisc(dc, m_cx, m_cy, m_radius * sin(deg2rad(20)));
 
       //        wxSHORT_DASH is not supported on GTK, and it destroys the pen.
 #ifndef __WXGTK__
